@@ -153,9 +153,19 @@ const observer = 'IntersectionObserver' in window
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
   : null
 
+/** false zolang de pagina nog opgebouwd wordt (het script van de pagina loopt nog). */
+let paginaGeladen = false
+requestAnimationFrame(() => { paginaGeladen = true })
+
 /** Elementen met data-reveal schuiven in beeld zodra ze zichtbaar worden. */
 export function activeerAnimaties(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>('[data-reveal]:not(.zichtbaar)').forEach((el) => {
+    // Tijdens het laden: wat al in beeld staat meteen tonen. De paginaovergang zorgt voor de fade, geen tweede fade erna.
+    if (!paginaGeladen && el.getBoundingClientRect().top < innerHeight) {
+      el.classList.add('direct', 'zichtbaar')
+      startTellers(el)
+      return
+    }
     if (observer) observer.observe(el)
     else { el.classList.add('zichtbaar'); startTellers(el) }
   })

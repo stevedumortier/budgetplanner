@@ -178,6 +178,15 @@
 /* ---------- Scrollanimaties ---------- */
 [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease-zacht), transform 0.8s var(--ease-zacht); transition-delay: calc(var(--d, 0) * 80ms); }
 [data-reveal].zichtbaar { opacity: 1; transform: none; }
+/* Wat bij het laden al in beeld staat, verschijnt meteen: de overgang tussen pagina's zorgt dan voor de fade */
+[data-reveal].direct { transition: none; }
+
+/* ---------- Overgang tussen pagina's (view transitions) ---------- */
+/* Zijbalk en onderbalk blijven staan, alleen de inhoud vloeit over */
+.zijbalk { view-transition-name: zijbalk; }
+.onderbalk { view-transition-name: onderbalk; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; animation-timing-function: ease-out; }
+::view-transition-group(zijbalk), ::view-transition-group(onderbalk) { animation: none; }
 
 @keyframes venster-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }

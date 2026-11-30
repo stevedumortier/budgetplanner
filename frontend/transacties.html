@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0a0a" />
+    <meta name="color-scheme" content="dark" />
+    <!-- Donkere achtergrond meteen en vloeiende overgang tussen pagina's (view transitions) -->
+    <style>html { background: #0a0a0a; color-scheme: dark; } @view-transition { navigation: auto; }</style>
+    <!-- blocking="render": de browser tekent pas als het script (CSS, menu en inhoud) klaar is, dus geen halve pagina tussendoor -->
+    <script type="module" blocking="render" src="/src/paginas/transacties.ts"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -57,6 +62,5 @@
         </section>
       </main>
     </div>
-    <script type="module" src="/src/paginas/transacties.ts"></script>
   </body>
 </html>

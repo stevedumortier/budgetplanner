@@ -3,6 +3,7 @@ import '../style.css'
 import type { Spaardoel } from '../models/types'
 import { opslag } from '../opslag/opslag'
 import { magBewerken, rekeningenVan, rolOp, rond, spaardoelPlanning, vrijSaldo } from '../regels/berekeningen'
+import { controleerTransactie } from '../regels/controle'
 import * as v from '../validatie/formulier'
 import { datum, esc, euro, euroRond, meervoud, procent } from '../ui/format'
 import { icoon, tekenIconen } from '../ui/iconen'
@@ -175,25 +176,60 @@ function storting(doel: Spaardoel): void {
   const rekening = data.rekeningen.find((r) => r.id === doel.rekening_id)!
   const p = spaardoelPlanning(doel, data)
   const vrij = vrijSaldo(rekening, data)
+  const voorstel = p.perMaand ?? (p.status === 'achterstand' ? rond(doel.doelbedrag - p.gespaard) : null)
+  // Van welke rekening komt het geld? De spaarrekening zelf (alleen reserveren) of een andere rekening (overboeking + storting)
+  const bronnen = spaarRekeningen()
+  const bronTekst = (id: number): string => {
+    const r = bronnen.find((x) => x.id === id)
+    if (!r) return ''
+    return r.id === rekening.id
+      ? `Het geld staat al op ${esc(r.naam)} (${euro(vrij)} vrij) en wordt gereserveerd.`
+      : `Er wordt eerst een overboeking van ${esc(r.naam)} naar ${esc(rekening.naam)} geboekt (${euro(vrijSaldo(r, data))} vrij).`
+  }
   openFormulier({
     titel: 'Storting toevoegen',
-    ondertitel: `${doel.naam} · op ${rekening.naam} staat ${euro(vrij)} vrij.`,
+    ondertitel: `${doel.naam} · wordt gespaard op ${rekening.naam}.`,
     knop: 'Storting opslaan',
     velden: `
-      ${veld('bedrag', 'Bedrag', `<div class="relative"><span class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-gedempt">€</span><input class="invoer pl-9 text-lg" name="bedrag" inputmode="decimal" placeholder="0,00" value="${p.perMaand !== null ? String(Math.min(p.perMaand, Math.max(0, vrij))).replace('.', ',') : ''}" /></div>`,
-        p.perMaand !== null ? `Voorstel: ${euro(p.perMaand)}, je maandbedrag.` : '')}
+      ${veld('bron', 'Van rekening', `<select class="invoer" name="bron">${opties(bronnen.map((r) => ({ ...r, naam: r.id === rekening.id ? `${r.naam} (spaarrekening van dit doel)` : r.naam })), rekening.id, 'Kies een rekening')}</select>`,
+        `<span data-bron-uitleg>${bronTekst(rekening.id)}</span>`)}
+      ${veld('bedrag', 'Bedrag', `<div class="relative"><span class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-gedempt">€</span><input class="invoer pl-9 text-lg" name="bedrag" inputmode="decimal" placeholder="0,00" value="${voorstel !== null ? String(voorstel).replace('.', ',') : ''}" /></div>`,
+        p.perMaand !== null ? `Voorstel: ${euro(p.perMaand)}, je maandbedrag.` : voorstel !== null ? `Voorstel: ${euro(voorstel)}, wat nog ontbreekt.` : '')}
       ${veld('datum', 'Datum', `<input class="invoer" type="date" name="datum" max="${vandaag()}" value="${vandaag()}" />`)}`,
-    opslaan: (form) => {
+    bijOpenen: (form) => {
+      form.querySelector('[name=bron]')!.addEventListener('change', () => {
+        form.querySelector('[data-bron-uitleg]')!.innerHTML = bronTekst(Number(waarde(form, 'bron')))
+      })
+    },
+    opslaan: async (form) => {
       wisFouten(form)
+      const bron = v.keuze(waarde(form, 'bron'), 'de rekening waar het geld vandaan komt')
       const bedrag = v.bedrag(waarde(form, 'bedrag'))
       const dag = v.datumNietInToekomst(waarde(form, 'datum'))
+      if (!bron.ok) toonFout(form, 'bron', bron.fout)
       if (!bedrag.ok) toonFout(form, 'bedrag', bedrag.fout)
       if (!dag.ok) toonFout(form, 'datum', dag.fout)
-      if (!bedrag.ok || !dag.ok) return false
-      // Je kan niet meer reserveren dan er vrij op de rekening staat
-      if (bedrag.waarde > vrij) {
-        toonFout(form, 'bedrag', `Op ${rekening.naam} staat maar ${euro(vrij)} vrij. Boek eerst geld over naar deze rekening.`)
-        return false
+      if (!bron.ok || !bedrag.ok || !dag.ok) return false
+
+      if (bron.waarde === rekening.id) {
+        // Je kan niet meer reserveren dan er vrij op de rekening staat
+        if (bedrag.waarde > vrij) {
+          toonFout(form, 'bedrag', `Op ${rekening.naam} staat maar ${euro(vrij)} vrij. Kies een andere rekening om het geld van over te boeken.`)
+          return false
+        }
+      } else {
+        // Overboeking naar de spaarrekening: dezelfde controles als bij een gewone transactie (saldo, rechten, gereserveerd geld)
+        const overboeking = {
+          rekening_id: bron.waarde, naar_rekening_id: rekening.id, categorie_id: null, betaald_door: gebruiker.id,
+          bedrag: bedrag.waarde, datum: dag.waarde, omschrijving: `Storting spaardoel ${doel.naam}`,
+        }
+        const controle = controleerTransactie(overboeking, data)
+        if (!controle.ok) { toonFout(form, 'bedrag', controle.fout); return false }
+        if (controle.waarde.length > 0) {
+          const ja = await bevestig({ titel: 'Ben je zeker?', tekst: controle.waarde.map((w) => esc(w.tekst)).join('<br><br>'), knop: 'Toch storten' })
+          if (!ja) return false
+        }
+        opslag.voegToe('transacties', overboeking)
       }
       opslag.voegToe('spaardoel_stortingen', { spaardoel_id: doel.id, bedrag: bedrag.waarde, datum: dag.waarde })
       const na = spaardoelPlanning(doel, data)
