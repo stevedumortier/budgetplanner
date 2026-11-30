@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* Finestar-stijl: donker, hoog contrast, amber accent, Anton + Inter */
+@theme {
+  --color-achtergrond: #0b0b0c;
+  --color-kaart: #161618;
+  --color-rand: #2a2a2e;
+  --color-tekst: #f5f5f4;
+  --color-gedempt: #a1a1aa;
+  --color-amber: #f59e0b;
+  --color-ok: #22c55e;
+  --color-opgelet: #f97316;
+  --color-fout: #ef4444;
+
+  --font-display: "Anton", sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-achtergrond text-tekst font-sans antialiased;
+  }
+  h1, h2 {
+    @apply font-display uppercase tracking-wide;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

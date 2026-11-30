@@ -1,0 +1,5 @@
+# Netlify bouwt de frontend uit de submap /frontend
+[build]
+  base    = "frontend"
+  command = "npm run build"
+  publish = "dist"

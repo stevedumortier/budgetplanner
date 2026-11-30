@@ -1,0 +1,17 @@
+# Afhankelijkheden en build
+node_modules/
+dist/
+
+# Geheimen en lokale instellingen
+.env
+.env.*
+!.env.example
+*.local
+
+# Editor en OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log

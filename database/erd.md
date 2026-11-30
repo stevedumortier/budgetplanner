@@ -1,0 +1,90 @@
+# ERD – Budgetplanner
+
+Acht tabellen in de derde normaalvorm. Afgeleide waarden (saldo van een rekening, gespaard bedrag van een spaardoel, type van een transactie) worden niet bewaard maar berekend.
+
+```mermaid
+erDiagram
+    gebruikers {
+        int id PK
+        varchar naam
+        varchar email UK
+        varchar rol "gebruiker | beheerder"
+        timestamptz aangemaakt_op
+    }
+    rekeningen {
+        int id PK
+        varchar naam
+        varchar type "zicht | spaar | cash"
+        numeric beginsaldo "default 0"
+        timestamptz aangemaakt_op
+    }
+    rekening_leden {
+        int rekening_id PK, FK
+        int gebruiker_id PK, FK
+        varchar rol "eigenaar | bewerker | lezer"
+    }
+    categorieen {
+        int id PK
+        int gebruiker_id FK "NULL = standaardcategorie"
+        varchar naam "uniek per gebruiker"
+        varchar type "inkomst | uitgave"
+        varchar kleur
+    }
+    transacties {
+        int id PK
+        int rekening_id FK
+        int betaald_door FK
+        int categorie_id FK "NULL bij overboeking"
+        int naar_rekening_id FK "alleen bij overboeking"
+        numeric bedrag "groter dan 0"
+        date datum
+        varchar omschrijving
+    }
+    budgetten {
+        int id PK
+        int gebruiker_id FK
+        int categorie_id FK
+        date maand "1e dag van de maand"
+        numeric limiet "groter dan 0"
+    }
+    spaardoelen {
+        int id PK
+        int gebruiker_id FK
+        varchar naam
+        numeric doelbedrag "groter dan 0"
+        date deadline
+        timestamptz aangemaakt_op
+    }
+    spaardoel_stortingen {
+        int id PK
+        int spaardoel_id FK
+        numeric bedrag "groter dan 0"
+        date datum
+    }
+
+    gebruikers   ||--o{ rekening_leden       : "heeft toegang via"
+    rekeningen   ||--o{ rekening_leden       : "wordt gedeeld via"
+    gebruikers   |o--o{ categorieen          : "maakt eigen"
+    gebruikers   ||--o{ transacties          : "betaalt"
+    rekeningen   ||--o{ transacties          : "bevat"
+    rekeningen   |o--o{ transacties          : "ontvangt overboeking"
+    categorieen  |o--o{ transacties          : "categoriseert"
+    gebruikers   ||--o{ budgetten            : "stelt in"
+    categorieen  ||--o{ budgetten            : "begrensd door"
+    gebruikers   ||--o{ spaardoelen          : "heeft"
+    spaardoelen  ||--o{ spaardoel_stortingen : "krijgt"
+```
+
+## Relaties
+
+| Relatie | Soort | Via |
+|---|---|---|
+| gebruikers – rekeningen | veel-op-veel | `rekening_leden` (met rol) |
+| gebruikers – categorieën | 0/1-op-veel | `categorieen.gebruiker_id` (NULL = standaard) |
+| gebruikers – transacties | 1-op-veel | `transacties.betaald_door` |
+| rekeningen – transacties | 1-op-veel | `transacties.rekening_id` |
+| rekeningen – overboekingen | 0/1-op-veel | `transacties.naar_rekening_id` |
+| categorieën – transacties | 0/1-op-veel | `transacties.categorie_id` (NULL bij overboeking) |
+| gebruikers – budgetten, categorieën – budgetten | 1-op-veel | `budgetten.gebruiker_id`, `budgetten.categorie_id` |
+| gebruikers – spaardoelen | 1-op-veel | `spaardoelen.gebruiker_id` |
+| spaardoelen – stortingen | 1-op-veel | `spaardoel_stortingen.spaardoel_id` |
