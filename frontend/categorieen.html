@@ -3,17 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Categorieën · Budgetplanner</title>
+    <title>Categorieën · Centjes</title>
   </head>
-  <body class="min-h-screen">
-    <main class="mx-auto max-w-6xl p-4 md:p-8">
-      <h1 class="text-4xl md:text-6xl">Categorieën</h1>
-      <div id="inhoud" class="mt-8"></div>
-    </main>
+  <body>
+    <div class="app-shell">
+      <main class="pagina" id="inhoud">
+        <header class="kop">
+          <div data-reveal>
+            <p class="eyebrow">05 — Categorieën</p>
+            <h1 class="titel">Catego<em>rieën</em></h1>
+            <p class="ondertitel">Standaardcategorieën zijn voor iedereen. Eigen categorieën zie alleen jij.</p>
+          </div>
+          <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuwe-categorie"><i data-lucide="plus"></i>Categorie toevoegen</button>
+        </header>
+        <div class="grid gap-5 lg:grid-cols-2">
+          <section class="kaart" data-reveal aria-labelledby="kop-eigen">
+            <h2 class="kaart-titel" id="kop-eigen">Eigen categorieën</h2>
+            <ul class="mt-4" id="eigen"></ul>
+          </section>
+          <section class="kaart" data-reveal style="--d: 1" aria-labelledby="kop-standaard">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="kaart-titel" id="kop-standaard">Standaard</h2>
+              <span id="beheer-label"></span>
+            </div>
+            <ul class="mt-4" id="standaard"></ul>
+          </section>
+        </div>
+      </main>
+    </div>
     <script type="module" src="/src/paginas/categorieen.ts"></script>
   </body>
 </html>

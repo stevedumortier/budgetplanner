@@ -3,16 +3,70 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Aanmelden · Budgetplanner</title>
+    <title>Aanmelden · Centjes</title>
   </head>
-  <body class="min-h-screen">
-    <main class="mx-auto max-w-6xl p-4 md:p-8">
-      <h1 class="text-4xl md:text-6xl">Aanmelden</h1>
-      <div id="inhoud" class="mt-8"></div>
+  <body class="min-h-screen overflow-x-hidden">
+    <main class="flex min-h-screen flex-col">
+      <header class="flex items-center justify-between px-5 py-6 md:px-10">
+        <span class="logo text-3xl">Cent<em>jes</em></span>
+        <span class="text-xs tracking-[0.25em] text-gedempt uppercase">Budgetplanner</span>
+      </header>
+
+      <section class="px-5 md:px-10" aria-labelledby="hero-titel">
+        <h1 id="hero-titel" class="font-display text-[22vw] leading-[0.82] uppercase md:text-[17vw]" data-reveal>
+          Cent<span class="text-amber">jes</span>
+        </h1>
+      </section>
+
+      <div class="ticker my-8" aria-hidden="true">
+        <div class="ticker-band">
+          <span>Plan je geld</span><span>Bewaak je budget</span><span>Haal je spaardoel</span><span>Zonder bankkoppeling</span>
+          <span>Plan je geld</span><span>Bewaak je budget</span><span>Haal je spaardoel</span><span>Zonder bankkoppeling</span>
+        </div>
+      </div>
+
+      <section class="grid flex-1 gap-10 px-5 pb-12 md:grid-cols-2 md:px-10 lg:gap-20" aria-labelledby="aanmelden-titel">
+        <div data-reveal style="--d: 1">
+          <p class="eyebrow">01 — Welkom</p>
+          <h2 class="mt-4 text-5xl md:text-6xl">Weet waar je <span class="text-amber">geld</span> naartoe gaat</h2>
+          <p class="mt-5 max-w-md text-gedempt">
+            Al je rekeningen op één plek, budgetten die waarschuwen voor je erover gaat, en een plan voor elk spaardoel.
+            Gratis en in het Nederlands.
+          </p>
+        </div>
+
+        <div class="kaart" data-reveal style="--d: 2">
+          <h2 id="aanmelden-titel" class="kaart-titel">Aanmelden</h2>
+          <p class="mt-2 text-sm text-gedempt">Kies een testaccount of vul je gegevens in.</p>
+
+          <div class="mt-6 grid gap-3 sm:grid-cols-2" id="accounts"></div>
+
+          <form id="aanmeldformulier" class="mt-6 flex flex-col gap-5" novalidate>
+            <label class="veld">
+              <span>Naam</span>
+              <input class="invoer" name="naam" autocomplete="username" placeholder="Lotte of Jonas" />
+              <span class="veldfout" id="fout-naam" role="alert"></span>
+            </label>
+            <label class="veld">
+              <span>Wachtwoord</span>
+              <input class="invoer" name="wachtwoord" type="password" autocomplete="current-password" />
+              <span class="veldfout" id="fout-wachtwoord" role="alert"></span>
+            </label>
+            <button type="submit" class="knop-hoofd w-full py-4">Aanmelden<i data-lucide="arrow-right"></i></button>
+          </form>
+
+          <p class="mt-6 flex items-start gap-2 text-xs text-gedempt">
+            <i data-lucide="info" class="size-4 shrink-0"></i>
+            Gesimuleerde aanmelding met fictieve testaccounts: wachtwoord <strong class="text-tekst">wachtwoord</strong>.
+            Dit is geen echte beveiliging.
+          </p>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src/paginas/index.ts"></script>
   </body>

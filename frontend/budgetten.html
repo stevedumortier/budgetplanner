@@ -3,17 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Budgetten · Budgetplanner</title>
+    <title>Budgetten · Centjes</title>
   </head>
-  <body class="min-h-screen">
-    <main class="mx-auto max-w-6xl p-4 md:p-8">
-      <h1 class="text-4xl md:text-6xl">Budgetten</h1>
-      <div id="inhoud" class="mt-8"></div>
-    </main>
+  <body>
+    <div class="app-shell">
+      <main class="pagina" id="inhoud">
+        <header class="kop">
+          <div data-reveal>
+            <p class="eyebrow">03 — Budgetten</p>
+            <h1 class="titel">Budg<em>etten</em></h1>
+            <p class="ondertitel">Een limiet per categorie per maand. Vanaf 80 % waarschuwen we je, boven 100 % vragen we bevestiging.</p>
+          </div>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-end" data-reveal style="--d: 1">
+            <label class="veld sm:w-56"><span class="label">Maand</span><select class="invoer" id="maand-keuze"></select></label>
+            <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuw-budget"><i data-lucide="plus"></i>Budget toevoegen</button>
+          </div>
+        </header>
+        <section id="samenvatting" class="mb-5 grid grid-cols-3 gap-3 md:gap-5"></section>
+        <section id="lijst" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-live="polite"></section>
+      </main>
+    </div>
     <script type="module" src="/src/paginas/budgetten.ts"></script>
   </body>
 </html>

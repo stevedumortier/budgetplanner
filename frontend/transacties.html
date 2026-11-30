@@ -3,17 +3,60 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Transacties · Budgetplanner</title>
+    <title>Transacties · Centjes</title>
   </head>
-  <body class="min-h-screen">
-    <main class="mx-auto max-w-6xl p-4 md:p-8">
-      <h1 class="text-4xl md:text-6xl">Transacties</h1>
-      <div id="inhoud" class="mt-8"></div>
-    </main>
+  <body>
+    <div class="app-shell">
+      <main class="pagina" id="inhoud">
+        <header class="kop">
+          <div data-reveal>
+            <p class="eyebrow">02 — Transacties</p>
+            <h1 class="titel">Trans<em>acties</em></h1>
+            <p class="ondertitel">Alles wat binnenkomt, buitengaat of verschuift tussen je rekeningen.</p>
+          </div>
+          <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuwe-transactie"><i data-lucide="plus"></i>Transactie toevoegen</button>
+        </header>
+
+        <section class="kaart !p-4 md:!p-6" aria-label="Zoeken en filteren" data-reveal>
+          <form id="filters" class="grid gap-3 md:grid-cols-2 xl:grid-cols-6" role="search">
+            <label class="relative xl:col-span-2">
+              <span class="sr-only">Zoek op omschrijving</span>
+              <i data-lucide="search" class="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-gedempt"></i>
+              <input class="invoer pl-11" type="search" name="zoek" placeholder="Zoek op omschrijving…" />
+            </label>
+            <label>
+              <span class="sr-only">Type</span>
+              <select class="invoer" name="type">
+                <option value="">Alle types</option>
+                <option value="uitgave">Uitgaven</option>
+                <option value="inkomst">Inkomsten</option>
+                <option value="overboeking">Overboekingen</option>
+              </select>
+            </label>
+            <label><span class="sr-only">Rekening</span><select class="invoer" name="rekening"></select></label>
+            <label><span class="sr-only">Categorie</span><select class="invoer" name="categorie"></select></label>
+            <div class="grid grid-cols-2 gap-2">
+              <input class="invoer px-3" type="date" name="van" aria-label="Van datum" title="Van" />
+              <input class="invoer px-3" type="date" name="tot" aria-label="Tot datum" title="Tot" />
+            </div>
+          </form>
+          <div id="actieve-filters" class="mt-4 flex flex-wrap items-center gap-2 empty:hidden"></div>
+        </section>
+
+        <section class="mt-5" aria-live="polite">
+          <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2 px-1">
+            <p class="text-sm text-gedempt" id="aantal"></p>
+            <p class="text-sm" id="som"></p>
+          </div>
+          <div class="kaart !p-2 md:!p-3" id="lijst"></div>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/paginas/transacties.ts"></script>
   </body>
 </html>

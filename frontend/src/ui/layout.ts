@@ -1,0 +1,189 @@
+// Gedeelde lay-out: zijbalk (tablet/desktop), onderbalk + plusknop (gsm),
+// schuivende markering onder het actieve menu-item en scrollanimaties.
+import type { Gebruiker } from '../models/types'
+import { opslag } from '../opslag/opslag'
+import { esc } from './format'
+import { icoon, tekenIconen } from './iconen'
+import { meldAf, vereisGebruiker } from './sessie'
+import { toast } from './toast'
+import { bevestig } from './venster'
+
+export type PaginaNaam = 'dashboard' | 'transacties' | 'budgetten' | 'rekeningen' | 'categorieen' | 'spaardoelen'
+
+const MENU: { naam: PaginaNaam; label: string; kort: string; icoon: string }[] = [
+  { naam: 'dashboard', label: 'Dashboard', kort: 'Overzicht', icoon: 'layout-dashboard' },
+  { naam: 'transacties', label: 'Transacties', kort: 'Transacties', icoon: 'arrow-left-right' },
+  { naam: 'budgetten', label: 'Budgetten', kort: 'Budgetten', icoon: 'wallet' },
+  { naam: 'spaardoelen', label: 'Spaardoelen', kort: 'Sparen', icoon: 'target' },
+  { naam: 'rekeningen', label: 'Rekeningen', kort: 'Rekeningen', icoon: 'landmark' },
+  { naam: 'categorieen', label: 'Categorieën', kort: 'Categorie', icoon: 'tags' },
+]
+
+interface LayoutOpties {
+  pagina: PaginaNaam
+  /** Hoofdactie van de pagina: de amber plusknop op gsm doet hetzelfde als de knop rechtsboven. */
+  hoofdactie?: { label: string; actie: () => void }
+}
+
+/** Bouwt de lay-out rond de <main> van de pagina en geeft de aangemelde gebruiker terug. */
+export function startPagina(opties: LayoutOpties): Gebruiker {
+  const gebruiker = vereisGebruiker()
+  const shell = document.querySelector<HTMLElement>('.app-shell')!
+
+  shell.insertAdjacentHTML('afterbegin', zijbalk(opties.pagina, gebruiker))
+  shell.insertAdjacentHTML('beforeend', onderbalk(opties.pagina))
+
+  if (opties.hoofdactie) {
+    const fab = document.createElement('button')
+    fab.className = 'fab'
+    fab.type = 'button'
+    fab.setAttribute('aria-label', opties.hoofdactie.label)
+    fab.innerHTML = icoon('plus')
+    fab.addEventListener('click', opties.hoofdactie.actie)
+    shell.append(fab)
+  }
+
+  document.querySelector('[data-afmelden]')?.addEventListener('click', meldAf)
+  document.querySelector('[data-reset]')?.addEventListener('click', async () => {
+    const ja = await bevestig({
+      titel: 'Testdata herstellen?',
+      tekst: 'Alle wijzigingen worden gewist en de originele testgegevens komen terug.',
+      knop: 'Herstellen',
+      gevaarlijk: true,
+    })
+    if (ja) {
+      opslag.reset()
+      location.reload()
+    }
+  })
+
+  tekenIconen()
+  koppelMarkering('.nav-lijst', '.nav-item', '.nav-markering', 'verticaal')
+  koppelMarkering('.onderbalk-lijst', '.onder-item', '.onder-markering', 'horizontaal')
+
+  if (opslag.hersteld) toast('De opgeslagen gegevens waren beschadigd. De testgegevens zijn hersteld.', 'info')
+  return gebruiker
+}
+
+function zijbalk(actief: PaginaNaam, gebruiker: Gebruiker): string {
+  return `
+    <aside class="zijbalk" aria-label="Hoofdmenu">
+      <a href="/dashboard.html" class="logo">Cent<em>jes</em></a>
+      <p class="mt-2 text-xs text-gedempt">jouw budgetplanner</p>
+      <nav class="nav-lijst">
+        <span class="nav-markering" aria-hidden="true"></span>
+        ${MENU.map((m) => `
+          <a href="/${m.naam}.html" class="nav-item" ${m.naam === actief ? 'aria-current="page"' : ''}>
+            ${icoon(m.icoon)}<span>${m.label}</span>
+          </a>`).join('')}
+      </nav>
+      <div class="mt-auto flex flex-col gap-3 border-t border-rand pt-6">
+        <div class="flex items-center gap-3">
+          <span class="grid size-10 place-items-center rounded-full bg-kaart-hoog font-display text-lg text-amber">${esc(gebruiker.naam[0])}</span>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold">${esc(gebruiker.naam)}</p>
+            <p class="text-xs text-gedempt">${gebruiker.rol === 'beheerder' ? 'Beheerder' : 'Gebruiker'}</p>
+          </div>
+        </div>
+        <button type="button" class="knop-stil justify-start" data-afmelden>${icoon('log-out')}Afmelden</button>
+        <button type="button" class="knop-stil justify-start text-xs" data-reset>${icoon('rotate-ccw')}Testdata herstellen</button>
+      </div>
+    </aside>`
+}
+
+function onderbalk(actief: PaginaNaam): string {
+  return `
+    <nav class="onderbalk" aria-label="Hoofdmenu">
+      <div class="onderbalk-lijst">
+        <span class="onder-markering" aria-hidden="true"></span>
+        ${MENU.map((m) => `
+          <a href="/${m.naam}.html" class="onder-item" ${m.naam === actief ? 'aria-current="page"' : ''}>
+            ${icoon(m.icoon)}<span>${m.kort}</span>
+          </a>`).join('')}
+      </div>
+    </nav>`
+}
+
+/** Schuivende markering: staat onder het actieve item en volgt de muis. */
+function koppelMarkering(lijstSel: string, itemSel: string, markeringSel: string, richting: 'verticaal' | 'horizontaal'): void {
+  const lijst = document.querySelector<HTMLElement>(lijstSel)
+  const markering = document.querySelector<HTMLElement>(markeringSel)
+  if (!lijst || !markering) return
+  const items = [...lijst.querySelectorAll<HTMLElement>(itemSel)]
+  const actief = items.find((i) => i.getAttribute('aria-current') === 'page')
+
+  const zet = (item: HTMLElement | undefined) => {
+    if (!item) { markering.style.opacity = '0'; return }
+    markering.style.opacity = '1'
+    if (richting === 'verticaal') {
+      markering.style.top = `${item.offsetTop}px`
+      markering.style.height = `${item.offsetHeight}px`
+    } else {
+      markering.style.left = `${item.offsetLeft + item.offsetWidth * 0.25}px`
+      markering.style.width = `${item.offsetWidth * 0.5}px`
+    }
+  }
+  zet(actief)
+  if (richting === 'verticaal') {
+    items.forEach((i) => {
+      i.addEventListener('mouseenter', () => {
+        zet(i)
+        items.forEach((x) => x.classList.toggle('!text-black', x === i))
+        actief?.classList.toggle('!text-gedempt', i !== actief)
+      })
+    })
+    lijst.addEventListener('mouseleave', () => {
+      zet(actief)
+      items.forEach((x) => x.classList.remove('!text-black', '!text-gedempt'))
+    })
+  }
+  window.addEventListener('resize', () => zet(actief))
+}
+
+// ---------- Scrollanimaties ----------
+
+const observer = 'IntersectionObserver' in window
+  ? new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue
+      e.target.classList.add('zichtbaar')
+      if (e.target instanceof HTMLElement) startTellers(e.target)
+      observer?.unobserve(e.target)
+    }
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
+  : null
+
+/** Elementen met data-reveal schuiven in beeld zodra ze zichtbaar worden. */
+export function activeerAnimaties(root: ParentNode = document): void {
+  root.querySelectorAll<HTMLElement>('[data-reveal]:not(.zichtbaar)').forEach((el) => {
+    if (observer) observer.observe(el)
+    else { el.classList.add('zichtbaar'); startTellers(el) }
+  })
+  // Balken pas vullen als ze zichtbaar zijn
+  requestAnimationFrame(() => {
+    root.querySelectorAll<HTMLElement>('[data-breedte]').forEach((el) => { el.style.width = el.dataset.breedte! })
+  })
+}
+
+const geenBeweging = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Tellers lopen op naar hun waarde (data-teller="1234.5"). */
+function startTellers(root: HTMLElement): void {
+  const tellers = root.matches('[data-teller]') ? [root] : [...root.querySelectorAll<HTMLElement>('[data-teller]')]
+  for (const el of tellers) {
+    if (el.dataset.geteld) continue
+    el.dataset.geteld = '1'
+    const doel = Number(el.dataset.teller)
+    const formaat = new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+    if (geenBeweging()) { el.textContent = formaat.format(doel); continue }
+    const start = performance.now()
+    const duur = 1400
+    const stap = (nu: number) => {
+      const t = Math.min(1, (nu - start) / duur)
+      const zacht = 1 - Math.pow(1 - t, 4)
+      el.textContent = formaat.format(doel * zacht)
+      if (t < 1) requestAnimationFrame(stap)
+    }
+    requestAnimationFrame(stap)
+  }
+}

@@ -16,6 +16,7 @@
     "vite": "^8.4.0"
   },
   "dependencies": {
-    "chart.js": "^4.6.2"
+    "chart.js": "^4.6.2",
+    "lucide": "^1.84.0"
   }
 }

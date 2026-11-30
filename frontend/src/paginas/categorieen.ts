@@ -1,3 +1,166 @@
+// Categorieën: eigen categorieën beheren; de beheerder beheert ook de standaardcategorieën.
+// Businessregel 4: een categorie met transacties kan pas weg als de transacties verplaatst zijn.
 import '../style.css'
+import type { Categorie, CategorieType } from '../models/types'
+import { opslag } from '../opslag/opslag'
+import { kanCategorieVerwijderen } from '../regels/controle'
+import * as v from '../validatie/formulier'
+import { esc, meervoud } from '../ui/format'
+import { icoon, tekenIconen } from '../ui/iconen'
+import { activeerAnimaties, startPagina } from '../ui/layout'
+import { opties } from '../ui/onderdelen'
+import { toast } from '../ui/toast'
+import { bevestig, openFormulier, toonFout, veld, waarde, wisFouten } from '../ui/venster'
 
-// Code voor het scherm "Categorieën": vult de pagina en reageert op events.
+const gebruiker = startPagina({ pagina: 'categorieen', hoofdactie: { label: 'Categorie toevoegen', actie: () => formulier(null) } })
+const data = opslag.alles
+const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
+const isBeheerder = gebruiker.rol === 'beheerder'
+
+const KLEUREN = ['#E8A54B', '#F97316', '#EF4444', '#EC4899', '#A855F7', '#8B5CF6', '#3B82F6', '#06B6D4', '#14B8A6', '#22C55E', '#84CC16', '#EAB308']
+
+const magBeheren = (c: Categorie) => c.gebruiker_id === gebruiker.id || (c.gebruiker_id === null && isBeheerder)
+const aantalTransacties = (id: number) => data.transacties.filter((t) => t.categorie_id === id).length
+
+function item(c: Categorie): string {
+  const n = aantalTransacties(c.id)
+  return `
+    <li class="flex items-center gap-3 border-b border-rand py-4 last:border-0 sm:gap-4">
+      <span class="size-4 shrink-0 rounded-full" style="background:${c.kleur}"></span>
+      <div class="min-w-0 flex-1">
+        <p class="truncate font-medium">${esc(c.naam)}</p>
+        <p class="text-xs text-gedempt">${meervoud(n, 'transactie', 'transacties')}<span class="sm:hidden"> · ${c.type === 'inkomst' ? 'Inkomst' : 'Uitgave'}</span></p>
+      </div>
+      <span class="${c.type === 'inkomst' ? 'badge-ok' : 'badge-neutraal'} max-sm:!hidden">${icoon(c.type === 'inkomst' ? 'arrow-down-left' : 'arrow-up-right')}${c.type === 'inkomst' ? 'Inkomst' : 'Uitgave'}</span>
+      ${magBeheren(c) ? `
+        <button type="button" class="knop-stil" data-wijzig="${c.id}" aria-label="${esc(c.naam)} wijzigen">${icoon('pencil')}<span class="hidden sm:inline">Wijzigen</span></button>
+        <button type="button" class="knop-stil hover:!text-fout" data-verwijder="${c.id}" aria-label="${esc(c.naam)} verwijderen">${icoon('trash-2')}</button>` : ''}
+    </li>`
+}
+
+function teken(): void {
+  const sorteer = (a: Categorie, b: Categorie) => a.type.localeCompare(b.type) || a.naam.localeCompare(b.naam, 'nl')
+  const eigen = data.categorieen.filter((c) => c.gebruiker_id === gebruiker.id).sort(sorteer)
+  const standaard = data.categorieen.filter((c) => c.gebruiker_id === null).sort(sorteer)
+  $('#eigen').innerHTML = eigen.length === 0
+    ? '<li class="py-6 text-gedempt">Nog geen eigen categorieën. Voeg er een toe voor iets wat jij vaak koopt.</li>'
+    : eigen.map(item).join('')
+  $('#standaard').innerHTML = standaard.map(item).join('')
+  $('#beheer-label').innerHTML = isBeheerder
+    ? `<span class="badge-ok">${icoon('shield-check')}Jij beheert deze</span>`
+    : '<span class="badge-neutraal">Alleen de beheerder kan ze wijzigen</span>'
+  tekenIconen()
+  activeerAnimaties()
+}
+
+document.querySelector('#inhoud')!.addEventListener('click', (e) => {
+  const doel = e.target as HTMLElement
+  const wijzig = doel.closest<HTMLElement>('[data-wijzig]')
+  const verwijder = doel.closest<HTMLElement>('[data-verwijder]')
+  if (wijzig) formulier(opslag.zoek('categorieen', Number(wijzig.dataset.wijzig)) ?? null)
+  if (verwijder) verwijderCategorie(Number(verwijder.dataset.verwijder))
+})
+
+async function verwijderCategorie(id: number): Promise<void> {
+  const c = opslag.zoek('categorieen', id)
+  if (!c || !magBeheren(c)) return
+  const controle = kanCategorieVerwijderen(c.id, data)
+
+  if (controle.ok) {
+    const ja = await bevestig({
+      titel: 'Categorie verwijderen?',
+      tekst: `<strong class="text-tekst">${esc(c.naam)}</strong> wordt verwijderd, samen met de budgetten voor deze categorie.`,
+      knop: 'Verwijderen',
+      gevaarlijk: true,
+    })
+    if (!ja) return
+    opslag.verwijder('categorieen', c.id)
+    toast('Categorie verwijderd')
+    teken()
+    return
+  }
+
+  // Verwijderbeveiliging: eerst de transacties naar een andere categorie verplaatsen
+  const doelen = data.categorieen.filter((x) =>
+    x.id !== c.id && x.type === c.type && (c.gebruiker_id === null ? x.gebruiker_id === null : x.gebruiker_id === null || x.gebruiker_id === gebruiker.id))
+  const venster = await bevestig({
+    titel: 'Eerst transacties verplaatsen',
+    tekst: `${esc(controle.fout)} Kies hieronder waar ze naartoe gaan; daarna wordt <strong class="text-tekst">${esc(c.naam)}</strong> verwijderd.`,
+    extra: `<label class="veld"><span>Verplaats naar</span><select class="invoer" id="verplaats-naar">${opties(doelen, null, 'Kies een categorie')}</select></label>`,
+    knop: 'Verplaatsen en verwijderen',
+    gevaarlijk: true,
+  })
+  if (!venster) return
+  const naar = Number(venster.querySelector<HTMLSelectElement>('#verplaats-naar')!.value)
+  if (!naar) { toast('Kies eerst een categorie om naar te verplaatsen.', 'fout'); return }
+  const aantal = opslag.verplaatsTransacties(c.id, naar)
+  opslag.verwijder('categorieen', c.id)
+  toast(`${meervoud(aantal, 'transactie', 'transacties')} verplaatst en categorie verwijderd`)
+  teken()
+}
+
+function formulier(bestaand: Categorie | null): void {
+  const type: CategorieType = bestaand?.type ?? 'uitgave'
+  const kleur = bestaand?.kleur ?? KLEUREN[0]
+  openFormulier({
+    titel: bestaand ? 'Categorie wijzigen' : 'Nieuwe categorie',
+    knop: bestaand ? 'Wijziging opslaan' : 'Categorie opslaan',
+    velden: `
+      ${veld('naam', 'Naam', `<input class="invoer" name="naam" maxlength="50" placeholder="bv. Reizen" value="${esc(bestaand?.naam ?? '')}" />`)}
+      <div class="veld"><span>Type</span>
+        <div class="segment" role="radiogroup" aria-label="Type categorie">
+          ${(['uitgave', 'inkomst'] as const).map((t) => `<label><input type="radio" name="type" value="${t}" ${t === type ? 'checked' : ''} />${t === 'uitgave' ? 'Uitgave' : 'Inkomst'}</label>`).join('')}
+        </div>
+        <span class="veldfout" id="fout-type" role="alert"></span>
+      </div>
+      <fieldset class="veld">
+        <legend class="mb-2 text-sm font-medium">Kleur</legend>
+        <div class="flex flex-wrap gap-2.5">
+          ${KLEUREN.map((k) => `
+            <label class="cursor-pointer">
+              <input type="radio" name="kleur" value="${k}" class="peer sr-only" ${k.toUpperCase() === kleur.toUpperCase() ? 'checked' : ''} />
+              <span class="block size-9 rounded-full ring-offset-2 ring-offset-kaart transition peer-checked:ring-2 peer-checked:ring-tekst peer-focus-visible:ring-2 peer-focus-visible:ring-amber" style="background:${k}" title="${k}"></span>
+            </label>`).join('')}
+        </div>
+        <span class="veldfout" id="fout-kleur" role="alert"></span>
+      </fieldset>
+      ${!bestaand && isBeheerder ? `
+        <label class="flex items-center gap-3 rounded-xl border border-rand p-4 text-sm">
+          <input type="checkbox" name="standaard" class="size-4 accent-amber" />
+          <span>Standaardcategorie voor iedereen <span class="block text-gedempt">Alleen de beheerder kan dit</span></span>
+        </label>` : ''}`,
+    opslaan: (form) => {
+      wisFouten(form)
+      const naam = v.verplichteTekst(waarde(form, 'naam'), 'een naam', 50)
+      const t = waarde(form, 'type') as CategorieType
+      const k = v.kleur(waarde(form, 'kleur') || kleur)
+      if (!naam.ok) toonFout(form, 'naam', naam.fout)
+      if (!k.ok) toonFout(form, 'kleur', k.fout)
+      if (!naam.ok || !k.ok) return false
+
+      const eigenaar = bestaand ? bestaand.gebruiker_id : (waarde(form, 'standaard') === 'on' ? null : gebruiker.id)
+      // Zelfde regel als UNIQUE NULLS NOT DISTINCT (gebruiker_id, naam)
+      const dubbel = data.categorieen.some((c) =>
+        c.id !== bestaand?.id && c.gebruiker_id === eigenaar && c.naam.toLowerCase() === naam.waarde.toLowerCase())
+      if (dubbel) { toonFout(form, 'naam', 'Je hebt al een categorie met deze naam. Kies een andere naam.'); return false }
+      // Het type moet blijven passen bij de bestaande transacties
+      if (bestaand && t !== bestaand.type && aantalTransacties(bestaand.id) > 0) {
+        toonFout(form, 'type', 'Deze categorie heeft al transacties, dus het type kan niet meer veranderen.')
+        return false
+      }
+
+      if (bestaand) {
+        opslag.wijzig('categorieen', bestaand.id, { naam: naam.waarde, type: t, kleur: k.waarde })
+        toast('Categorie gewijzigd')
+      } else {
+        opslag.voegToe('categorieen', { gebruiker_id: eigenaar, naam: naam.waarde, type: t, kleur: k.waarde })
+        toast('Categorie toegevoegd')
+      }
+      teken()
+      return true
+    },
+  })
+}
+
+$('#nieuwe-categorie').addEventListener('click', () => formulier(null))
+teken()
