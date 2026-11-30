@@ -12,6 +12,7 @@ DROP TABLE IF EXISTS spaardoel_stortingen CASCADE;
 DROP TABLE IF EXISTS spaardoelen          CASCADE;
 DROP TABLE IF EXISTS budgetten            CASCADE;
 DROP TABLE IF EXISTS transacties          CASCADE;
+DROP TABLE IF EXISTS inactieve_categorieen CASCADE;
 DROP TABLE IF EXISTS categorieen          CASCADE;
 DROP TABLE IF EXISTS rekening_leden       CASCADE;
 DROP TABLE IF EXISTS rekeningen           CASCADE;
@@ -73,6 +74,20 @@ CREATE TABLE categorieen (
     kleur        char(7)     NOT NULL DEFAULT '#F59E0B'
                  CONSTRAINT chk_categorie_kleur CHECK (kleur ~ '^#[0-9A-Fa-f]{6}$'),
     CONSTRAINT uq_categorie_naam UNIQUE NULLS NOT DISTINCT (gebruiker_id, naam)
+);
+
+
+-- ---------------------------------------------------------------------
+-- inactieve_categorieen: categorieën die een gebruiker heeft uitgezet.
+-- Een uitgezette categorie verschijnt niet meer in de keuzelijsten van die
+-- gebruiker; bestaande transacties en budgetten blijven gewoon bestaan.
+-- Per gebruiker, omdat standaardcategorieën door iedereen gedeeld worden.
+-- Geen rij = actief (de standaard), dus nieuwe categorieën zijn meteen actief.
+-- ---------------------------------------------------------------------
+CREATE TABLE inactieve_categorieen (
+    gebruiker_id integer NOT NULL REFERENCES gebruikers (id)  ON DELETE CASCADE,
+    categorie_id integer NOT NULL REFERENCES categorieen (id) ON DELETE CASCADE,
+    PRIMARY KEY (gebruiker_id, categorie_id)
 );
 
 

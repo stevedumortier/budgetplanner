@@ -1,6 +1,6 @@
 # ERD – Budgetplanner
 
-Acht tabellen in de derde normaalvorm. Afgeleide waarden (saldo van een rekening, gespaard bedrag van een spaardoel, type van een transactie) worden niet bewaard maar berekend.
+Negen tabellen in de derde normaalvorm. Afgeleide waarden (saldo van een rekening, gespaard bedrag van een spaardoel, type van een transactie) worden niet bewaard maar berekend.
 
 ```mermaid
 erDiagram
@@ -29,6 +29,10 @@ erDiagram
         varchar naam "uniek per gebruiker"
         varchar type "inkomst | uitgave"
         varchar kleur
+    }
+    inactieve_categorieen {
+        int gebruiker_id PK, FK
+        int categorie_id PK, FK
     }
     transacties {
         int id PK
@@ -66,6 +70,8 @@ erDiagram
     gebruikers   ||--o{ rekening_leden       : "heeft toegang via"
     rekeningen   ||--o{ rekening_leden       : "wordt gedeeld via"
     gebruikers   |o--o{ categorieen          : "maakt eigen"
+    gebruikers   ||--o{ inactieve_categorieen : "zet uit"
+    categorieen  ||--o{ inactieve_categorieen : "uitgezet door"
     gebruikers   ||--o{ transacties          : "betaalt"
     rekeningen   ||--o{ transacties          : "bevat"
     rekeningen   |o--o{ transacties          : "ontvangt overboeking"
@@ -83,6 +89,7 @@ erDiagram
 |---|---|---|
 | gebruikers – rekeningen | veel-op-veel | `rekening_leden` (met rol) |
 | gebruikers – categorieën | 0/1-op-veel | `categorieen.gebruiker_id` (NULL = standaard) |
+| gebruikers – uitgezette categorieën | veel-op-veel | `inactieve_categorieen` (geen rij = actief) |
 | gebruikers – transacties | 1-op-veel | `transacties.betaald_door` |
 | rekeningen – transacties | 1-op-veel | `transacties.rekening_id` |
 | rekeningen – overboekingen | 0/1-op-veel | `transacties.naar_rekening_id` |

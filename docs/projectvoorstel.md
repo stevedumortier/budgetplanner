@@ -104,7 +104,7 @@ Frontend en database zijn twee aparte projecten in één repository; ze delen de
 
 ## 5. Gegevensmodel
 
-De database telt acht tabellen. Een rekening kan door meerdere gebruikers gedeeld worden, bijvoorbeeld een koppel of kotgenoten met een gezamenlijke rekening. Elke transactie hoort bij één rekening, is betaald door één gebruiker en is een inkomst, een uitgave of een overboeking. Elk spaardoel hoort bij de rekening waarop het geld ervoor staat.
+De database telt negen tabellen. Een rekening kan door meerdere gebruikers gedeeld worden, bijvoorbeeld een koppel of kotgenoten met een gezamenlijke rekening. Elke transactie hoort bij één rekening, is betaald door één gebruiker en is een inkomst, een uitgave of een overboeking. Elk spaardoel hoort bij de rekening waarop het geld ervoor staat.
 
 Het volledige ERD staat in [`database/erd.md`](../database/erd.md).
 
@@ -114,6 +114,7 @@ Het volledige ERD staat in [`database/erd.md`](../database/erd.md).
 | rekeningen | **id**, naam, type, beginsaldo, aangemaakt_op | type CHECK (type IN ('zicht','spaar','cash')); beginsaldo numeric(10,2) DEFAULT 0; CHECK (type = 'zicht' OR beginsaldo >= 0): spaar- en cashrekeningen beginnen nooit negatief |
 | rekening_leden | **rekening_id** → rekeningen, **gebruiker_id** → gebruikers, rol | PK (rekening_id, gebruiker_id); rol CHECK (rol IN ('eigenaar','bewerker','lezer')); ON DELETE CASCADE bij rekening en gebruiker |
 | categorieen | **id**, gebruiker_id → gebruikers (NULL = standaard), naam, type, kleur | type CHECK (type IN ('inkomst','uitgave')); kleur CHECK (hexcode #RRGGBB); UNIQUE NULLS NOT DISTINCT (gebruiker_id, naam); ON DELETE CASCADE bij gebruiker |
+| inactieve_categorieen | **gebruiker_id** → gebruikers, **categorie_id** → categorieen | PK (gebruiker_id, categorie_id); geen rij = actief, zodat een uitgezette categorie per gebruiker uit de keuzelijsten verdwijnt; ON DELETE CASCADE bij gebruiker en categorie |
 | transacties | **id**, rekening_id → rekeningen, betaald_door → gebruikers, categorie_id → categorieen, naar_rekening_id → rekeningen, bedrag, datum, omschrijving | bedrag numeric(10,2) CHECK (bedrag > 0); datum date NOT NULL; betaald_door NOT NULL; CHECK ((categorie_id IS NULL) <> (naar_rekening_id IS NULL)), dus óf een categorie óf een doelrekening; CHECK (naar_rekening_id <> rekening_id); ON DELETE RESTRICT bij categorie en betaler; ON DELETE CASCADE bij rekening en doelrekening |
 | budgetten | **id**, gebruiker_id → gebruikers, categorie_id → categorieen, maand, limiet | maand date, CHECK eerste dag van de maand; UNIQUE (gebruiker_id, categorie_id, maand); limiet numeric(10,2) CHECK (limiet > 0); ON DELETE CASCADE bij gebruiker en categorie |
 | spaardoelen | **id**, gebruiker_id → gebruikers, rekening_id → rekeningen, naam, doelbedrag, deadline, aangemaakt_op | doelbedrag numeric(10,2) CHECK (doelbedrag > 0); deadline date NOT NULL; rekening_id NOT NULL; ON DELETE CASCADE bij gebruiker en rekening |

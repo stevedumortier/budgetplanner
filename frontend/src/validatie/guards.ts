@@ -1,6 +1,6 @@
 // Type guards: controleren of onbekende JSON (uit localStorage) echt onze Data is.
 import type {
-  Budget, Categorie, Data, Gebruiker, Rekening, RekeningLid, Spaardoel, Storting, Transactie,
+  Budget, Categorie, Data, Gebruiker, InactieveCategorie, Rekening, RekeningLid, Spaardoel, Storting, Transactie,
 } from '../models/types'
 
 type Obj = Record<string, unknown>
@@ -29,6 +29,9 @@ export const isCategorie = (x: unknown): x is Categorie =>
   isObject(x) && isNum(x.id) && isNumOfNull(x.gebruiker_id) && isStr(x.naam) &&
   isEen(x.type, ['inkomst', 'uitgave'] as const) && isStr(x.kleur)
 
+export const isInactieveCategorie = (x: unknown): x is InactieveCategorie =>
+  isObject(x) && isNum(x.gebruiker_id) && isNum(x.categorie_id)
+
 export const isTransactie = (x: unknown): x is Transactie =>
   isObject(x) && isNum(x.id) && isNum(x.rekening_id) && isNum(x.betaald_door) &&
   isNumOfNull(x.categorie_id) && isNumOfNull(x.naar_rekening_id) &&
@@ -55,6 +58,7 @@ export const isData = (x: unknown): x is Data =>
   isLijst(x.rekeningen, isRekening) &&
   isLijst(x.rekening_leden, isRekeningLid) &&
   isLijst(x.categorieen, isCategorie) &&
+  isLijst(x.inactieve_categorieen, isInactieveCategorie) &&
   isLijst(x.transacties, isTransactie) &&
   isLijst(x.budgetten, isBudget) &&
   isLijst(x.spaardoelen, isSpaardoel) &&

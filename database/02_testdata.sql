@@ -6,15 +6,15 @@
 -- Het script maakt de tabellen eerst leeg en zet de id-tellers terug op 1,
 -- zodat de id's hieronder altijd kloppen en je het opnieuw kan uitvoeren.
 --
--- Inhoud: 2 gebruikers · 6 rekeningen · 12 categorieën · 96 transacties
+-- Inhoud: 2 gebruikers · 6 rekeningen · 12 categorieën (2 uitgezet) · 96 transacties
 --         (augustus t/m november 2026) · 25 budgetten · 5 spaardoelen · 12 stortingen
 -- De gegevens zijn zo gekozen dat elke query in 03_queries.sql alle
 -- mogelijke uitkomsten toont (ok / opgelet / overschreden, op schema /
 -- achterstand / gehaald, budget zonder uitgaven, spaardoel zonder stortingen).
 -- =====================================================================
 
-TRUNCATE gebruikers, rekeningen, rekening_leden, categorieen, transacties,
-         budgetten, spaardoelen, spaardoel_stortingen
+TRUNCATE gebruikers, rekeningen, rekening_leden, categorieen, inactieve_categorieen,
+         transacties, budgetten, spaardoelen, spaardoel_stortingen
 RESTART IDENTITY CASCADE;
 
 
@@ -69,6 +69,16 @@ INSERT INTO categorieen (gebruiker_id, naam, type, kleur) VALUES
     (1,    'Fitness',       'uitgave', '#06B6D4'),   -- id 10 (eigen, Lotte)
     (2,    'Gaming',        'uitgave', '#A855F7'),   -- id 11 (eigen, Jonas)
     (2,    'Huisdier',      'uitgave', '#EAB308');   -- id 12 (eigen, Jonas)
+
+
+-- ---------------------------------------------------------------------
+-- Jonas heeft 2 standaardcategorieën uitgezet: ze verdwijnen uit zijn
+-- keuzelijsten. Wonen gebruikt hij nooit; Kleding heeft nog 1 oude
+-- transactie, die gewoon zichtbaar blijft.
+-- ---------------------------------------------------------------------
+INSERT INTO inactieve_categorieen (gebruiker_id, categorie_id) VALUES
+    (2, 3),   -- Jonas: Wonen
+    (2, 8);   -- Jonas: Kleding
 
 
 -- ---------------------------------------------------------------------

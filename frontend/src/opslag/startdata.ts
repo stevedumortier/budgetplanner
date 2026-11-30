@@ -39,6 +39,10 @@ export const startdata: Data = {
     { id: 11, gebruiker_id: 2, naam: "Gaming", type: "uitgave", kleur: "#A855F7" },
     { id: 12, gebruiker_id: 2, naam: "Huisdier", type: "uitgave", kleur: "#EAB308" },
   ],
+  inactieve_categorieen: [
+    { gebruiker_id: 2, categorie_id: 3 },
+    { gebruiker_id: 2, categorie_id: 8 },
+  ],
   transacties: [
     { id: 1, rekening_id: 1, betaald_door: 1, categorie_id: 1, naar_rekening_id: null, bedrag: 1650.0, datum: "2026-08-01", omschrijving: "Loon augustus" },
     { id: 2, rekening_id: 3, betaald_door: 2, categorie_id: 1, naar_rekening_id: null, bedrag: 1480.0, datum: "2026-08-01", omschrijving: "Loon augustus" },

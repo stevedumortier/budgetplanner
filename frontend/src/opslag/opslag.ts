@@ -26,6 +26,10 @@ export class Opslag {
     if (tekst === null) return { data: kopie(startdata), hersteld: false }
     try {
       const json: unknown = JSON.parse(tekst)
+      // Data van vóór de tabel inactieve_categorieen bestond: alles was toen actief
+      if (typeof json === 'object' && json !== null && !('inactieve_categorieen' in json)) {
+        Object.assign(json, { inactieve_categorieen: [] })
+      }
       if (isData(json)) return { data: json, hersteld: false }
       return { data: kopie(startdata), hersteld: true }
     } catch {
@@ -79,6 +83,7 @@ export class Opslag {
         break
       case 'categorieen':
         d.budgetten = d.budgetten.filter((b) => b.categorie_id !== id)
+        d.inactieve_categorieen = d.inactieve_categorieen.filter((i) => i.categorie_id !== id)
         break
       case 'spaardoelen':
         this.verwijderStortingen(id)
@@ -99,6 +104,14 @@ export class Opslag {
     const d = this.data
     d.rekening_leden = d.rekening_leden.filter((l) => !(l.rekening_id === rekening_id && l.gebruiker_id === gebruiker_id))
     if (rol) d.rekening_leden.push({ rekening_id, gebruiker_id, rol })
+    this.bewaar()
+  }
+
+  /** Zet een categorie aan of uit voor één gebruiker (rij in inactieve_categorieen). */
+  zetActief(gebruiker_id: number, categorie_id: number, actief: boolean): void {
+    const d = this.data
+    d.inactieve_categorieen = d.inactieve_categorieen.filter((i) => !(i.gebruiker_id === gebruiker_id && i.categorie_id === categorie_id))
+    if (!actief) d.inactieve_categorieen.push({ gebruiker_id, categorie_id })
     this.bewaar()
   }
 

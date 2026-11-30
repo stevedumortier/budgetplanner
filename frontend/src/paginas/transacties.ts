@@ -3,7 +3,7 @@ import '../style.css'
 import type { Transactie, TransactieSoort } from '../models/types'
 import { opslag } from '../opslag/opslag'
 import {
-  categorieenVan, magBewerken, maandVan, rekeningenVan, rolOp, rond, saldo, soortVan, vandaag,
+  actieveCategorieenVan, categorieenVan, magBewerken, maandVan, rekeningenVan, rolOp, rond, saldo, soortVan, vandaag,
 } from '../regels/berekeningen'
 import { controleerTransactie, type NieuweTransactie } from '../regels/controle'
 import * as v from '../validatie/formulier'
@@ -214,7 +214,7 @@ function formulier(bestaand: Transactie | null): void {
         form.querySelector<HTMLElement>('[data-alleen="overboeking"]')!.hidden = !isOver
         const cat = form.querySelector<HTMLSelectElement>('[name=categorie]')!
         const vorige = Number(cat.value) || bestaand?.categorie_id || null
-        cat.innerHTML = opties(categorieenVan(betaler, data).filter((c) => c.type === s), vorige, 'Kies een categorie')
+        cat.innerHTML = opties(actieveCategorieenVan(betaler, data, bestaand?.categorie_id ?? null).filter((c) => c.type === s), vorige, 'Kies een categorie')
         const naar = form.querySelector<HTMLSelectElement>('[name=naar]')!
         const van = Number(waarde(form, 'rekening'))
         naar.innerHTML = opties(rekeningen.filter((r) => r.id !== van), Number(naar.value) || bestaand?.naar_rekening_id || null, 'Kies een rekening')

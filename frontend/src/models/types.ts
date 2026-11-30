@@ -39,6 +39,12 @@ export interface Categorie {
   kleur: string
 }
 
+/** Koppeltabel: categorieën die een gebruiker heeft uitgezet (geen rij = actief). */
+export interface InactieveCategorie {
+  gebruiker_id: number
+  categorie_id: number
+}
+
 export interface Transactie {
   id: number
   rekening_id: number
@@ -86,14 +92,15 @@ export interface Data {
   rekeningen: Rekening[]
   rekening_leden: RekeningLid[]
   categorieen: Categorie[]
+  inactieve_categorieen: InactieveCategorie[]
   transacties: Transactie[]
   budgetten: Budget[]
   spaardoelen: Spaardoel[]
   spaardoel_stortingen: Storting[]
 }
 
-/** Tabellen met een eigen id (alles behalve de koppeltabel). */
-export type TabelMetId = Exclude<keyof Data, 'rekening_leden'>
+/** Tabellen met een eigen id (alles behalve de koppeltabellen). */
+export type TabelMetId = Exclude<keyof Data, 'rekening_leden' | 'inactieve_categorieen'>
 export type Rij<T extends TabelMetId> = Data[T][number]
 
 /** Resultaat van een regel of validatie: gelukt met een waarde, of een foutboodschap. */

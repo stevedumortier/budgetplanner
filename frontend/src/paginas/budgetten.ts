@@ -2,7 +2,7 @@
 import '../style.css'
 import type { Budget } from '../models/types'
 import { opslag } from '../opslag/opslag'
-import { beschikbareMaanden, budgetVerbruik, categorieenVan, maandVan, standaardMaand, vandaag } from '../regels/berekeningen'
+import { actieveCategorieenVan, beschikbareMaanden, budgetVerbruik, maandVan, standaardMaand, vandaag } from '../regels/berekeningen'
 import * as v from '../validatie/formulier'
 import { esc, euro, euroRond, maandNaam, meervoud, procent } from '../ui/format'
 import { icoon, tekenIconen } from '../ui/iconen'
@@ -37,7 +37,9 @@ keuze.addEventListener('change', () => {
   teken()
 })
 
-const uitgaveCategorieen = () => categorieenVan(gebruiker.id, data).filter((c) => c.type === 'uitgave')
+/** Alleen actieve categorieën; bij wijzigen blijft de huidige categorie erin staan. */
+const uitgaveCategorieen = (behoud: number | null = null) =>
+  actieveCategorieenVan(gebruiker.id, data, behoud).filter((c) => c.type === 'uitgave')
 
 /** Laatste dag van een maand, 'YYYY-MM-DD'. */
 function laatsteDag(m: string): string {
@@ -134,7 +136,7 @@ function formulier(bestaand: Budget | null): void {
     ondertitel: 'Je budget telt de uitgaven die jij betaalt, op al je rekeningen.',
     knop: bestaand ? 'Wijziging opslaan' : 'Budget opslaan',
     velden: `
-      ${veld('categorie', 'Categorie', `<select class="invoer" name="categorie">${opties(uitgaveCategorieen(), bestaand?.categorie_id ?? null, 'Kies een categorie')}</select>`)}
+      ${veld('categorie', 'Categorie', `<select class="invoer" name="categorie">${opties(uitgaveCategorieen(bestaand?.categorie_id ?? null), bestaand?.categorie_id ?? null, 'Kies een categorie')}</select>`)}
       <div class="grid gap-5 sm:grid-cols-2">
         ${veld('maand', 'Maand', `<input class="invoer" type="month" name="maand" value="${bestaand ? maandVan(bestaand.maand) : maand}" />`)}
         ${veld('limiet', 'Limiet', `<div class="relative"><span class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-gedempt">€</span><input class="invoer pl-9" name="limiet" inputmode="decimal" placeholder="0,00" value="${bestaand ? String(bestaand.limiet).replace('.', ',') : ''}" /></div>`)}

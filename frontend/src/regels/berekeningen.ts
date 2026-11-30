@@ -56,6 +56,17 @@ export const rekeningenVan = (gebruikerId: number, data: Readonly<Data>): Rekeni
 export const categorieenVan = (gebruikerId: number, data: Readonly<Data>) =>
   data.categorieen.filter((c) => c.gebruiker_id === null || c.gebruiker_id === gebruikerId)
 
+/** Staat de categorie aan voor deze gebruiker? Geen rij in inactieve_categorieen = actief. */
+export const isActief = (categorieId: number, gebruikerId: number, data: Readonly<Data>): boolean =>
+  !data.inactieve_categorieen.some((i) => i.categorie_id === categorieId && i.gebruiker_id === gebruikerId)
+
+/**
+ * Categorieën voor een keuzelijst: alleen de actieve.
+ * `behoud` blijft er altijd in staan (bv. de huidige categorie bij het wijzigen van een transactie).
+ */
+export const actieveCategorieenVan = (gebruikerId: number, data: Readonly<Data>, behoud: number | null = null) =>
+  categorieenVan(gebruikerId, data).filter((c) => c.id === behoud || isActief(c.id, gebruikerId, data))
+
 // ---------------------------------------------------------------------
 // Businessregel 1: budgetwaarschuwing (80 % / 100 %)
 // ---------------------------------------------------------------------

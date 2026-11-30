@@ -17,13 +17,14 @@
           <div data-reveal>
             <p class="eyebrow">05 — Categorieën</p>
             <h1 class="titel">Catego<em>rieën</em></h1>
-            <p class="ondertitel">Standaardcategorieën zijn voor iedereen. Eigen categorieën zie alleen jij.</p>
+            <p class="ondertitel">Standaardcategorieën zijn voor iedereen. Eigen categorieën zie alleen jij. Zet uit wat je niet gebruikt: het verdwijnt dan uit je keuzelijsten, je oude transacties blijven.</p>
           </div>
           <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuwe-categorie"><i data-lucide="plus"></i>Categorie toevoegen</button>
         </header>
         <div class="grid gap-5 lg:grid-cols-2">
           <section class="kaart" data-reveal aria-labelledby="kop-eigen">
             <h2 class="kaart-titel" id="kop-eigen">Eigen categorieën</h2>
+            <p class="hint mt-1" id="telling-eigen"></p>
             <ul class="mt-4" id="eigen"></ul>
           </section>
           <section class="kaart" data-reveal style="--d: 1" aria-labelledby="kop-standaard">
@@ -31,6 +32,7 @@
               <h2 class="kaart-titel" id="kop-standaard">Standaard</h2>
               <span id="beheer-label"></span>
             </div>
+            <p class="hint mt-1" id="telling-standaard"></p>
             <ul class="mt-4" id="standaard"></ul>
           </section>
         </div>

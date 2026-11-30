@@ -3,6 +3,7 @@
 import '../style.css'
 import type { Categorie, CategorieType } from '../models/types'
 import { opslag } from '../opslag/opslag'
+import { actieveCategorieenVan, isActief } from '../regels/berekeningen'
 import { kanCategorieVerwijderen } from '../regels/controle'
 import * as v from '../validatie/formulier'
 import { esc, meervoud } from '../ui/format'
@@ -22,19 +23,23 @@ const KLEUREN = ['#E8A54B', '#F97316', '#EF4444', '#EC4899', '#A855F7', '#8B5CF6
 const magBeheren = (c: Categorie) => c.gebruiker_id === gebruiker.id || (c.gebruiker_id === null && isBeheerder)
 const aantalTransacties = (id: number) => data.transacties.filter((t) => t.categorie_id === id).length
 
+const actief = (c: Categorie) => isActief(c.id, gebruiker.id, data)
+
 function item(c: Categorie): string {
   const n = aantalTransacties(c.id)
+  const aan = actief(c)
   return `
     <li class="flex items-center gap-3 border-b border-rand py-4 last:border-0 sm:gap-4">
-      <span class="size-4 shrink-0 rounded-full" style="background:${c.kleur}"></span>
-      <div class="min-w-0 flex-1">
+      <button type="button" class="schakelaar" role="switch" aria-checked="${aan}" data-schakel="${c.id}"
+        aria-label="${esc(c.naam)} ${aan ? 'uitzetten' : 'aanzetten'}" title="${aan ? 'Actief: staat in je keuzelijsten' : 'Uitgezet: verborgen in je keuzelijsten'}"></button>
+      <span class="size-4 shrink-0 rounded-full transition-opacity ${aan ? '' : 'opacity-30'}" style="background:${c.kleur}"></span>
+      <div class="min-w-0 flex-1 transition-opacity ${aan ? '' : 'opacity-50'}">
         <p class="truncate font-medium">${esc(c.naam)}</p>
-        <p class="text-xs text-gedempt">${meervoud(n, 'transactie', 'transacties')}<span class="sm:hidden"> · ${c.type === 'inkomst' ? 'Inkomst' : 'Uitgave'}</span></p>
+        <p class="truncate text-xs text-gedempt">${aan ? '' : 'Uitgezet · '}${c.type === 'inkomst' ? 'Inkomst' : 'Uitgave'} · ${meervoud(n, 'transactie', 'transacties')}</p>
       </div>
-      <span class="${c.type === 'inkomst' ? 'badge-ok' : 'badge-neutraal'} max-sm:!hidden">${icoon(c.type === 'inkomst' ? 'arrow-down-left' : 'arrow-up-right')}${c.type === 'inkomst' ? 'Inkomst' : 'Uitgave'}</span>
       ${magBeheren(c) ? `
-        <button type="button" class="knop-stil" data-wijzig="${c.id}" aria-label="${esc(c.naam)} wijzigen">${icoon('pencil')}<span class="hidden sm:inline">Wijzigen</span></button>
-        <button type="button" class="knop-stil hover:!text-fout" data-verwijder="${c.id}" aria-label="${esc(c.naam)} verwijderen">${icoon('trash-2')}</button>` : ''}
+        <button type="button" class="knop-stil px-2.5" data-wijzig="${c.id}" aria-label="${esc(c.naam)} wijzigen" title="Wijzigen">${icoon('pencil')}</button>
+        <button type="button" class="knop-stil px-2.5 hover:!text-fout" data-verwijder="${c.id}" aria-label="${esc(c.naam)} verwijderen">${icoon('trash-2')}</button>` : ''}
     </li>`
 }
 
@@ -46,6 +51,9 @@ function teken(): void {
     ? '<li class="py-6 text-gedempt">Nog geen eigen categorieën. Voeg er een toe voor iets wat jij vaak koopt.</li>'
     : eigen.map(item).join('')
   $('#standaard').innerHTML = standaard.map(item).join('')
+  const telling = (lijst: Categorie[]) => lijst.length === 0 ? '' : `${lijst.filter(actief).length} van ${lijst.length} actief`
+  $('#telling-eigen').textContent = telling(eigen)
+  $('#telling-standaard').textContent = telling(standaard)
   $('#beheer-label').innerHTML = isBeheerder
     ? `<span class="badge-ok">${icoon('shield-check')}Jij beheert deze</span>`
     : '<span class="badge-neutraal">Alleen de beheerder kan ze wijzigen</span>'
@@ -57,9 +65,26 @@ document.querySelector('#inhoud')!.addEventListener('click', (e) => {
   const doel = e.target as HTMLElement
   const wijzig = doel.closest<HTMLElement>('[data-wijzig]')
   const verwijder = doel.closest<HTMLElement>('[data-verwijder]')
+  const schakel = doel.closest<HTMLElement>('[data-schakel]')
+  if (schakel) schakelCategorie(Number(schakel.dataset.schakel))
   if (wijzig) formulier(opslag.zoek('categorieen', Number(wijzig.dataset.wijzig)) ?? null)
   if (verwijder) verwijderCategorie(Number(verwijder.dataset.verwijder))
 })
+
+/** Aan/uit per gebruiker: uitgezette categorieën verdwijnen uit de keuzelijsten. */
+function schakelCategorie(id: number): void {
+  const c = opslag.zoek('categorieen', id)
+  if (!c) return
+  const aan = !actief(c)
+  opslag.zetActief(gebruiker.id, c.id, aan)
+  // Eerst de schakelaar laten schuiven, daarna de lijst (tellers, vervaagde rij) bijwerken
+  document.querySelector(`[data-schakel="${c.id}"]`)?.setAttribute('aria-checked', String(aan))
+  setTimeout(() => {
+    teken()
+    document.querySelector<HTMLElement>(`[data-schakel="${c.id}"]`)?.focus()
+  }, 300)
+  toast(aan ? `${c.naam} staat weer in je keuzelijsten` : `${c.naam} is uitgezet`)
+}
 
 async function verwijderCategorie(id: number): Promise<void> {
   const c = opslag.zoek('categorieen', id)
@@ -81,8 +106,8 @@ async function verwijderCategorie(id: number): Promise<void> {
   }
 
   // Verwijderbeveiliging: eerst de transacties naar een andere categorie verplaatsen
-  const doelen = data.categorieen.filter((x) =>
-    x.id !== c.id && x.type === c.type && (c.gebruiker_id === null ? x.gebruiker_id === null : x.gebruiker_id === null || x.gebruiker_id === gebruiker.id))
+  const doelen = actieveCategorieenVan(gebruiker.id, data).filter((x) =>
+    x.id !== c.id && x.type === c.type && (c.gebruiker_id === null ? x.gebruiker_id === null : true))
   const venster = await bevestig({
     titel: 'Eerst transacties verplaatsen',
     tekst: `${esc(controle.fout)} Kies hieronder waar ze naartoe gaan; daarna wordt <strong class="text-tekst">${esc(c.naam)}</strong> verwijderd.`,

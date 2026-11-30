@@ -84,6 +84,13 @@
   .segment label:has(input:checked) { @apply bg-tekst text-black; }
   .segment label:has(input:focus-visible) { @apply outline-2 outline-amber; }
 
+  /* Aan/uit-schakelaar (role="switch"): amber = aan */
+  .schakelaar { @apply relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-rand-licht bg-kaart-hoog transition-colors duration-300 ease-zacht; }
+  .schakelaar::after { content: ""; @apply absolute left-1 size-5 rounded-full bg-gedempt transition-all duration-300 ease-zacht; }
+  .schakelaar[aria-checked="true"] { @apply border-amber bg-amber; }
+  .schakelaar[aria-checked="true"]::after { @apply translate-x-5 bg-black; }
+  .schakelaar:hover { @apply border-tekst; }
+
   /* ---------- Status (kleur + altijd tekst) ---------- */
   .badge, .badge-ok, .badge-opgelet, .badge-fout, .badge-neutraal { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap; }
   :is(.badge, .badge-ok, .badge-opgelet, .badge-fout, .badge-neutraal) svg { @apply size-3.5; }
