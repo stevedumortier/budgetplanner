@@ -5,6 +5,12 @@
 -- Alle namen, e-mailadressen en bedragen zijn verzonnen.
 -- Het script maakt de tabellen eerst leeg en zet de id-tellers terug op 1,
 -- zodat de id's hieronder altijd kloppen en je het opnieuw kan uitvoeren.
+--
+-- Inhoud: 2 gebruikers · 6 rekeningen · 12 categorieën · 96 transacties
+--         (augustus t/m november 2026) · 25 budgetten · 5 spaardoelen · 12 stortingen
+-- De gegevens zijn zo gekozen dat elke query in 03_queries.sql alle
+-- mogelijke uitkomsten toont (ok / opgelet / overschreden, op schema /
+-- achterstand / gehaald, budget zonder uitgaven, spaardoel zonder stortingen).
 -- =====================================================================
 
 TRUNCATE gebruikers, rekeningen, rekening_leden, categorieen, transacties,
@@ -21,14 +27,16 @@ INSERT INTO gebruikers (naam, email, rol) VALUES
 
 
 -- ---------------------------------------------------------------------
--- 5 rekeningen: per persoon een zicht- en spaarrekening + 1 gedeelde
+-- 6 rekeningen: per persoon een zicht- en spaarrekening, 1 gedeelde
+-- zichtrekening en 1 cash-"rekening" (portemonnee)
 -- ---------------------------------------------------------------------
 INSERT INTO rekeningen (naam, type, beginsaldo) VALUES
-    ('Zichtrekening Lotte',  'zicht',  850.00),   -- id 1
-    ('Spaarrekening Lotte',  'spaar', 2500.00),   -- id 2
-    ('Zichtrekening Jonas',  'zicht',  620.00),   -- id 3
-    ('Spaarrekening Jonas',  'spaar', 1200.00),   -- id 4
-    ('Gezamenlijke rekening','zicht',  400.00);   -- id 5
+    ('Zichtrekening Lotte',   'zicht',  850.00),   -- id 1
+    ('Spaarrekening Lotte',   'spaar', 2500.00),   -- id 2
+    ('Zichtrekening Jonas',   'zicht',  620.00),   -- id 3
+    ('Spaarrekening Jonas',   'spaar', 1200.00),   -- id 4
+    ('Gezamenlijke rekening', 'zicht',  400.00),   -- id 5
+    ('Portemonnee Jonas',     'cash',    60.00);   -- id 6
 
 
 -- ---------------------------------------------------------------------
@@ -41,7 +49,8 @@ INSERT INTO rekening_leden (rekening_id, gebruiker_id, rol) VALUES
     (3, 2, 'eigenaar'),
     (4, 2, 'eigenaar'),
     (5, 1, 'eigenaar'),
-    (5, 2, 'bewerker');   -- Jonas mag transacties op de gedeelde rekening beheren
+    (5, 2, 'bewerker'),   -- Jonas mag transacties op de gedeelde rekening beheren
+    (6, 2, 'eigenaar');
 
 
 -- ---------------------------------------------------------------------
@@ -63,11 +72,35 @@ INSERT INTO categorieen (gebruiker_id, naam, type, kleur) VALUES
 
 
 -- ---------------------------------------------------------------------
--- 63 transacties over september, oktober en november 2026
--- Rekeningen:  1 zicht Lotte · 2 spaar Lotte · 3 zicht Jonas · 4 spaar Jonas · 5 gedeeld
+-- 96 transacties over augustus, september, oktober en november 2026
+-- Rekeningen:  1 zicht Lotte · 2 spaar Lotte · 3 zicht Jonas · 4 spaar Jonas
+--              5 gedeeld · 6 portemonnee Jonas (cash)
 -- Overboeking: categorie_id NULL + naar_rekening_id ingevuld
 -- ---------------------------------------------------------------------
 INSERT INTO transacties (rekening_id, betaald_door, categorie_id, naar_rekening_id, bedrag, datum, omschrijving) VALUES
+    -- ===== Augustus =====
+    (1, 1, 1,    NULL, 1650.00, '2026-08-01', 'Loon augustus'),
+    (3, 2, 1,    NULL, 1480.00, '2026-08-01', 'Loon augustus'),
+    (1, 1, 4,    NULL,   49.00, '2026-08-01', 'NMBS-abonnement'),
+    (1, 1, NULL, 2,     200.00, '2026-08-02', 'Maandelijks sparen'),
+    (3, 2, NULL, 4,     150.00, '2026-08-02', 'Maandelijks sparen'),
+    (1, 1, NULL, 5,     450.00, '2026-08-02', 'Bijdrage gezamenlijke rekening'),
+    (3, 2, NULL, 5,     450.00, '2026-08-02', 'Bijdrage gezamenlijke rekening'),
+    (5, 1, 3,    NULL,  650.00, '2026-08-03', 'Huur appartement'),
+    (1, 1, 6,    NULL,   15.99, '2026-08-05', 'Netflix'),
+    (1, 1, 10,   NULL,   29.90, '2026-08-05', 'Basic-Fit'),
+    (3, 2, NULL, 6,      50.00, '2026-08-06', 'Cash afhalen'),
+    (5, 1, 2,    NULL,   79.60, '2026-08-08', 'Colruyt weekboodschappen'),
+    (5, 2, 12,   NULL,   32.50, '2026-08-10', 'Kattenvoer'),
+    (3, 2, 4,    NULL,   44.30, '2026-08-11', 'Tanken'),
+    (6, 2, 5,    NULL,   22.00, '2026-08-14', 'Frietjes en drankje'),
+    (1, 1, 9,    NULL,  310.00, '2026-08-15', 'Studentenjob zomer'),
+    (5, 2, 2,    NULL,   64.90, '2026-08-16', 'Delhaize'),
+    (1, 1, 5,    NULL,   85.00, '2026-08-22', 'Festivalticket'),
+    (5, 1, 2,    NULL,   93.75, '2026-08-23', 'Colruyt weekboodschappen'),
+    (3, 2, 8,    NULL,   49.99, '2026-08-25', 'Zomerjas'),
+    (5, 2, 7,    NULL,   18.60, '2026-08-28', 'Apotheek'),
+
     -- ===== September =====
     (1, 1, 1,    NULL, 1650.00, '2026-09-01', 'Loon september'),
     (3, 2, 1,    NULL, 1480.00, '2026-09-01', 'Loon september'),
@@ -80,6 +113,7 @@ INSERT INTO transacties (rekening_id, betaald_door, categorie_id, naar_rekening_
     (1, 1, 6,    NULL,   15.99, '2026-09-05', 'Netflix'),
     (1, 1, 10,   NULL,   29.90, '2026-09-05', 'Basic-Fit'),
     (5, 1, 2,    NULL,   84.35, '2026-09-06', 'Colruyt weekboodschappen'),
+    (3, 2, NULL, 6,      50.00, '2026-09-06', 'Cash afhalen'),
     (3, 2, 4,    NULL,   42.10, '2026-09-08', 'Tanken'),
     (5, 2, 12,   NULL,   32.50, '2026-09-10', 'Kattenvoer'),
     (1, 1, 5,    NULL,   38.50, '2026-09-12', 'Etentje met vrienden'),
@@ -89,6 +123,9 @@ INSERT INTO transacties (rekening_id, betaald_door, categorie_id, naar_rekening_
     (3, 2, 5,    NULL,   27.00, '2026-09-19', 'Cinema'),
     (5, 1, 2,    NULL,   91.20, '2026-09-20', 'Colruyt weekboodschappen'),
     (1, 1, 7,    NULL,   12.40, '2026-09-24', 'Apotheek'),
+    (6, 2, 5,    NULL,   18.50, '2026-09-26', 'Bowling'),
+    (1, 1, 8,    NULL,   39.95, '2026-09-27', 'T-shirts'),
+    (5, 2, 7,    NULL,    9.80, '2026-09-29', 'Pleisters en paracetamol'),
 
     -- ===== Oktober =====
     (1, 1, 1,    NULL, 1650.00, '2026-10-01', 'Loon oktober'),
@@ -102,17 +139,21 @@ INSERT INTO transacties (rekening_id, betaald_door, categorie_id, naar_rekening_
     (5, 2, 2,    NULL,   78.65, '2026-10-04', 'Aldi'),
     (1, 1, 6,    NULL,   15.99, '2026-10-05', 'Netflix'),
     (1, 1, 10,   NULL,   29.90, '2026-10-05', 'Basic-Fit'),
+    (3, 2, NULL, 6,      50.00, '2026-10-06', 'Cash afhalen'),
     (3, 2, 4,    NULL,   39.80, '2026-10-07', 'Tanken'),
     (5, 2, 12,   NULL,   32.50, '2026-10-10', 'Kattenvoer'),
     (5, 1, 2,    NULL,   88.10, '2026-10-11', 'Colruyt weekboodschappen'),
+    (6, 2, 5,    NULL,   24.00, '2026-10-12', 'Café met vrienden'),
+    (1, 1, 7,    NULL,   35.00, '2026-10-14', 'Tandarts (remgeld)'),
     (1, 1, 9,    NULL,  180.00, '2026-10-15', 'Studentenjob weekend'),
     (1, 1, 5,    NULL,   54.00, '2026-10-17', 'Verjaardagsfeestje'),
     (5, 2, 2,    NULL,   59.40, '2026-10-18', 'Delhaize'),
+    (3, 2, 6,    NULL,   10.99, '2026-10-20', 'Spotify'),
     (1, 1, 8,    NULL,   69.95, '2026-10-21', 'Winterjas'),
     (3, 2, 5,    NULL,   45.00, '2026-10-24', 'Concert'),
     (5, 1, 2,    NULL,   73.25, '2026-10-25', 'Colruyt weekboodschappen'),
 
-    -- ===== November (budgetten van deze maand: zie hieronder) =====
+    -- ===== November =====
     (1, 1, 1,    NULL, 1650.00, '2026-11-01', 'Loon november'),
     (3, 2, 1,    NULL, 1480.00, '2026-11-01', 'Loon november'),
     (1, 1, 4,    NULL,   49.00, '2026-11-01', 'NMBS-abonnement'),
@@ -124,37 +165,84 @@ INSERT INTO transacties (rekening_id, betaald_door, categorie_id, naar_rekening_
     (1, 1, 6,    NULL,   15.99, '2026-11-05', 'Netflix'),
     (1, 1, 10,   NULL,   29.90, '2026-11-05', 'Basic-Fit'),
     (3, 2, 4,    NULL,   38.50, '2026-11-06', 'Tanken'),
+    (3, 2, NULL, 6,      50.00, '2026-11-06', 'Cash afhalen'),
     (5, 1, 2,    NULL,   82.40, '2026-11-07', 'Colruyt weekboodschappen'),
     (3, 2, 5,    NULL,   35.00, '2026-11-07', 'Quizavond'),
     (1, 1, 5,    NULL,   42.00, '2026-11-08', 'Bowling'),
+    (6, 2, 2,    NULL,   12.40, '2026-11-09', 'Bakker'),
     (5, 2, 12,   NULL,   32.50, '2026-11-10', 'Kattenvoer'),
     (5, 2, 2,    NULL,   76.30, '2026-11-14', 'Delhaize'),
     (1, 1, 9,    NULL,  240.00, '2026-11-15', 'Studentenjob weekend'),
     (3, 2, 4,    NULL,   41.20, '2026-11-20', 'Tanken'),
+    (3, 2, 6,    NULL,   10.99, '2026-11-20', 'Spotify'),
     (5, 1, 2,    NULL,   47.15, '2026-11-21', 'Colruyt'),
     (3, 2, 5,    NULL,   32.50, '2026-11-21', 'Cinema en snacks'),
     (1, 1, 5,    NULL,   18.50, '2026-11-22', 'Café'),
+    (5, 2, 7,    NULL,   14.20, '2026-11-24', 'Apotheek'),
     (1, 1, 8,    NULL,   94.99, '2026-11-27', 'Sneakers'),
     (3, 2, 11,   NULL,   59.99, '2026-11-28', 'Nieuwe game');
 
 
 -- ---------------------------------------------------------------------
--- 8 budgetten voor november 2026 (persoonlijk: telt wat de gebruiker zelf betaalde)
--- Verwachte status:
---   Lotte  Boodschappen 129.55 / 150 = 86 %  -> opgelet
---   Lotte  Uitgaan       60.50 / 100 = 61 %  -> ok
+-- 25 budgetten voor september, oktober en november 2026
+-- Een budget is persoonlijk: het telt wat de gebruiker zelf betaalde,
+-- op al zijn/haar rekeningen (ook de gedeelde en de portemonnee).
+--
+-- Verwachte status (uitgegeven / limiet):
+--   SEPTEMBER
+--   Lotte  Boodschappen 175.55 / 150 = 117 % -> overschreden
+--   Lotte  Uitgaan       38.50 / 100 =  39 % -> ok
+--   Lotte  Fitness       29.90 /  30 = 99.7 % -> opgelet
+--   Lotte  Kleding       39.95 /  80 =  50 % -> ok
+--   Jonas  Boodschappen  67.80 / 120 =  57 % -> ok
+--   Jonas  Uitgaan       45.50 /  60 =  76 % -> ok
+--   Jonas  Gaming        59.99 /  65 =  92 % -> opgelet
+--   Jonas  Vervoer       42.10 / 120 =  35 % -> ok
+--   OKTOBER
+--   Lotte  Boodschappen 161.35 / 150 = 108 % -> overschreden
+--   Lotte  Uitgaan       54.00 / 100 =  54 % -> ok
+--   Lotte  Fitness       29.90 /  30 = 99.7 % -> opgelet
+--   Lotte  Kleding       69.95 /  80 =  87 % -> opgelet
+--   Jonas  Boodschappen 138.05 / 120 = 115 % -> overschreden
+--   Jonas  Uitgaan       69.00 /  60 = 115 % -> overschreden
+--   Jonas  Gaming         0.00 /  65 =   0 % -> ok   (geen uitgaven: alleen zichtbaar met LEFT JOIN)
+--   Jonas  Vervoer       39.80 / 120 =  33 % -> ok
+--   NOVEMBER
+--   Lotte  Boodschappen 129.55 / 150 =  86 % -> opgelet
+--   Lotte  Uitgaan       60.50 / 100 =  61 % -> ok
 --   Lotte  Fitness       29.90 /  30 = 99.7 % -> opgelet
 --   Lotte  Kleding       94.99 /  80 = 119 % -> overschreden
---   Jonas  Boodschappen  76.30 / 120 = 64 %  -> ok
+--   Lotte  Gezondheid     0.00 /  40 =   0 % -> ok   (geen uitgaven: alleen zichtbaar met LEFT JOIN)
+--   Jonas  Boodschappen  88.70 / 120 =  74 % -> ok
 --   Jonas  Uitgaan       67.50 /  60 = 113 % -> overschreden
---   Jonas  Gaming        59.99 /  65 = 92 %  -> opgelet
---   Jonas  Vervoer       79.70 / 120 = 66 %  -> ok
+--   Jonas  Gaming        59.99 /  65 =  92 % -> opgelet
+--   Jonas  Vervoer       79.70 / 120 =  66 % -> ok
 -- ---------------------------------------------------------------------
 INSERT INTO budgetten (gebruiker_id, categorie_id, maand, limiet) VALUES
+    -- september
+    (1, 2,  '2026-09-01', 150.00),
+    (1, 5,  '2026-09-01', 100.00),
+    (1, 10, '2026-09-01',  30.00),
+    (1, 8,  '2026-09-01',  80.00),
+    (2, 2,  '2026-09-01', 120.00),
+    (2, 5,  '2026-09-01',  60.00),
+    (2, 11, '2026-09-01',  65.00),
+    (2, 4,  '2026-09-01', 120.00),
+    -- oktober
+    (1, 2,  '2026-10-01', 150.00),
+    (1, 5,  '2026-10-01', 100.00),
+    (1, 10, '2026-10-01',  30.00),
+    (1, 8,  '2026-10-01',  80.00),
+    (2, 2,  '2026-10-01', 120.00),
+    (2, 5,  '2026-10-01',  60.00),
+    (2, 11, '2026-10-01',  65.00),
+    (2, 4,  '2026-10-01', 120.00),
+    -- november
     (1, 2,  '2026-11-01', 150.00),
     (1, 5,  '2026-11-01', 100.00),
     (1, 10, '2026-11-01',  30.00),
     (1, 8,  '2026-11-01',  80.00),
+    (1, 7,  '2026-11-01',  40.00),
     (2, 2,  '2026-11-01', 120.00),
     (2, 5,  '2026-11-01',  60.00),
     (2, 11, '2026-11-01',  65.00),
@@ -162,17 +250,20 @@ INSERT INTO budgetten (gebruiker_id, categorie_id, maand, limiet) VALUES
 
 
 -- ---------------------------------------------------------------------
--- 3 spaardoelen, elk gekoppeld aan de spaarrekening waarop het geld staat
+-- 5 spaardoelen, elk gekoppeld aan de spaarrekening waarop het geld staat
+-- Verwachte status in query 7: op schema, achterstand en gehaald
 -- ---------------------------------------------------------------------
 INSERT INTO spaardoelen (gebruiker_id, rekening_id, naam, doelbedrag, deadline) VALUES
-    (1, 2, 'Citytrip Barcelona', 900.00,  '2027-04-30'),   -- id 1 (spaar Lotte)
-    (1, 2, 'Nieuwe laptop',      1200.00, '2027-08-31'),   -- id 2 (spaar Lotte)
-    (2, 4, 'Rijbewijs',          1500.00, '2026-10-31');   -- id 3 (spaar Jonas, deadline voorbij -> achterstand)
+    (1, 2, 'Citytrip Barcelona', 900.00,  '2027-04-30'),   -- id 1 spaar Lotte  -> op schema
+    (1, 2, 'Nieuwe laptop',      1200.00, '2027-08-31'),   -- id 2 spaar Lotte  -> op schema
+    (2, 4, 'Rijbewijs',          1500.00, '2026-10-31'),   -- id 3 spaar Jonas  -> achterstand (deadline voorbij)
+    (2, 4, 'Nieuwe fiets',        400.00, '2026-12-31'),   -- id 4 spaar Jonas  -> gehaald
+    (1, 2, 'Noodfonds',          2000.00, '2027-12-31');   -- id 5 spaar Lotte  -> nog geen stortingen (LEFT JOIN)
 
 
 -- ---------------------------------------------------------------------
--- 10 stortingen: reserveren een deel van het saldo van de spaarrekening
--- Gereserveerd: spaar Lotte 350 + 400 = 750 · spaar Jonas 750
+-- 12 stortingen: reserveren een deel van het saldo van de spaarrekening
+-- Gereserveerd: spaar Lotte 350 + 400 = 750 · spaar Jonas 750 + 400 = 1150
 -- ---------------------------------------------------------------------
 INSERT INTO spaardoel_stortingen (spaardoel_id, bedrag, datum) VALUES
     (1, 100.00, '2026-09-05'),
@@ -184,4 +275,6 @@ INSERT INTO spaardoel_stortingen (spaardoel_id, bedrag, datum) VALUES
     (2, 100.00, '2026-11-10'),
     (3, 300.00, '2026-08-15'),
     (3, 250.00, '2026-09-15'),
-    (3, 200.00, '2026-10-15');
+    (3, 200.00, '2026-10-15'),
+    (4, 200.00, '2026-08-20'),
+    (4, 200.00, '2026-10-20');

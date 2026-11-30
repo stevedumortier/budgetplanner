@@ -35,6 +35,7 @@ ORDER BY maand, totaal DESC;
 --    in die categorie en die maand, op al zijn/haar rekeningen.
 -- ---------------------------------------------------------------------
 SELECT g.naam                                          AS gebruiker,
+       to_char(b.maand, 'YYYY-MM')                     AS maand,
        c.naam                                          AS categorie,
        b.limiet,
        SUM(t.bedrag)                                   AS uitgegeven,
@@ -197,7 +198,7 @@ COMMIT;
 
 
 -- 8b. GEWEIGERD: Jonas wil € 5000 van zijn spaarrekening halen.
---     Er staat maar ± € 1650 op: de spaarrekening zou negatief worden.
+--     Er staat maar € 1800 op: de spaarrekening zou negatief worden.
 --     We bekijken het saldo binnen de transactie en draaien alles terug.
 BEGIN;
     INSERT INTO transacties (rekening_id, betaald_door, naar_rekening_id, bedrag, datum, omschrijving)
