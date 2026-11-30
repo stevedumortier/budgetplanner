@@ -81,7 +81,7 @@ function teken(): void {
     ? leeg(`Geen budgetten in ${maandNaam(maand)}`, 'Stel een limiet in per categorie. Vanaf 80 % waarschuwen we je.', { label: 'Budget toevoegen', id: 'leeg-toevoegen' })
     : budgetten.map(({ b, vb, c }, i) => `
       <article class="kaart flex flex-col gap-5" data-reveal style="--d:${i % 3}">
-        <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="flex items-center gap-3">
             <span class="size-3 rounded-full" style="background:${c.kleur}"></span>
             <h2 class="kaart-titel">${esc(c.naam)}</h2>

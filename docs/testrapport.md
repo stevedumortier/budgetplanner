@@ -5,10 +5,10 @@ Dit rapport bevat alle testresultaten: wat we testten, wat we verwachtten, wat e
 | Onderdeel | Status | Issue |
 |---|---|---|
 | [1. Database: structuur, relaties en integriteitsregels](#1-database) | ✅ getest | #12 |
-| [2. Frontend: formulieren en CRUD](#2-frontend-formulieren-en-crud) | ⏳ nog te testen | #32 |
-| [3. Businessregels en validatie](#3-businessregels-en-validatie) | ⏳ nog te testen | #31 |
-| [4. Responsiviteit, browsers en toegankelijkheid](#4-responsiviteit-browsers-en-toegankelijkheid) | ⏳ nog te testen | #30, #33 |
-| [5. Lokaal en online](#5-lokaal-en-online) | ⏳ nog te testen | #36 |
+| [2. Frontend: formulieren en CRUD](#2-frontend-formulieren-en-crud) | ✅ getest (50/50) | #32 |
+| [3. Businessregels en validatie](#3-businessregels-en-validatie) | ✅ getest (70/70) | #31 |
+| [4. Responsiviteit, browsers en toegankelijkheid](#4-responsiviteit-browsers-en-toegankelijkheid) | ⚠️ deels: Chrome getest, Firefox/Edge/Safari en Lighthouse nog niet | #30, #33 |
+| [5. Lokaal en online](#5-lokaal-en-online) | ⚠️ deels: laptop Mathijs getest, laptop Steve en Netlify nog niet | #36 |
 
 ---
 
@@ -38,6 +38,8 @@ psql -U postgres -d budgetplanner -f database/03_queries.sql  # demo-query's
 | Toegestane acties en CASCADE (P) | 6 | 6 |
 | Demo-query's (Q) | 11 | 11 |
 | **Totaal** | **45** | **45** |
+
+> **Nog uit te voeren:** `04_tests.sql` is uitgebreid voor de nieuwe tabel `inactieve_categorieen`: S4 verwacht nu 14 vreemde sleutels, S5 telt de nieuwe tabel mee, en er zijn 3 weigeringen (I24–I26) en 2 toegestane acties (P07–P08) bijgekomen. Die uitgebreide versie is nog niet opnieuw uitgevoerd. De tabellen hieronder tonen de vorige uitvoering (45 tests).
 
 ### 1.1 Structuur
 
@@ -152,32 +154,287 @@ Deze regels gaan over meerdere tabellen of rijen. Een CHECK kan ze dus niet afdw
 
 ## 2. Frontend: formulieren en CRUD
 
-*Nog te testen (issue #32).* Per scherm: toevoegen, wijzigen, verwijderen, zoeken, filteren; foutafhandeling bij lege velden, ongeldige bedragen en kapotte localStorage.
+**Getest door:** Mathijs · **Datum:** 30/11/2026 · **Omgeving:** `npm run dev` (Vite) op http://localhost:5179, Chromium, Windows 11 · **Startpunt:** lege localStorage (= `startdata.ts` = `02_testdata.sql`)
 
-| ID | Scenario | Verwacht | Resultaat | Probleem | Oplossing |
-|---|---|---|---|---|---|
-| | | | | | |
+Elke test is in de browser uitgevoerd: formulier invullen, opslaan, en daarna de melding op het scherm én de inhoud van localStorage controleren.
+
+### Samenvatting
+
+| Scherm | Tests | Geslaagd |
+|---|---|---|
+| Aanmelden en rollen (F) | 4 | 4 |
+| Categorieën (C) | 8 | 8 |
+| Transacties (T) | 14 | 14 |
+| Rekeningen (R) | 7 | 7 |
+| Budgetten (B) | 5 | 5 |
+| Spaardoelen (S) | 7 | 7 |
+| Dashboard (D) | 2 | 2 |
+| localStorage (L) | 3 | 3 |
+| **Totaal** | **50** | **50** |
+
+### 2.1 Aanmelden en rollen
+
+| ID | Scenario | Verwacht | Resultaat | |
+|---|---|---|---|---|
+| F01 | Naam "jonas" (kleine letters) + juist wachtwoord | aangemeld, naar dashboard | dashboard, gebruiker 2 | ✅ |
+| F02 | Fout wachtwoord; onbekende naam met leeg wachtwoord | foutmelding, geen sessie | "Dit wachtwoord klopt niet…"; "Deze naam kennen we niet. Kies Lotte of Jonas." + "Vul je wachtwoord in." | ✅ |
+| F03 | Niet aangemeld `/dashboard.html` openen | terug naar aanmelden | doorgestuurd naar `/index.html` | ✅ |
+| F04 | Jonas (gewone gebruiker) op Categorieën | standaardcategorieën niet wijzigen, wel aan/uit zetten | 0 wijzig/verwijder-knoppen, 8 schakelaars, label "Alleen de beheerder kan ze wijzigen" | ✅ |
+
+### 2.2 Categorieën (als Lotte, beheerder)
+
+| ID | Scenario | Verwacht | Resultaat | |
+|---|---|---|---|---|
+| C1 | Opslaan met lege naam | foutmelding bij het veld | "Vul een naam in." | ✅ |
+| C2 | Naam "fitness" (bestaat al als "Fitness") | geweigerd, hoofdletters maken niet uit | "Je hebt al een categorie met deze naam…" | ✅ |
+| C3 | Nieuwe categorie "Reizen" | toegevoegd | id 13 in localStorage, toast | ✅ |
+| C4 | Wijzigen naar "Reizen & vakantie" | gewijzigd, `&` correct getoond | toast, naam juist getoond | ✅ |
+| C5 | Type wijzigen bij categorie met transacties | geweigerd | foutmelding, type ongewijzigd | ✅ |
+| C6 | Categorie zonder transacties verwijderen | bevestiging, daarna weg | na "Verwijderen" verdwenen | ✅ |
+| C7 | Fitness (4 transacties) verwijderen | melding met aantal; zonder keuze geweigerd; met keuze verplaatst | "Kies eerst een categorie…"; met Uitgaan: "4 transacties verplaatst en categorie verwijderd", budgetten Fitness 0 | ✅ |
+| C9 | Naam `<img src=x onerror=…>` | als tekst getoond, niet uitgevoerd (XSS) | tekst zichtbaar, geen script | ✅ |
+
+### 2.3 Transacties (als Lotte)
+
+| ID | Scenario | Verwacht | Resultaat | |
+|---|---|---|---|---|
+| T01 | Leeg formulier opslaan | fout bij elk verplicht veld | "Vul een bedrag in.", "Vul een omschrijving in.", "Kies een categorie." | ✅ |
+| T02 | Bedrag "12,345" | geweigerd (max. 2 decimalen) | "Gebruik alleen cijfers, met maximaal 2 cijfers na de komma (bv. 12,50)." | ✅ |
+| T03 | Datum 01/01/2099 | geweigerd | "Een transactie kan niet in de toekomst liggen. Kies vandaag of vroeger." | ✅ |
+| T04 | € 999.999 van de zichtrekening (saldo € 4.930,15) | geweigerd vóór opslaan, al zichtbaar in de voorvertoning | "Er staat maar € 4.930,15 op Zichtrekening Lotte… mag niet onder nul." · 0 transacties bijgekomen | ✅ |
+| T05 | € 200 Boodschappen (budget € 150) | voorvertoning + bevestigingsvenster | voorvertoning "€ 4.930,15 → € 4.730,15" en "220 % van je budget Boodschappen: € 179,55 erover"; venster "Ben je zeker?" | ✅ |
+| T06 | In T05 op "Annuleren" | niet opgeslagen, formulier blijft open | 0 bijgekomen, formulier open | ✅ |
+| T07 | In T05 op "Toch opslaan" | opgeslagen | +1 transactie, toast "Transactie toegevoegd" | ✅ |
+| T08 | Transactie wijzigen naar € 20,75 en nieuwe omschrijving | velden vooraf ingevuld, wijziging bewaard | bedragveld toonde "200"; na opslaan 20.75 + nieuwe omschrijving, toast "Transactie gewijzigd" | ✅ |
+| T09 | Verwijderen, daarna annuleren | blijft bestaan | bevestiging toont omschrijving, bedrag en datum; transactie blijft | ✅ |
+| T10 | Verwijderen en bevestigen | weg | verwijderd, toast "Transactie verwijderd" | ✅ |
+| T11 | Zoeken op "colruyt" | alleen treffers, hoofdletters maken niet uit | 8 van 66 transacties, allemaal met "Colruyt" | ✅ |
+| T12 | Filters combineren: "colruyt" + Uitgaven + Zichtrekening Lotte | 0 (alle Colruyt-uitgaven staan op de gedeelde rekening); chips en URL bijgewerkt | 0 transacties, chips "colruyt", "Uitgaven", "Zichtrekening Lotte", URL `?zoek=colruyt&type=uitgave&rekening=1` | ✅ |
+| T13 | Zoekterm zonder treffers | lege staat | "Niets gevonden" | ✅ |
+| T14 | Eén chip wissen, daarna "Alle filters wissen"; periode 1–15/11 | filters correct weg; periode telt alleen rekeningen van Lotte | 22 → 66 transacties, 0 chips; periode 13 (= eigen telling in localStorage) | ✅ |
+
+### 2.4 Rekeningen (als Lotte)
+
+| ID | Scenario | Verwacht | Resultaat | |
+|---|---|---|---|---|
+| R01 | Leeg formulier | fout bij naam | "Vul een naam voor de rekening in." | ✅ |
+| R02 | Spaarrekening met beginsaldo −50 | geweigerd | "Een spaar- of cashrekening kan niet negatief beginnen." | ✅ |
+| R03 | Zichtrekening met beginsaldo −50 | toegestaan (zoals de database) | opgeslagen; Lotte automatisch eigenaar in `rekening_leden` | ✅ |
+| R04 | Rekening hernoemen | gewijzigd | toast "Rekening gewijzigd", nieuwe naam bewaard | ✅ |
+| R05 | Verwijderen van een rekening met gegevens: bevestigingstekst | aantal transacties en spaardoelen in de melding | "Spaarrekening Lotte wordt verwijderd, samen met 4 transacties en 3 spaardoelen…"; na annuleren blijft ze | ✅ |
+| R06 | Lege testrekening verwijderen | weg, ook het lidmaatschap | rekening en lid weg, toast "Rekening verwijderd" | ✅ |
+| R07 | Spaarrekening Lotte echt verwijderen | CASCADE zoals P03 in de database | transacties 4 → 0, spaardoelen 3 → 0, stortingen → 0, leden → 0 | ✅ |
+
+### 2.5 Budgetten (als Lotte)
+
+| ID | Scenario | Verwacht | Resultaat | |
+|---|---|---|---|---|
+| B01 | Leeg formulier | fout bij categorie en limiet | "Kies een categorie.", "Vul een limiet in." | ✅ |
+| B02 | Tweede budget Boodschappen in november | geweigerd (zoals `uq_budget`) | "Je hebt al een budget voor deze categorie in november 2026. Wijzig dat budget." · 0 bijgekomen | ✅ |
+| B03 | Limiet −5 | geweigerd | "Gebruik alleen cijfers, met maximaal 2 cijfers na de komma…" | ✅ |
+| B04 | Budget Boodschappen december € 100 | toegevoegd (andere maand, zoals P02) | toast "Budget toegevoegd", scherm springt naar december | ✅ |
+| B05 | Kleuren van de balken in november | groen < 80 %, oranje 80–100 %, rood > 100 % | Gezondheid 0 % en Uitgaan 61 % groen; Boodschappen 86 % en Fitness 100 % oranje ("Bijna op"); Kleding 119 % rood ("Over budget") | ✅ |
+
+### 2.6 Spaardoelen (als Lotte)
+
+| ID | Scenario | Verwacht | Resultaat | |
+|---|---|---|---|---|
+| S01 | Leeg formulier | fout bij elk veld | "Vul waarvoor je spaart in.", "Vul een doelbedrag in.", "Kies een deadline." | ✅ |
+| S02 | Deadline 01/01/2020 | geweigerd | "Kies een deadline in de toekomst." | ✅ |
+| S03 | Deadline vandaag | geweigerd (grensgeval) | "Kies een deadline in de toekomst." | ✅ |
+| S04 | Geldig doel € 500 tegen 30/06/2027 | toegevoegd | toast "Spaardoel toegevoegd" | ✅ |
+| S05 | Storting € 999.999 | geweigerd: meer dan het vrije saldo | "Op Spaarrekening Lotte staat maar € 2.550,00 vrij. Boek eerst geld over naar deze rekening." | ✅ |
+| S06 | Storting € 50 | bewaard | toast "€ 50,00 gestort voor Testdoel", 1 storting | ✅ |
+| S07 | Spaardoel verwijderen | bevestiging met aantal stortingen; doel en stortingen weg | "Testdoel en 1 storting worden verwijderd. Het geld blijft op je rekening staan…"; beide weg | ✅ |
+
+### 2.7 Dashboard en localStorage
+
+| ID | Scenario | Verwacht | Resultaat | |
+|---|---|---|---|---|
+| D01 | Dashboard openen | standaard de laatste maand met gegevens | november 2026; melding "Budget Kleding is overschreden" | ✅ |
+| D02 | Maand wisselen naar oktober | titel, URL en cijfers aangepast | "oktober 2026", `?maand=2026-10`, uitgaven per categorie € 1.030 → € 1.065 | ✅ |
+| L01 | localStorage met kapotte JSON (`{kapot`) | startdata hersteld, melding | toast "De opgeslagen gegevens waren beschadigd. De testgegevens zijn hersteld." | ✅ |
+| L02 | Geldige JSON met fout type (bedrag `"veel"`) | type guard wijst af, startdata hersteld | bedrag weer een getal, 96 transacties | ✅ |
+| L03 | Knop "Testdata herstellen" na een wijziging | bevestiging, daarna originele data | 95 → 96 transacties, pagina herladen | ✅ |
+
+### 2.8 Opmerkingen
+
+- T04: het negatieve saldo wordt getoond als "€ -995.068,85". Correct, maar het minteken staat na het euroteken. Niet aangepast, puur cosmetisch.
+- De voorvertoning in het formulier toont dezelfde fout als de melding onder de knop. Dat is bewust: de gebruiker ziet de fout al tijdens het typen.
 
 ## 3. Businessregels en validatie
 
-*Nog te testen (issue #31).* Testfuncties in TypeScript met vaste invoer en verwachte uitkomst.
+**Getest door:** Mathijs · **Datum:** 30/11/2026 · **Hoe uitvoeren:** `cd frontend && npm test`
+
+De regels staan in `src/regels/` en `src/validatie/`. De testfuncties staan in `frontend/tests/` (`regels.test.ts`, `validatie.test.ts`, `testkit.ts`). We gebruiken geen testbibliotheek: Vite bouwt de tests (`vite build --ssr`) en Node voert ze uit. Bij één mislukte test stopt het script met exitcode 1.
+
+Elke test gebruikt een eigen kleine dataset met vaste invoer. De groep "Frontend rekent zoals de database" vergelijkt de berekeningen op de volledige startdata met de uitkomsten van de demo-query's in 1.4.
+
+### Samenvatting
+
+| Groep | Tests | Geslaagd |
+|---|---|---|
+| Businessregel 1: budgetwaarschuwing | 10 | 10 |
+| Businessregel 2: saldobewaking | 8 | 8 |
+| Gereserveerd geld beschermen | 5 | 5 |
+| Businessregel 3: spaardoelplanning | 5 | 5 |
+| Businessregel 4: verwijderbeveiliging categorie | 3 | 3 |
+| Categorieën aan/uit per gebruiker | 3 | 3 |
+| Frontend = database (Q2, Q3, Q4, Q7, Q9) | 6 | 6 |
+| Validatie bedrag | 8 | 8 |
+| Validatie beginsaldo | 3 | 3 |
+| Validatie datums | 7 | 7 |
+| Validatie tekst, keuze, kleur, maand | 7 | 7 |
+| Type guards (JSON uit localStorage) | 5 | 5 |
+| **Totaal** | **70** | **70** |
+
+`npx tsc --noEmit` geeft 0 fouten (de tests vallen onder `tsconfig`).
+
+**Controle of de tests echt iets testen (mutatietest):** in de gebouwde code de 80 %-grens tijdelijk op 70 % gezet. Gevolg: 3 tests mislukken en het script stopt met exitcode 1. Daarna teruggezet: 70/70.
+
+### 3.1 Businessregels
 
 | ID | Regel | Invoer | Verwacht | Resultaat |
 |---|---|---|---|---|
-| | | | | |
+| BR1-1 | Budgetstatus | € 50 van € 100 | ok | ✅ |
+| BR1-2 | Budgetstatus | € 79,99 van € 100 (grens) | ok | ✅ |
+| BR1-3 | Budgetstatus | € 80 van € 100 (grens) | opgelet | ✅ |
+| BR1-4 | Budgetstatus | € 100 van € 100 (grens) | opgelet, nog niet overschreden | ✅ |
+| BR1-5 | Budgetstatus | € 100,01 van € 100 | overschreden | ✅ |
+| BR1-6 | Waarschuwing bij nieuwe uitgave | +€ 5 → 75 % | geen waarschuwing | ✅ |
+| BR1-7 | Waarschuwing bij nieuwe uitgave | +€ 10 → 80 % | waarschuwing "opgelet" | ✅ |
+| BR1-8 | Waarschuwing bij nieuwe uitgave | +€ 40 → 110 % | bevestiging "overschreden" | ✅ |
+| BR1-9 | Wat telt mee | inkomst in dezelfde categorie | telt niet | ✅ |
+| BR1-10 | Wat telt mee | uitgave in een andere maand | telt niet voor november | ✅ |
+| BR2-1 | Saldo | € 30 van € 100 | toegestaan | ✅ |
+| BR2-2 | Saldo | € 100 van € 100 (grens) | toegestaan, saldo € 0 | ✅ |
+| BR2-3 | Saldo | € 100,01 van € 100 | geweigerd | ✅ |
+| BR2-4 | Saldo | overboeking € 1000,01 van spaarrekening met € 1000 | geweigerd | ✅ |
+| BR2-5 | Saldo bij wijzigen | uitgave € 80 → € 100 bij saldo € 100 (oude telt niet mee) | toegestaan | ✅ |
+| BR2-6 | Rechten | lezer voegt transactie toe | geweigerd | ✅ |
+| BR2-7 | Overboeking | naar dezelfde rekening | geweigerd | ✅ |
+| BR2-8 | Categorie | categorie van een andere gebruiker | geweigerd | ✅ |
+| GR-1 | Gereserveerd geld | stortingen € 400 + € 350 | € 750 gereserveerd | ✅ |
+| GR-2 | Vrij saldo | € 930 − € 750 | € 180 | ✅ |
+| GR-3 | Waarschuwing | € 150 uitgeven, € 780 over | geen waarschuwing | ✅ |
+| GR-4 | Waarschuwing | € 180 uitgeven, precies € 750 over (grens) | geen waarschuwing | ✅ |
+| GR-5 | Waarschuwing | € 180,01 uitgeven | waarschuwing: spaardoel wordt aangesproken | ✅ |
+| BR3-1 | Spaarplan | (€ 900 − € 750) / 5 maanden | € 30 per maand, op schema | ✅ |
+| BR3-2 | Spaarplan | deadline in de huidige maand (grens) | telt als 1 maand | ✅ |
+| BR3-3 | Status | precies het doelbedrag gespaard (grens) | gehaald | ✅ |
+| BR3-4 | Status | deadline voorbij, niet gehaald | achterstand | ✅ |
+| BR3-5 | Status | geen stortingen | € 0 gespaard, 0 % | ✅ |
+| BR4-1 | Categorie verwijderen | 0 transacties | mag weg | ✅ |
+| BR4-2 | Categorie verwijderen | 1 transactie (grens) | melding in het enkelvoud | ✅ |
+| BR4-3 | Categorie verwijderen | 3 transacties | melding met het aantal | ✅ |
+| AU-1 | Categorie uitzetten | uitgezette categorie | niet in de keuzelijst | ✅ |
+| AU-2 | Categorie uitzetten | transactie wijzigen met een intussen uitgezette categorie | huidige categorie blijft staan | ✅ |
+| AU-3 | Categorie uitzetten | gebruiker 2 zet uit | niets verandert voor gebruiker 1 | ✅ |
+| DB-1 | = Q4 | saldo gedeelde rekening | € 240,55 | ✅ |
+| DB-2 | = Q4 | saldo portemonnee | € 183,10 | ✅ |
+| DB-3 | = Q9 | vrij saldo spaarrekening Jonas | € 1800 − € 1150 = € 650 | ✅ |
+| DB-4 | = Q2 | budgetten op 80 % of meer | 13 | ✅ |
+| DB-5 | = Q3 | budgetten zonder uitgaven | 2 | ✅ |
+| DB-6 | = Q7 | spaardoelen | Barcelona € 110/maand, Rijbewijs achterstand, Nieuwe fiets gehaald, Noodfonds € 0 | ✅ |
+
+### 3.2 Validatie
+
+| ID | Regel | Invoer | Verwacht | Resultaat |
+|---|---|---|---|---|
+| V-B1 | Bedrag | "12,50" (komma) | 12.5 | ✅ |
+| V-B2 | Bedrag | "0.01" (grens) | geldig | ✅ |
+| V-B3 | Bedrag | leeg | "Vul een bedrag in." | ✅ |
+| V-B4 | Bedrag | 0 | ongeldig | ✅ |
+| V-B5 | Bedrag | negatief | ongeldig | ✅ |
+| V-B6 | Bedrag | 3 decimalen | ongeldig | ✅ |
+| V-B7 | Bedrag | tekst | ongeldig | ✅ |
+| V-B8 | Bedrag | "1e3" | ongeldig | ✅ |
+| V-S1 | Beginsaldo | leeg | 0 | ✅ |
+| V-S2 | Beginsaldo | negatief, zichtrekening | geldig | ✅ |
+| V-S3 | Beginsaldo | negatief, spaarrekening | ongeldig | ✅ |
+| V-D1 | Datum transactie | in het verleden | geldig | ✅ |
+| V-D2 | Datum transactie | vandaag (grens) | geldig | ✅ |
+| V-D3 | Datum transactie | in de toekomst | ongeldig | ✅ |
+| V-D4 | Datum transactie | leeg | ongeldig | ✅ |
+| V-D5 | Datum | maand 13 | ongeldig | ✅ |
+| V-D6 | Deadline | in de toekomst | geldig | ✅ |
+| V-D7 | Deadline | vandaag (grens) | ongeldig, te vroeg | ✅ |
+| V-T1 | Tekst | "  Colruyt " | "Colruyt" | ✅ |
+| V-T2 | Tekst | alleen spaties | ongeldig | ✅ |
+| V-T3 | Tekst | 50 tekens / 51 tekens (grens) | geldig / ongeldig | ✅ |
+| V-T4 | Keuzelijst | niets gekozen | ongeldig | ✅ |
+| V-T5 | Kleur | "#e8a54b" | bewaard als "#E8A54B" | ✅ |
+| V-T6 | Kleur | "rood" | ongeldig | ✅ |
+| V-T7 | Maand | "2026-11" | "2026-11-01" | ✅ |
+| V-G1 | Type guard | de startdata | geldige Data | ✅ |
+| V-G2 | Type guard | leeg object | afgewezen | ✅ |
+| V-G3 | Type guard | tabel is geen lijst | afgewezen | ✅ |
+| V-G4 | Type guard | bedrag als tekst | afgewezen | ✅ |
+| V-G5 | Type guard | ongeldige datum | afgewezen | ✅ |
 
 ## 4. Responsiviteit, browsers en toegankelijkheid
 
-*Nog te testen (issues #30, #33).* Chrome DevTools op 375, 768, 1024 en 1440 px; Chrome, Firefox, Edge en Safari (iPhone); Lighthouse en toetsenbordnavigatie.
+**Getest door:** Mathijs · **Datum:** 30/11/2026 · **Omgeving:** Chromium (ingebouwde browser van de ontwikkelomgeving), Windows 11
 
-| Test | Chrome | Firefox | Edge | Safari (iPhone) |
+### 4.1 Breedtes
+
+Elke pagina geladen op de gegeven breedte. Gemeten: horizontale overloop (`scrollWidth − clientWidth`) en het aantal elementen dat rechts buiten het scherm valt. Daarna visueel nagekeken met een screenshot.
+
+| Pagina | 375 px | 768 px | 1024 px | 1280 px | 1440 px |
+|---|---|---|---|---|---|
+| Aanmelden | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Dashboard | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Transacties | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Rekeningen | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Budgetten | ✅ | ✅ na oplossing 1 | ✅ | ✅ | ✅ |
+| Spaardoelen | ✅ | ✅ na oplossing 2 | ✅ | ✅ | ✅ |
+| Categorieën | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+### 4.2 Browsers
+
+| Test | Chrome (Chromium) | Firefox | Edge | Safari (iPhone) |
 |---|---|---|---|---|
-| | | | | |
+| Alle scenario's uit hoofdstuk 2 | ✅ | niet getest | niet getest | niet getest |
+| Breedtes 375–1440 px | ✅ | niet getest | niet getest | niet getest |
+| Toetsenbord | ✅ | niet getest | niet getest | niet getest |
+
+Edge gebruikt dezelfde engine als Chrome (Chromium), maar we hebben hem niet apart getest. Firefox en Safari op een iPhone zijn nog te testen.
+
+### 4.3 Toegankelijkheid
+
+| Test | Verwacht | Resultaat | |
+|---|---|---|---|
+| Taal van de pagina | `lang="nl"` op elke pagina | 7/7 pagina's | ✅ |
+| Koppen | precies één `h1` per pagina | 7/7 pagina's | ✅ |
+| Formuliervelden | elk veld heeft een label | 0 velden zonder label (ook filters en vensters) | ✅ |
+| Knoppen en links | elke knop heeft een naam (ook icoonknoppen) | 0 zonder naam; bv. "Sluiten", "Filter … wissen" | ✅ |
+| Tabvolgorde | logisch, geen `tabindex` > 0 | logo → menu → Afmelden → Testdata herstellen → hoofdknop → zoekveld → filters | ✅ |
+| Zichtbare focus | focus altijd zichtbaar | links en knoppen: omlijning; velden: amberkleurige rand | ✅ |
+| Venster met Enter openen | focus in het eerste veld | focus op "Bedrag" | ✅ |
+| Tab in een venster | focus blijft in het venster | na 12 × Tab nog in het venster | ✅ |
+| Escape | venster sluit, focus terug op de knop | gesloten, focus op "Transactie toevoegen" | ✅ |
+| Rijen openklappen | met toetsenbord bereikbaar | gebouwd met `<details>/<summary>` (standaard toetsenbordgedrag), niet apart getest | – |
+| Meldingen voor schermlezers | toasts worden voorgelezen | houder met `role="status"` en `aria-live="polite"` | ✅ |
+| Lighthouse | score toegankelijkheid | niet uitgevoerd | – |
+
+**Opmerking:** er is geen skiplink ("Naar inhoud"). Met het toetsenbord moet je eerst langs de 9 menu-items. Niet aangepast.
+
+### 4.4 Problemen en oplossingen
+
+| # | Probleem | Oorzaak | Oplossing |
+|---|---|---|---|
+| 1 | Budgetten op 768 px: 33 px horizontale overloop. De badges "Over budget" en "Bijna op" staken buiten de kaart. | Op 768 px staat het zijmenu er al, de kaarten worden smal, en de titel en de badge mochten niet onder elkaar. | `flex-wrap` op de kop van de budgetkaart (`budgetten.ts`): de badge springt naar de volgende regel. |
+| 2 | Spaardoelen op 768 px: de titel ("Citytrip Barcelona") en de deadline werden links afgeknipt. Het vak "Spaar per maand" viel half buiten de kaart. | De twee kolommen (`md:grid-cols-[1fr_auto]`) begonnen al op 768 px. Naast het zijmenu was er te weinig plaats. | Twee kolommen pas vanaf `lg` (1024 px), met `minmax(0,1fr)`; titel `break-words` en groot lettertype pas vanaf `lg`; de vier cijfers op 2 kolommen tot `xl`. Daarna 0 px overloop op 375–1440 px. |
 
 ## 5. Lokaal en online
 
-*Nog te testen (issue #36).* `npm run dev` op beide laptops; Netlify-URL op gsm en laptop; database lokaal bij beide cursisten.
+**Datum:** 30/11/2026
 
 | Test | Laptop Steve | Laptop Mathijs | Netlify |
 |---|---|---|---|
-| | | | |
+| `npm install` + `npm run dev` | niet getest | ✅ draait op http://localhost:5179 | – |
+| `npm run build` (`tsc` + Vite) | niet getest | ✅ 0 fouten | niet gekoppeld |
+| `npm test` | niet getest | ✅ 70/70 | – |
+| Database: `01`–`04` en demo-query's | niet getest | ✅ 45/45 (hoofdstuk 1). De uitbreiding van `04_tests.sql` (I24–I26, P07–P08) is nog niet uitgevoerd. | – |
+| App op gsm | – | – | niet getest: Netlify is nog niet gekoppeld |
+| App op laptop via URL | – | – | niet getest |

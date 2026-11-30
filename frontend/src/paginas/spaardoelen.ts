@@ -43,23 +43,23 @@ function teken(): void {
       const stortingen = data.spaardoel_stortingen.filter((s) => s.spaardoel_id === doel.id).sort((a, b) => b.datum.localeCompare(a.datum))
       return `
       <article class="stapel-kaart kaart overflow-hidden !p-0 shadow-[0_-20px_40px_-10px_rgba(0,0,0,0.8)]" style="--i:${i}" data-reveal>
-        <div class="grid gap-8 p-6 md:grid-cols-[1fr_auto] md:p-10">
-          <div class="flex flex-col gap-6">
+        <div class="grid gap-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div class="flex min-w-0 flex-col gap-6">
             <div class="flex flex-wrap items-center gap-3">
               <span class="font-display text-xl text-gedempt">${String(i + 1).padStart(2, '0')}</span>
               ${doelBadge(p.status)}
               <span class="badge-neutraal">${icoon('piggy-bank')}${esc(rekening?.naam ?? '')}</span>
             </div>
-            <h2 class="text-5xl md:text-7xl">${esc(doel.naam)}</h2>
+            <h2 class="text-5xl break-words lg:text-7xl">${esc(doel.naam)}</h2>
             ${balk(p.procent, doelKleur(p.status), `Spaardoel ${doel.naam}`)}
-            <dl class="grid grid-cols-2 gap-5 text-sm sm:grid-cols-4">
+            <dl class="grid grid-cols-2 gap-5 text-sm xl:grid-cols-4">
               <div><dt class="label">Gespaard</dt><dd class="mt-1 font-display text-2xl">${euro(p.gespaard)}</dd></div>
               <div><dt class="label">Doel</dt><dd class="mt-1 font-display text-2xl">${euro(doel.doelbedrag)}</dd></div>
               <div><dt class="label">Deadline</dt><dd class="mt-1 font-display text-2xl">${datum(doel.deadline)}</dd></div>
               <div><dt class="label">Nog nodig</dt><dd class="mt-1 font-display text-2xl">${euro(Math.max(0, rond(doel.doelbedrag - p.gespaard)))}</dd></div>
             </dl>
           </div>
-          <div class="flex flex-col justify-between gap-6 rounded-2xl bg-achtergrond p-6 md:w-64">
+          <div class="flex flex-col justify-between gap-6 rounded-2xl bg-achtergrond p-6 lg:w-64">
             <div>
               <p class="label">${p.status === 'op schema' ? 'Spaar per maand' : p.status === 'gehaald' ? 'Proficiat' : 'Deadline voorbij'}</p>
               <p class="mt-3 font-display text-5xl leading-none ${p.status === 'achterstand' ? 'text-fout' : 'text-amber'}">

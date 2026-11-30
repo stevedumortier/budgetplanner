@@ -4,8 +4,8 @@
 --     psql -U postgres -d budgetplanner -f 04_tests.sql
 --
 -- Deel 1  Structuur      : vreemde sleutels en aantallen
--- Deel 2  Weigeringen    : elke test MOET een ERROR geven (I01 – I23)
--- Deel 3  Toegestaan     : dit MOET lukken (P01 – P06)
+-- Deel 2  Weigeringen    : elke test MOET een ERROR geven (I01 – I26)
+-- Deel 3  Toegestaan     : dit MOET lukken (P01 – P08)
 --
 -- Het script verandert niets aan de testdata: geweigerde acties schrijven
 -- niets weg, en de toegestane acties staan in BEGIN ... ROLLBACK.
@@ -17,7 +17,7 @@
 -- DEEL 1 – STRUCTUUR
 -- =====================================================================
 
--- S4. Alle vreemde sleutels met hun ON DELETE-regel (verwacht: 12)
+-- S4. Alle vreemde sleutels met hun ON DELETE-regel (verwacht: 14)
 SELECT tc.table_name        AS tabel,
        kcu.column_name      AS kolom,
        ccu.table_name       AS verwijst_naar,
@@ -37,6 +37,7 @@ SELECT 'gebruikers'           AS tabel, COUNT(*) AS rijen FROM gebruikers
 UNION ALL SELECT 'rekeningen',           COUNT(*) FROM rekeningen
 UNION ALL SELECT 'rekening_leden',       COUNT(*) FROM rekening_leden
 UNION ALL SELECT 'categorieen',          COUNT(*) FROM categorieen
+UNION ALL SELECT 'inactieve_categorieen', COUNT(*) FROM inactieve_categorieen
 UNION ALL SELECT 'transacties',          COUNT(*) FROM transacties
 UNION ALL SELECT 'budgetten',            COUNT(*) FROM budgetten
 UNION ALL SELECT 'spaardoelen',          COUNT(*) FROM spaardoelen
@@ -128,6 +129,15 @@ DELETE FROM gebruikers WHERE id = 2;
 INSERT INTO spaardoelen (gebruiker_id, rekening_id, naam, doelbedrag, deadline)
 VALUES (1, 2, 'I23', 0, '2027-01-31');
 
+-- I24. Dezelfde categorie twee keer uitzetten voor dezelfde gebruiker -> PRIMARY KEY
+INSERT INTO inactieve_categorieen (gebruiker_id, categorie_id) VALUES (2, 3);
+
+-- I25. Een categorie uitzetten die niet bestaat -> FOREIGN KEY categorie_id
+INSERT INTO inactieve_categorieen (gebruiker_id, categorie_id) VALUES (2, 999);
+
+-- I26. Een categorie uitzetten voor een gebruiker die niet bestaat -> FOREIGN KEY gebruiker_id
+INSERT INTO inactieve_categorieen (gebruiker_id, categorie_id) VALUES (999, 3);
+
 
 -- =====================================================================
 -- DEEL 3 – TOEGESTAAN (dit MOET lukken; telkens teruggedraaid)
@@ -214,9 +224,27 @@ BEGIN;
     FROM budgetten WHERE limiet = 111.11;   -- uniek bedrag: alleen het testbudget
 ROLLBACK;
 
+-- P07. Dezelfde categorie uitzetten voor een ANDERE gebruiker is toegestaan (per gebruiker)
+BEGIN;
+    INSERT INTO inactieve_categorieen (gebruiker_id, categorie_id) VALUES (1, 3);
+    SELECT 'P07' AS test, gebruiker_id, categorie_id
+    FROM inactieve_categorieen WHERE categorie_id = 3 ORDER BY gebruiker_id;
+ROLLBACK;
+
+-- P08. Uitgezette categorie ZONDER transacties verwijderen -> CASCADE naar inactieve_categorieen
+BEGIN;
+    INSERT INTO categorieen (gebruiker_id, naam, type) VALUES (2, 'Reizen', 'uitgave');
+    INSERT INTO inactieve_categorieen (gebruiker_id, categorie_id)
+        SELECT 2, id FROM categorieen WHERE gebruiker_id = 2 AND naam = 'Reizen';
+    SELECT 'P08 voor' AS test, COUNT(*) AS uitgezet FROM inactieve_categorieen;
+    DELETE FROM categorieen WHERE gebruiker_id = 2 AND naam = 'Reizen';
+    SELECT 'P08 na' AS test, COUNT(*) AS uitgezet FROM inactieve_categorieen;
+ROLLBACK;
+
 -- Controle: de testdata is ongewijzigd (verwacht dezelfde aantallen als S5)
 SELECT 'na de tests' AS controle,
        (SELECT COUNT(*) FROM gebruikers)           AS gebruikers,
+       (SELECT COUNT(*) FROM inactieve_categorieen) AS uitgezet,
        (SELECT COUNT(*) FROM transacties)          AS transacties,
        (SELECT COUNT(*) FROM budgetten)            AS budgetten,
        (SELECT COUNT(*) FROM spaardoelen)          AS spaardoelen,

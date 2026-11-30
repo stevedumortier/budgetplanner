@@ -7,6 +7,7 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc && vite build",
+    "test": "vite build --ssr tests/run.ts --outDir .test-build --emptyOutDir --logLevel warn && node .test-build/run.js",
     "preview": "vite preview"
   },
   "devDependencies": {
