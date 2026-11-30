@@ -50,6 +50,7 @@ erDiagram
     spaardoelen {
         int id PK
         int gebruiker_id FK
+        int rekening_id FK "rekening waarop gespaard wordt"
         varchar naam
         numeric doelbedrag "groter dan 0"
         date deadline
@@ -72,6 +73,7 @@ erDiagram
     gebruikers   ||--o{ budgetten            : "stelt in"
     categorieen  ||--o{ budgetten            : "begrensd door"
     gebruikers   ||--o{ spaardoelen          : "heeft"
+    rekeningen   ||--o{ spaardoelen          : "reserveert geld voor"
     spaardoelen  ||--o{ spaardoel_stortingen : "krijgt"
 ```
 
@@ -87,4 +89,15 @@ erDiagram
 | categorieën – transacties | 0/1-op-veel | `transacties.categorie_id` (NULL bij overboeking) |
 | gebruikers – budgetten, categorieën – budgetten | 1-op-veel | `budgetten.gebruiker_id`, `budgetten.categorie_id` |
 | gebruikers – spaardoelen | 1-op-veel | `spaardoelen.gebruiker_id` |
+| rekeningen – spaardoelen | 1-op-veel | `spaardoelen.rekening_id` (de rekening waarop het geld voor het doel staat) |
 | spaardoelen – stortingen | 1-op-veel | `spaardoel_stortingen.spaardoel_id` |
+
+## Spaardoelen en gereserveerd geld
+
+Een spaardoel hoort bij één rekening (meestal een spaarrekening). Een storting verplaatst geen geld, maar **reserveert** een deel van het saldo van die rekening voor het doel.
+
+- Gespaard voor een doel = som van zijn stortingen
+- Gereserveerd op een rekening = som van alle stortingen van de spaardoelen op die rekening
+- Vrij saldo = saldo − gereserveerd
+
+Businessregel: een uitgave of overboeking die het saldo onder het gereserveerde bedrag brengt, geeft een waarschuwing ("je spreekt je spaardoel aan").
