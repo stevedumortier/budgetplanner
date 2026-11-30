@@ -6,16 +6,19 @@ Gratis, Nederlandstalige budgetplanner voor jongvolwassenen. Duo-project Syntra 
 
 ```
 frontend/        Vite + TypeScript + Tailwind CSS (één HTML-pagina per scherm)
-  src/models/      interfaces en klassen per gegevenstype
-  src/opslag/      opslagklasse (JSON in localStorage)
-  src/regels/      businessregels die een Result teruggeven
-  src/validatie/   type guards voor formulieren en localStorage
+  src/models/      interfaces per tabel (zelfde velden als de database)
+  src/opslag/      opslagklasse (JSON in localStorage) en startdata
+  src/regels/      berekeningen en businessregels die een Result teruggeven
+  src/validatie/   type guards voor localStorage en veldvalidatie
+  src/ui/          lay-out, vensters, meldingen en herbruikbare onderdelen
   src/paginas/     code per scherm
 database/        PostgreSQL-scripts en ERD
   01_schema.sql    tabellen, sleutels, integriteitsregels
   02_testdata.sql  fictieve testgegevens
   03_queries.sql   demo-query's
+  04_tests.sql     databasetests
   erd.md           ERD (Mermaid)
+docs/            projectvoorstel, testrapport en documentatie
 ```
 
 ## Frontend lokaal draaien
@@ -34,9 +37,18 @@ npm run build      # productieversie in frontend/dist
 createdb budgetplanner
 psql -d budgetplanner -f database/01_schema.sql
 psql -d budgetplanner -f database/02_testdata.sql
+psql -d budgetplanner -f database/04_tests.sql
 psql -d budgetplanner -f database/03_queries.sql
 ```
 
 ## Publicatie
 
 Netlify bouwt automatisch vanaf `main` (instellingen in `netlify.toml`).
+
+## Documentatie
+
+- [Projectvoorstel](docs/projectvoorstel.md)
+- [Technische documentatie](docs/technische-documentatie.md): technologiekeuzes, architectuur, gegevensmodel, installatie, database-initialisatie en publicatie
+- [Kosten, problemen en bijdragen](docs/kosten-problemen-bijdragen.md): kostenoverzicht, problemen en oplossingen, beperkingen, individuele bijdragen en AI-gebruik
+- [Testrapport](docs/testrapport.md)
+- [ERD](database/erd.md)

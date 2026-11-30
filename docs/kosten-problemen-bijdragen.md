@@ -1,0 +1,157 @@
+# Kosten, problemen en individuele bijdragen – Budgetplanner "Centjes"
+
+**Duo 1: Steve & Mathijs** · Syntra West – Full Stack Development · december 2026
+
+Dit document bundelt de verplichte opleveringsonderdelen uit fase 4 die niet in de [technische documentatie](technische-documentatie.md) of het [testrapport](testrapport.md) staan.
+
+## Inhoud
+
+1. [Kostenoverzicht](#1-kostenoverzicht)
+2. [Problemen en oplossingen](#2-problemen-en-oplossingen)
+3. [Beperkingen](#3-beperkingen)
+4. [Individuele bijdragen](#4-individuele-bijdragen)
+5. [Gebruik van AI](#5-gebruik-van-ai)
+
+---
+
+## 1. Kostenoverzicht
+
+**Totaal: € 0.** Er is geen enkele betalende dienst gebruikt en er is geen betaalkaart gekoppeld.
+
+| Dienst | Waarvoor | Plan | Kost | Gebruikslimieten | Wat als we de limiet halen? |
+|---|---|---|---|---|---|
+| [Netlify](https://www.netlify.com/pricing/) | Hosting van de frontend, publieke URL (`*.netlify.app`) | Free | € 0 | 300 credits per maand met harde limiet; een productie-deploy kost [15 credits](https://www.netlify.com/changelog/netlify-pricing-update-introducing-credit-based-plans/), dus ± 20 productie-deploys per maand. Previews van branches zijn gratis. | De site gaat offline tot de volgende maand. Er wordt **niets** aangerekend (harde limiet). |
+| GitHub | Code, issues, milestones | Gratis account | € 0 | Ruim voldoende voor een publieke repository | – |
+| PostgreSQL | Lokale database op beide laptops | Open source | € 0 | Geen | – |
+| DBeaver Community | Databaseclient | Open source | € 0 | Geen | – |
+| Node.js, npm, Vite, TypeScript, Tailwind CSS | Ontwikkeling en build | Open source | € 0 | Geen | – |
+| Chart.js, Lucide | Grafieken, iconen | Open source (MIT, ISC) | € 0 | Geen | – |
+| Google Fonts (Anton, Inter) | Lettertypes | SIL Open Font License | € 0 | Geen | – |
+| Eigen domeinnaam | – | niet gekozen | € 0 | – | `netlify.app` volstaat |
+
+### Verborgen kosten
+
+- **Netlify-credits**: elke push naar `main` is een productie-deploy en kost credits. Veel kleine pushes na elkaar kunnen de maandlimiet sneller opgebruiken dan verwacht. Daarom bundelen we wijzigingen en testen we lokaal (`npm run build`) vóór we pushen.
+- **Geen betaalkaart gekoppeld**: daardoor kan Netlify bij overschrijding niet automatisch upgraden of aanrekenen.
+
+### Toekomstige kosten (buiten dit project)
+
+| Uitbreiding | Waarom nodig | Geschatte kost |
+|---|---|---|
+| Online database (bv. beheerde PostgreSQL) | Als frontend en database echt gekoppeld worden | Gratis niveaus bestaan, maar met beperkte opslag en slaapstand; betalend vanaf enkele euro's per maand |
+| Backend/API-hosting | Echte aanmelding en een API voor de database | Gratis niveaus met slaapstand; betalend bij continu gebruik |
+| Eigen domeinnaam | Herkenbare URL | ± € 10 per jaar |
+| Netlify Pro | Meer deploys of teamleden | Betalend per maand; niet nodig voor dit project |
+
+### Reserveplan
+
+Valt Netlify weg (limiet bereikt of storing), dan publiceren we dezelfde map `frontend/dist` gratis op GitHub Pages.
+
+---
+
+## 2. Problemen en oplossingen
+
+### 2.1 Database
+
+De databaseproblemen (onder meer de verwachte CASCADE bij het verwijderen van een gebruiker, afrondingen in Q3 en een fout in test P06) staan met oorzaak en oplossing in het [testrapport, 1.5](testrapport.md#15-problemen-en-oplossingen).
+
+### 2.2 Frontend
+
+| # | Probleem | Oorzaak | Oplossing |
+|---|---|---|---|
+| F1 | `npm run build` mislukte: *Cannot apply unknown utility class `knop`*. `tsc` gaf geen fouten. | In Tailwind CSS 4 mag je met `@apply` geen eigen componentklassen hergebruiken (`.knop-hoofd { @apply knop … }`). | De selectors gegroepeerd: `.knop, .knop-hoofd, .knop-rand … { … }`, zelfde voor `.badge-*` en `.melding-*`. Les: altijd ook `npm run build` draaien, niet alleen `tsc`. |
+| F2 | De melding op het dashboard zei "€ 94,99 uitgegeven van **€ 109,98**", terwijl het budget € 80 was. | De limiet werd berekend als `uitgegeven − over`, maar `over` is negatief bij een overschrijding, dus het bedrag werd opgeteld. | De echte limiet `budget.limiet` gebruikt in plaats van ze terug te rekenen. |
+| F3 | Tussen 768 en 1024 px scrolde de pagina 76 px opzij; op gsm ook Dashboard (23 px) en Categorieën (56 px). | Naast de zijbalk was te weinig plaats voor titel en knoppen naast elkaar; kaarten in een grid worden standaard zo breed als hun breedste inhoud. | Paginakop pas vanaf 1024 px naast elkaar, knoppen breken niet meer af, `min-width: 0` op kaarten. Daarna op 375, 1024 en 1280 px nagemeten: geen horizontale scroll meer. |
+| F4 | Op gsm viel de knop "Transactie opslaan" onder de rand van het scherm. | Het hele venster scrolde, inclusief kop en voet. | Venster als flex-kolom: kop en voet blijven staan, alleen de velden scrollen. |
+| F5 | Categorienamen werden afgekapt ("Stu…") op gsm en naast de zijbalk. | Badge, knoppen met tekst en later de aan/uit-schakelaar namen alle plaats in. | Type (inkomst/uitgave) naar de regel onder de naam verplaatst en "Wijzigen" als icoonknop (met `aria-label` voor schermlezers). |
+| F6 | Feedback na een eerste demo: met veel categorieën wordt kiezen onoverzichtelijk. | Elke keuzelijst toonde alle standaard- en eigen categorieën. | Schakelaar per categorie. Uitgezette categorieën verdwijnen uit de keuzelijsten; oude transacties en budgetten blijven bestaan. Per gebruiker bewaard in een nieuwe koppeltabel `inactieve_categorieen`, omdat standaardcategorieën gedeeld zijn. |
+| F7 | Bij het wijzigen van een oude transactie met een uitgezette categorie zou die categorie uit de lijst verdwijnen. | De keuzelijst filtert op actieve categorieën. | De huidige categorie van de transactie of het budget blijft altijd in de lijst staan (`actieveCategorieenVan(…, behoud)`). |
+| F8 | Gebruikers met oude gegevens in `localStorage` zouden na de nieuwe tabel hun gegevens kwijt zijn. | De type guard keurde data zonder `inactieve_categorieen` af en laadde dan de startdata. | Bij het laden wordt een ontbrekende lijst aangevuld met `[]` (alles actief). Getest met oude data. |
+| F9 | Het icoon `AlertTriangle` bestond niet meer. | Lucide 1.x hernoemde enkele iconen. | `TriangleAlert` gebruikt. |
+| F10 | De startdata in TypeScript moest exact gelijk blijven aan `02_testdata.sql`. Bij het omzetten liep een INSERT over in de volgende. | Het patroon dat het einde van een INSERT zocht, stopte niet op de juiste `;`. | Patroon verbeterd. Daarna een controlescript dat ERD, schema, SQL-testdata en `startdata.ts` vergelijkt (tabellen, kolommen, id's, elke waarde): geen verschillen. |
+| F11 | Foutmelding "Vul een omschrijving, zodat je de transactie later terugvindt in." was geen correcte zin. | De validatiefunctie plakt "Vul … in." rond de tekst. | Kortere tekst: "Vul een omschrijving in." |
+
+---
+
+## 3. Beperkingen
+
+**Opdracht en architectuur**
+
+- De frontend gebruikt **geen echte database**: alle gegevens staan in de `localStorage` van de browser. Ze zijn dus per browser en per toestel, en verdwijnen als je de browsergegevens wist.
+- **Aanmelden is gesimuleerd** en is geen beveiliging: wie `localStorage` aanpast, kan zich als een andere gebruiker voordoen. Het wachtwoord is een vaste, fictieve tekst in de code.
+- Er is **geen echte bankkoppeling**: transacties worden manueel ingevoerd (bewuste keuze, zie projectvoorstel).
+
+**Regels die de database niet afdwingt** (alleen de frontend)
+
+- Elke rekening heeft minstens één eigenaar; alleen eigenaar of bewerker mag transacties toevoegen.
+- Het type van de categorie moet passen bij de transactie.
+- Een rekening mag door een transactie niet onder nul gaan (de database controleert alleen het beginsaldo).
+- Een gebruiker kan in de database ook een **eigen categorie van een andere gebruiker** uitzetten in `inactieve_categorieen`. De frontend laat dat niet toe; in PostgreSQL zou dat een trigger vragen.
+
+**Nog open bij het schrijven van dit document**
+
+- `04_tests.sql` is nog niet bijgewerkt voor de nieuwe tabel `inactieve_categorieen`: test S4 verwacht 12 vreemde sleutels, dat zijn er nu 14, en S5 telt de nieuwe tabel nog niet. Het script moet opnieuw gedraaid en het testrapport aangevuld worden.
+- Geautomatiseerde testfuncties voor de businessregels (issue #31) en de manuele frontendtests (#32, #33) zijn nog niet uitgevoerd.
+- De publieke Netlify-URL staat nog niet in de README (issue #6).
+
+---
+
+## 4. Individuele bijdragen
+
+De opdracht vraagt een **aantoonbare en evenwichtige** bijdrage van beide cursisten. Bewijs: de commits en pull requests in de [repository](https://github.com/stevedumortier/budgetplanner/commits/main) en de toewijzing van de [issues](https://github.com/stevedumortier/budgetplanner/issues).
+
+### 4.1 Wat de git-geschiedenis toont
+
+Stand op 30 november 2026, branch `main`:
+
+| Commit | Auteur | Boodschap | Inhoud | Met AI |
+|---|---|---|---|---|
+| `7d77a69` | MathijsWarlop | Initial commit | Lege repository | ? |
+| `35bc200` | MathijsWarlop | push | Projectstructuur en Vite-project | ? |
+| `460737f` | MathijsWarlop | Database: schema, testdata en demo-query's | `01`–`03_*.sql`, ERD | ja |
+| `f1913fc` | MathijsWarlop | Database testen, uitgebreide testdata en documentatie | `04_tests.sql`, testrapport, projectvoorstel | ja |
+| `13b6a07` | MathijsWarlop | Frontend in Finestar-stijl met localStorage-opslag | Volledige frontend | ja |
+| `8afbcec` | MathijsWarlop | push toggle | Categorieën aan/uit per gebruiker (`inactieve_categorieen`) | ja |
+| `f150555` | MathijsWarlop | Afgewerkte frontend-issues sluiten | Lege commit die 18 issues sluit | ja |
+
+> **Let op:** op dit moment staan alle commits op naam van één persoon en is er nog geen enkele pull request. Dat toont de bijdrage van Steve niet aan. Werk dat samen aan één laptop gebeurde, telt wel, maar moet hieronder beschreven worden. De verdere commits en de kruiselingse review (issue #37) moeten van beide accounts komen.
+
+### 4.2 Taakverdeling
+
+De geplande verdeling staat in het [projectvoorstel, hoofdstuk 8](projectvoorstel.md#8-planning-taakverdeling-kwaliteitscontrole-en-testaanpak). Vul hieronder in wat **echt** door wie gedaan is.
+
+| Onderdeel | Issues | Steve | Mathijs | Samen |
+|---|---|---|---|---|
+| Projectvoorstel | #3 | | | |
+| ERD, schema, testdata, demo-query's | #8–#11 | | | |
+| Databasetests en testrapport database | #12 | | | |
+| Vite-project, Tailwind-thema, lay-out en navigatie | #4, #5, #15 | | | |
+| Models en opslagklasse | #13, #14 | | | |
+| Aanmelden en rollen | #16 | | | |
+| Transacties (CRUD, zoeken, filteren) | #17, #18 | | | |
+| Rekeningen, categorieën, budgetten | #19–#21 | | | |
+| Spaardoelen en dashboard | #22, #23 | | | |
+| Validatie en businessregels | #24–#28 | | | |
+| Animaties en responsiviteit | #29, #30 | | | |
+| Testfuncties, testscenario's, browsers | #31–#33 | | | |
+| Documentatie | #34, #35 | | | |
+| Deploy en demo | #6, #36, #38 | | | |
+
+### 4.3 Kruiselingse controle
+
+Volgens de afspraak (issue #37) legt elk de code van de ander uit en doet elk een kleine wijziging in code van de ander. Noteer hier per persoon welke wijziging dat was, met de link naar de commit of pull request.
+
+| Wie | Uitgelegd aan de partner | Wijziging in code van de partner | Commit / PR |
+|---|---|---|---|
+| Steve | | | |
+| Mathijs | | | |
+
+---
+
+## 5. Gebruik van AI
+
+AI is toegestaan, maar vervangt onze kennis niet (opdracht, hoofdstuk 7).
+
+- **Gebruikt:** Claude Code (Anthropic) als programmeerhulp. De meeste commits waarin AI meeschreef, hebben de regel `Co-Authored-By: Claude` in de commitboodschap; `8afbcec` (aan/uit per categorie) is ook met AI gemaakt maar mist die regel. De kolom "Met AI" in 4.1 geeft het overzicht; bij een vraagteken vult de auteur zelf aan.
+- **Waarvoor:** onder meer de opbouw van de frontendpagina's en de stijl, het omzetten van de SQL-testdata naar TypeScript, het controlescript voor ERD en testdata, het opsporen van de problemen F1–F5 en het opstellen van deze documentatie.
+- **Hoe we controleren:** elke wijziging wordt lokaal gebouwd (`npm run build`) en in de browser getest, op desktop en op 375 px. De AI-code lezen we samen na tot elk van ons ze kan uitleggen en aanpassen (issue #37). Beide cursisten blijven verantwoordelijk voor alle ingediende code.
