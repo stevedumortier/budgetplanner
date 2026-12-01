@@ -221,7 +221,7 @@ We nemen van [Finestar](https://templates.webflow.com/html/finestar-website-temp
 
 ### Zelfverklarende interface
 
-De gebruiker moet zonder uitleg weten wat er kan en moet. Daarvoor volgen we negen regels, die je terugziet in de mockups hieronder.
+De gebruiker moet zonder uitleg weten wat er kan en moet. Daarvoor volgen we negen regels.
 
 1. **Eén hoofdactie per scherm, altijd op dezelfde plek.** De gele knop rechtsboven (desktop) of de plusknop onderaan (gsm) voegt altijd iets toe. Geel gebruiken we voor niets anders.
 2. **Knoppen zeggen wat ze doen.** Altijd tekst bij het icoon: "Wijzigen", "Verwijderen", "Uitgave opslaan" in plaats van "OK" of een los icoon.
@@ -232,12 +232,6 @@ De gebruiker moet zonder uitleg weten wat er kan en moet. Daarvoor volgen we neg
 7. **Een leeg scherm wordt een stappenplan.** Een nieuwe gebruiker ziet drie stappen (rekening, eerste transactie, budget) met één duidelijke knop.
 8. **Navigatie met woorden.** Elk menu-item heeft een icoon én een naam, en de actieve pagina is gemarkeerd.
 9. **Filters blijven zichtbaar** als labels met een kruisje en een link "Alle filters wissen", zodat je nooit vergeet dat er gefilterd wordt.
-
-**Controle met de mockups.** Voor we programmeren, tonen we de mockups aan drie klasgenoten, telkens 5 seconden. Daarna vragen we: "Hoe voeg je een uitgave toe?", "Welk budget is in gevaar?" en "Hoeveel moet je sparen voor je rijbewijs?". Elke vraag die iemand niet meteen kan beantwoorden, is een punt dat we in het ontwerp aanpassen. De resultaten komen in het testrapport.
-
-- **Mockup 1: dashboard (desktop).** Bovenaan staat wat aandacht vraagt (rode melding met knop "Bekijk budget"), daaronder de vier kerncijfers. Elk budget toont een status in woorden. — `mockups/01-dashboard-desktop.png`
-- **Mockup 2: transacties (desktop).** Zoeken en filters staan bovenaan, de actieve filters zijn zichtbaar en elke rij heeft knoppen met tekst. — `mockups/02-transacties-desktop.png`
-- **Mockup 3 en 4: nieuwe uitgave en eerste gebruik (gsm).** Het formulier waarschuwt vóór het opslaan en zegt bij een fout wat je moet doen. Een nieuwe gebruiker krijgt een stappenplan met één duidelijke knop. — `mockups/03-nieuwe-uitgave-gsm.png`, `mockups/04-eerste-gebruik-gsm.png`
 
 De naam "Centjes" is een werktitel.
 
@@ -315,3 +309,4 @@ Alle resultaten (geslaagd/mislukt, probleem, oplossing) komen in het [testrappor
 | 5 | Uitleg waarom stortingen niet aan transacties gekoppeld zijn | Een storting reserveert geld; een koppeling zou bedrag en datum dubbel bewaren (3NF) |
 | 5 | Extra frontend-regels (overboeking tussen eigen rekeningen, rekening van spaardoel, waarschuwing gereserveerd geld) | Regels over meerdere tabellen |
 | 5 | Testgegevens uitgebreid (6 rekeningen, 96 transacties, 25 budgetten, 5 spaardoelen, 12 stortingen) en query 9 toegevoegd | Elke demo-query toont alle mogelijke uitkomsten |
+| 6 | Mockups en de geplande mockuptest met klasgenoten weggelaten | Niet uitgevoerd; we ontwierpen rechtstreeks in de app volgens de negen regels, die je daar terugziet |
