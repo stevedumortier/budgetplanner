@@ -3,3 +3,8 @@
   base    = "frontend"
   command = "npm run build"
   publish = "dist"
+
+# De publieke Supabase-sleutel (rol anon) zit bewust in de JavaScript van de browser; RLS in
+# database/05_supabase.sql bepaalt wat die sleutel mag. Netlify's secret scan mag hem dus negeren.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_KEY"
