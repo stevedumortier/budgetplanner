@@ -2,6 +2,8 @@
 
 Gratis, Nederlandstalige budgetplanner voor jongvolwassenen. Duo-project Syntra West – Full Stack Development (Steve & Mathijs).
 
+**Live:** https://centjes.netlify.app/
+
 ## Structuur
 
 ```

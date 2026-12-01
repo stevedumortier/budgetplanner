@@ -278,7 +278,7 @@ De instellingen staan in [`netlify.toml`](../netlify.toml):
 
 - **Productie**: elke push naar `main` bouwt en publiceert de site.
 - **Omgevingsvariabelen**: `VITE_SUPABASE_URL` en `VITE_SUPABASE_KEY` instellen bij *Site configuration → Environment variables*, vóór de eerste deploy. Vite bakt ze bij het bouwen in de JavaScript; na een wijziging is een nieuwe deploy nodig.
-- **Publieke URL**: *nog in te vullen na het koppelen van Netlify (issue #6).*
+- **Publieke URL**: https://centjes.netlify.app/
 - Het is een statische site: alleen HTML, CSS en JavaScript. De gegevens komen rechtstreeks uit de database op Supabase.
 
 ### 7.2 Gebruikte diensten en licenties
