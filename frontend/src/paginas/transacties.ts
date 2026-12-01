@@ -5,7 +5,7 @@ import { opslag } from '../opslag/opslag'
 import {
   actieveCategorieenVan, categorieenVan, magBewerken, maandVan, rekeningenVan, rolOp, rond, saldo, soortVan, vandaag,
 } from '../regels/berekeningen'
-import { controleerTransactie, type NieuweTransactie } from '../regels/controle'
+import { controleerTransactie, controleerVerwijderTransactie, type NieuweTransactie } from '../regels/controle'
 import * as v from '../validatie/formulier'
 import { datum, esc, euro, maandNaam, meervoud } from '../ui/format'
 import { icoon, tekenIconen } from '../ui/iconen'
@@ -166,9 +166,13 @@ $('#lijst').addEventListener('click', async (e) => {
   if (verwijder) {
     const t = opslag.zoek('transacties', Number(verwijder.dataset.verwijder))
     if (!t) return
+    // Saldobewaking: een inkomst of inkomende overboeking verwijderen verlaagt het saldo
+    const controle = controleerVerwijderTransactie(t.id, data)
+    if (!controle.ok) { toast(controle.fout, 'fout'); return }
+    const waarschuwing = controle.waarde.map((w) => `<br><br><strong class="text-opgelet">${esc(w.tekst)}</strong>`).join('')
     const ja = await bevestig({
       titel: 'Transactie verwijderen?',
-      tekst: `“${esc(t.omschrijving)}” van ${euro(t.bedrag)} op ${datum(t.datum)} wordt definitief verwijderd.`,
+      tekst: `“${esc(t.omschrijving)}” van ${euro(t.bedrag)} op ${datum(t.datum)} wordt definitief verwijderd.${waarschuwing}`,
       knop: 'Verwijderen',
       gevaarlijk: true,
     })

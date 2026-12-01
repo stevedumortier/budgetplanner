@@ -11,6 +11,10 @@
 -- De gegevens zijn zo gekozen dat elke query in 03_queries.sql alle
 -- mogelijke uitkomsten toont (ok / opgelet / overschreden, op schema /
 -- achterstand / gehaald, budget zonder uitgaven, spaardoel zonder stortingen).
+--
+-- aangemaakt_op krijgt een vaste waarde (1 augustus 2026, 09:00 UTC) in plaats
+-- van de standaard now(). Zo is de data bij elke uitvoering identiek aan de
+-- startdata van de frontend (frontend/src/opslag/startdata.ts).
 -- =====================================================================
 
 TRUNCATE gebruikers, rekeningen, rekening_leden, categorieen, inactieve_categorieen,
@@ -21,22 +25,22 @@ RESTART IDENTITY CASCADE;
 -- ---------------------------------------------------------------------
 -- 2 gebruikers (een koppel)
 -- ---------------------------------------------------------------------
-INSERT INTO gebruikers (naam, email, rol) VALUES
-    ('Lotte Peeters', 'lotte@voorbeeld.be', 'beheerder'),   -- id 1
-    ('Jonas Maes',    'jonas@voorbeeld.be', 'gebruiker');   -- id 2
+INSERT INTO gebruikers (naam, email, rol, aangemaakt_op) VALUES
+    ('Lotte Peeters', 'lotte@voorbeeld.be', 'beheerder', '2026-08-01 09:00:00+00'),   -- id 1
+    ('Jonas Maes',    'jonas@voorbeeld.be', 'gebruiker', '2026-08-01 09:00:00+00');   -- id 2
 
 
 -- ---------------------------------------------------------------------
 -- 6 rekeningen: per persoon een zicht- en spaarrekening, 1 gedeelde
 -- zichtrekening en 1 cash-"rekening" (portemonnee)
 -- ---------------------------------------------------------------------
-INSERT INTO rekeningen (naam, type, beginsaldo) VALUES
-    ('Zichtrekening Lotte',   'zicht',  850.00),   -- id 1
-    ('Spaarrekening Lotte',   'spaar', 2500.00),   -- id 2
-    ('Zichtrekening Jonas',   'zicht',  620.00),   -- id 3
-    ('Spaarrekening Jonas',   'spaar', 1200.00),   -- id 4
-    ('Gezamenlijke rekening', 'zicht',  400.00),   -- id 5
-    ('Portemonnee Jonas',     'cash',    60.00);   -- id 6
+INSERT INTO rekeningen (naam, type, beginsaldo, aangemaakt_op) VALUES
+    ('Zichtrekening Lotte',   'zicht',  850.00, '2026-08-01 09:00:00+00'),   -- id 1
+    ('Spaarrekening Lotte',   'spaar', 2500.00, '2026-08-01 09:00:00+00'),   -- id 2
+    ('Zichtrekening Jonas',   'zicht',  620.00, '2026-08-01 09:00:00+00'),   -- id 3
+    ('Spaarrekening Jonas',   'spaar', 1200.00, '2026-08-01 09:00:00+00'),   -- id 4
+    ('Gezamenlijke rekening', 'zicht',  400.00, '2026-08-01 09:00:00+00'),   -- id 5
+    ('Portemonnee Jonas',     'cash',    60.00, '2026-08-01 09:00:00+00');   -- id 6
 
 
 -- ---------------------------------------------------------------------
@@ -263,12 +267,12 @@ INSERT INTO budgetten (gebruiker_id, categorie_id, maand, limiet) VALUES
 -- 5 spaardoelen, elk gekoppeld aan de spaarrekening waarop het geld staat
 -- Verwachte status in query 7: op schema, achterstand en gehaald
 -- ---------------------------------------------------------------------
-INSERT INTO spaardoelen (gebruiker_id, rekening_id, naam, doelbedrag, deadline) VALUES
-    (1, 2, 'Citytrip Barcelona', 900.00,  '2027-04-30'),   -- id 1 spaar Lotte  -> op schema
-    (1, 2, 'Nieuwe laptop',      1200.00, '2027-08-31'),   -- id 2 spaar Lotte  -> op schema
-    (2, 4, 'Rijbewijs',          1500.00, '2026-10-31'),   -- id 3 spaar Jonas  -> achterstand (deadline voorbij)
-    (2, 4, 'Nieuwe fiets',        400.00, '2026-12-31'),   -- id 4 spaar Jonas  -> gehaald
-    (1, 2, 'Noodfonds',          2000.00, '2027-12-31');   -- id 5 spaar Lotte  -> nog geen stortingen (LEFT JOIN)
+INSERT INTO spaardoelen (gebruiker_id, rekening_id, naam, doelbedrag, deadline, aangemaakt_op) VALUES
+    (1, 2, 'Citytrip Barcelona', 900.00,  '2027-04-30', '2026-08-01 09:00:00+00'),   -- id 1 spaar Lotte  -> op schema
+    (1, 2, 'Nieuwe laptop',      1200.00, '2027-08-31', '2026-08-01 09:00:00+00'),   -- id 2 spaar Lotte  -> op schema
+    (2, 4, 'Rijbewijs',          1500.00, '2026-10-31', '2026-08-01 09:00:00+00'),   -- id 3 spaar Jonas  -> achterstand (deadline voorbij)
+    (2, 4, 'Nieuwe fiets',        400.00, '2026-12-31', '2026-08-01 09:00:00+00'),   -- id 4 spaar Jonas  -> gehaald
+    (1, 2, 'Noodfonds',          2000.00, '2027-12-31', '2026-08-01 09:00:00+00');   -- id 5 spaar Lotte  -> nog geen stortingen (LEFT JOIN)
 
 
 -- ---------------------------------------------------------------------

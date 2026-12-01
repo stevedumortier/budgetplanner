@@ -4,7 +4,9 @@ import { startdata } from '../src/opslag/startdata'
 import {
   actieveCategorieenVan, budgetStatus, budgetVerbruik, gereserveerd, resterendeMaanden, saldo, spaardoelPlanning, vrijSaldo,
 } from '../src/regels/berekeningen'
-import { controleerTransactie, kanCategorieVerwijderen, type NieuweTransactie } from '../src/regels/controle'
+import {
+  controleerTransactie, controleerVerwijderRekening, controleerVerwijderTransactie, kanCategorieVerwijderen, type NieuweTransactie,
+} from '../src/regels/controle'
 import { fout, gelijk, gelukt, groep, maakData, test } from './testkit'
 
 // ---------------------------------------------------------------------
@@ -92,6 +94,65 @@ groep('Businessregel 2: saldobewaking', () => {
     fout(controleerTransactie({ ...uitgave(5), categorie_id: null, naar_rekening_id: 1 }, basis()), 'andere rekening'))
   test('fout: categorie van een andere gebruiker', () =>
     fout(controleerTransactie(uitgave(5, 1, 3), basis()), 'van iemand anders'))
+})
+
+// ---------------------------------------------------------------------
+// Businessregel 2 geldt voor ELKE wijziging, niet alleen bij een nieuwe transactie
+// ---------------------------------------------------------------------
+groep('Businessregel 2: saldobewaking bij wijzigen en verwijderen', () => {
+  /** basis() + een loon van € 200 (id 10) op de spaarrekening: saldo spaar wordt € 1130. */
+  const metLoon = (): Data => {
+    const d = basis()
+    d.budgetten = []
+    d.transacties.push({ id: 10, rekening_id: 2, betaald_door: 1, categorie_id: 2, naar_rekening_id: null, bedrag: 200, datum: '2026-11-10', omschrijving: 'Loon' })
+    return d
+  }
+  test('normaal: een uitgave verwijderen lukt altijd (saldo stijgt)', () => gelukt(controleerVerwijderTransactie(1, basis())))
+  test('fout: een inkomst verwijderen waardoor het saldo onder nul gaat', () => {
+    const d = metLoon()
+    d.transacties.push({ id: 11, ...uitgave(1100, 2) }) // spaar: 1130 − 1100 = € 30
+    fout(controleerVerwijderTransactie(10, d), 'mag niet onder nul')
+  })
+  test('waarschuwing: een inkomst verwijderen waardoor het saldo onder het gereserveerde bedrag (€ 750) zakt', () => {
+    const d = metLoon()
+    d.transacties.push({ id: 11, ...uitgave(300, 2) }) // spaar: 1130 − 300 = € 830, na verwijderen € 630
+    gelijk(soorten(controleerVerwijderTransactie(10, d)), ['spaardoel'])
+  })
+  test('grens: een inkomst verwijderen die precies op het gereserveerde bedrag uitkomt, geeft geen waarschuwing', () => {
+    const d = metLoon()
+    d.transacties.push({ id: 11, ...uitgave(180, 2) }) // spaar: 1130 − 180 = € 950, na verwijderen € 750
+    gelijk(soorten(controleerVerwijderTransactie(10, d)), [])
+  })
+  test('fout: wijzigen verplaatst een inkomst naar een andere rekening en de OUDE rekening gaat onder nul', () => {
+    const d = metLoon()
+    d.transacties.push({ id: 11, ...uitgave(1100, 2) })
+    const verplaatst: NieuweTransactie = { rekening_id: 1, betaald_door: 1, categorie_id: 2, naar_rekening_id: null, bedrag: 200, datum: '2026-11-10', omschrijving: 'Loon' }
+    fout(controleerTransactie(verplaatst, d, 10), 'Spaar')
+  })
+  test('grens: een uitgave verlagen op een rekening die al negatief staat, lukt (saldo stijgt)', () => {
+    const d = basis()
+    d.budgetten = []
+    d.rekeningen[0].beginsaldo = -50 // zichtrekening mag negatief beginnen
+    d.transacties.push({ id: 20, ...uitgave(30) })
+    gelukt(controleerTransactie(uitgave(10), d, 20))
+  })
+  test('fout: een rekening verwijderen waardoor een ANDERE rekening onder nul gaat (cascade)', () => {
+    const d = basis()
+    d.budgetten = []
+    d.transacties.push(
+      { id: 30, rekening_id: 1, betaald_door: 1, categorie_id: null, naar_rekening_id: 2, bedrag: 50, datum: '2026-11-11', omschrijving: 'Naar spaar' },
+      { id: 31, ...uitgave(950, 2) }, // spaar: 1000 − 70 + 50 − 950 = € 30
+    )
+    fout(controleerVerwijderRekening(1, d), 'mag niet onder nul')
+  })
+  test('startdata: alle 4 keer "Cash afhalen" verwijderen kan niet, de portemonnee zou −€ 16,90 staan', () => {
+    let d: Data = structuredClone(startdata)
+    for (const id of [11, 33, 57]) {
+      gelukt(controleerVerwijderTransactie(id, d))
+      d = { ...d, transacties: d.transacties.filter((t) => t.id !== id) }
+    }
+    fout(controleerVerwijderTransactie(81, d), 'mag niet onder nul')
+  })
 })
 
 // ---------------------------------------------------------------------

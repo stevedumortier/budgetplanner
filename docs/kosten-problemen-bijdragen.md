@@ -70,6 +70,7 @@ De databaseproblemen (onder meer de verwachte CASCADE bij het verwijderen van ee
 | F9 | Het icoon `AlertTriangle` bestond niet meer. | Lucide 1.x hernoemde enkele iconen. | `TriangleAlert` gebruikt. |
 | F10 | De startdata in TypeScript moest exact gelijk blijven aan `02_testdata.sql`. Bij het omzetten liep een INSERT over in de volgende. | Het patroon dat het einde van een INSERT zocht, stopte niet op de juiste `;`. | Patroon verbeterd. Daarna een controlescript dat ERD, schema, SQL-testdata en `startdata.ts` vergelijkt (tabellen, kolommen, id's, elke waarde): geen verschillen. |
 | F11 | Foutmelding "Vul een omschrijving, zodat je de transactie later terugvindt in." was geen correcte zin. | De validatiefunctie plakt "Vul … in." rond de tekst. | Kortere tekst: "Vul een omschrijving in." |
+| F12 | De saldobewaking (businessregel 2) kon omzeild worden: wie als Jonas de 4 keer "Cash afhalen" verwijderde, zag de portemonnee op −€ 16,90 staan. | De regel werd alleen gecontroleerd bij het opslaan van een transactie, en alleen voor de gekozen rekening. Een inkomst of inkomende overboeking **verwijderen**, een inkomst bij het **wijzigen** naar een andere rekening verplaatsen, of een **rekening verwijderen** (de cascade wist ook overboekingen naar andere rekeningen) verlaagt ook een saldo. | Eén functie `controleerSaldi(voor, na)` in `src/regels/controle.ts` vergelijkt het saldo van elke rekening vóór en na een wijziging: daalt het onder nul, dan wordt de actie geweigerd; daalt het onder het gereserveerde bedrag, dan volgt een waarschuwing. Ze wordt gebruikt bij toevoegen, wijzigen, transactie verwijderen en rekening verwijderen. 8 testfuncties toegevoegd (BR2-9 t/m BR2-16). |
 
 ---
 
@@ -85,14 +86,13 @@ De databaseproblemen (onder meer de verwachte CASCADE bij het verwijderen van ee
 
 - Elke rekening heeft minstens één eigenaar; alleen eigenaar of bewerker mag transacties toevoegen.
 - Het type van de categorie moet passen bij de transactie.
-- Een rekening mag door een transactie niet onder nul gaan (de database controleert alleen het beginsaldo).
+- Een rekening mag door een wijziging (transactie toevoegen, wijzigen of verwijderen, rekening verwijderen) niet onder nul gaan (de database controleert alleen het beginsaldo). Een zichtrekening mag wel negatief **beginnen** (bv. een bestaande overschrijding bij de bank); de app weigert dan alleen wijzigingen die het saldo nog verder onder nul brengen.
 - Een gebruiker kan in de database ook een **eigen categorie van een andere gebruiker** uitzetten in `inactieve_categorieen`. De frontend laat dat niet toe; in PostgreSQL zou dat een trigger vragen.
 
 **Nog open bij het schrijven van dit document**
 
-- `04_tests.sql` is nog niet bijgewerkt voor de nieuwe tabel `inactieve_categorieen`: test S4 verwacht 12 vreemde sleutels, dat zijn er nu 14, en S5 telt de nieuwe tabel nog niet. Het script moet opnieuw gedraaid en het testrapport aangevuld worden.
-- Geautomatiseerde testfuncties voor de businessregels (issue #31) en de manuele frontendtests (#32, #33) zijn nog niet uitgevoerd.
 - De publieke Netlify-URL staat nog niet in de README (issue #6).
+- Testen op de laptop van Steve, in Firefox, Edge en Safari (iPhone) en met Lighthouse (testrapport, hoofdstuk 4 en 5).
 
 ---
 

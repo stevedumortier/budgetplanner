@@ -2,7 +2,7 @@
 // Elke regel geeft een Result terug: gelukt (eventueel met waarschuwingen) of een foutboodschap.
 import { gelukt, mislukt, type Data, type Result, type Transactie } from '../models/types'
 import {
-  budgetStatus, effectOpRekening, gereserveerd, magBewerken, maandVan, rolOp, rond, saldo, uitgegevenVoor,
+  budgetStatus, gereserveerd, magBewerken, maandVan, rolOp, rond, saldo, uitgegevenVoor,
 } from './berekeningen'
 
 export interface Waarschuwing {
@@ -40,32 +40,18 @@ export function controleerTransactie(
     }
   }
 
-  // Data zoals ze NA het opslaan zou zijn (de oude versie van de transactie telt niet meer mee)
+  if (!data.rekeningen.some((r) => r.id === nieuw.rekening_id)) return mislukt('Kies een rekening.')
+
+  // Data zoals ze NA het opslaan zou zijn (de oude versie van de transactie telt niet meer mee).
+  // Bij wijzigen kan ook de OUDE rekening dalen (bv. een inkomst naar een andere rekening verplaatst):
+  // controleerSaldi kijkt daarom naar alle rekeningen, niet alleen naar de gekozen rekening.
   const anderen = data.transacties.filter((t) => t.id !== wijzigId)
   const naOpslaan: Data = { ...data, transacties: [...anderen, { ...nieuw, id: -1 }] } as Data
 
-  // Businessregel 2: saldobewaking – geen enkele rekening mag onder nul gaan door deze transactie
-  const rekening = data.rekeningen.find((r) => r.id === nieuw.rekening_id)
-  if (!rekening) return mislukt('Kies een rekening.')
-  const effect = effectOpRekening({ ...nieuw, id: -1 }, rekening.id, naOpslaan)
-  const nieuwSaldo = saldo(rekening, naOpslaan)
-  if (effect < 0 && nieuwSaldo < 0) {
-    const nu = saldo(rekening, { ...data, transacties: anderen } as Data)
-    return mislukt(
-      `Er staat maar ${euro(nu)} op ${rekening.naam}. Na deze transactie zou het saldo ${euro(nieuwSaldo)} zijn, en dat mag niet onder nul.`,
-    )
-  }
-
-  const waarschuwingen: Waarschuwing[] = []
-
-  // Gereserveerd geld beschermen
-  const voorDoelen = gereserveerd(rekening.id, data)
-  if (effect < 0 && voorDoelen > 0 && nieuwSaldo < voorDoelen) {
-    waarschuwingen.push({
-      soort: 'spaardoel',
-      tekst: `Je spreekt je spaardoelen aan: op ${rekening.naam} is ${euro(voorDoelen)} gereserveerd, en na deze transactie staat er nog ${euro(nieuwSaldo)} op.`,
-    })
-  }
+  // Businessregel 2 (saldobewaking) en "gereserveerd geld beschermen"
+  const saldi = controleerSaldi(data, naOpslaan)
+  if (!saldi.ok) return saldi
+  const waarschuwingen: Waarschuwing[] = [...saldi.waarde]
 
   // Businessregel 1: budgetwaarschuwing (alleen voor uitgaven met een categorie)
   if (nieuw.categorie_id !== null) {
@@ -93,6 +79,60 @@ export function controleerTransactie(
   }
 
   return gelukt(waarschuwingen)
+}
+
+/**
+ * Businessregel 2 (saldobewaking) en "gereserveerd geld beschermen", voor ELKE wijziging:
+ * een transactie toevoegen, wijzigen of verwijderen, of een rekening verwijderen (cascade).
+ * We vergelijken het saldo van elke rekening vóór en na de wijziging:
+ * - Daalt een saldo en komt het onder nul: geweigerd (fout).
+ * - Daalt een saldo onder het bedrag dat voor spaardoelen gereserveerd is: waarschuwing.
+ * Een rekening waarvan het saldo niet daalt, keuren we nooit af (bv. een inkomst op een
+ * zichtrekening die met een negatief beginsaldo startte).
+ */
+export function controleerSaldi(voor: Readonly<Data>, na: Readonly<Data>): Result<Waarschuwing[]> {
+  const waarschuwingen: Waarschuwing[] = []
+  for (const rekening of na.rekeningen) {
+    const oud = voor.rekeningen.find((r) => r.id === rekening.id)
+    if (!oud) continue // nieuwe rekening: niets om mee te vergelijken
+    const saldoVoor = saldo(oud, voor)
+    const saldoNa = saldo(rekening, na)
+    if (saldoNa >= saldoVoor) continue // saldo daalt niet: altijd in orde
+    if (saldoNa < 0) {
+      return mislukt(
+        `Er staat nu ${euro(saldoVoor)} op ${rekening.naam}. Hierna zou het saldo ${euro(saldoNa)} zijn, en dat mag niet onder nul.`,
+      )
+    }
+    const voorDoelen = gereserveerd(rekening.id, na)
+    if (voorDoelen > 0 && saldoNa < voorDoelen) {
+      waarschuwingen.push({
+        soort: 'spaardoel',
+        tekst: `Je spreekt je spaardoelen aan: op ${rekening.naam} is ${euro(voorDoelen)} gereserveerd, en hierna staat er nog ${euro(saldoNa)} op.`,
+      })
+    }
+  }
+  return gelukt(waarschuwingen)
+}
+
+/** Controle vóór het verwijderen van een transactie: een inkomst of inkomende overboeking weghalen verlaagt een saldo. */
+export function controleerVerwijderTransactie(id: number, data: Readonly<Data>): Result<Waarschuwing[]> {
+  return controleerSaldi(data, { ...data, transacties: data.transacties.filter((t) => t.id !== id) } as Data)
+}
+
+/**
+ * Controle vóór het verwijderen van een rekening. Door ON DELETE CASCADE verdwijnen ook de overboekingen
+ * van en naar die rekening, en dat kan het saldo van een ANDERE rekening verlagen.
+ */
+export function controleerVerwijderRekening(id: number, data: Readonly<Data>): Result<Waarschuwing[]> {
+  const spaardoelen = data.spaardoelen.filter((s) => s.rekening_id !== id)
+  const doelIds = new Set(spaardoelen.map((s) => s.id))
+  return controleerSaldi(data, {
+    ...data,
+    rekeningen: data.rekeningen.filter((r) => r.id !== id),
+    transacties: data.transacties.filter((t) => t.rekening_id !== id && t.naar_rekening_id !== id),
+    spaardoelen,
+    spaardoel_stortingen: data.spaardoel_stortingen.filter((s) => doelIds.has(s.spaardoel_id)),
+  } as Data)
 }
 
 /** Businessregel 4: verwijderbeveiliging – een categorie met transacties mag niet weg. */

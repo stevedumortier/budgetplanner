@@ -3,7 +3,7 @@ import '../style.css'
 import type { LidRol, Rekening, RekeningType } from '../models/types'
 import { opslag } from '../opslag/opslag'
 import { gereserveerd, rekeningenVan, rolOp, saldo, vrijSaldo } from '../regels/berekeningen'
-import { isEigenaar } from '../regels/controle'
+import { controleerVerwijderRekening, isEigenaar } from '../regels/controle'
 import * as v from '../validatie/formulier'
 import { esc, euro, meervoud } from '../ui/format'
 import { icoon, tekenIconen } from '../ui/iconen'
@@ -84,12 +84,16 @@ $('#lijst').addEventListener('click', async (e) => {
   if (doel.closest('[data-verwijder]')) {
     const r = opslag.zoek('rekeningen', id('verwijder'))
     if (!r || !isEigenaar(r.id, gebruiker.id, data)) return
+    // Saldobewaking: door de cascade verdwijnen ook overboekingen naar ANDERE rekeningen
+    const controle = controleerVerwijderRekening(r.id, data)
+    if (!controle.ok) { toast(controle.fout, 'fout'); return }
+    const waarschuwing = controle.waarde.map((w) => `<br><br><strong class="text-opgelet">${esc(w.tekst)}</strong>`).join('')
     // Zelfde gevolgen als ON DELETE CASCADE in de database
     const transacties = data.transacties.filter((t) => t.rekening_id === r.id || t.naar_rekening_id === r.id).length
     const doelen = data.spaardoelen.filter((s) => s.rekening_id === r.id).length
     const ja = await bevestig({
       titel: 'Rekening verwijderen?',
-      tekst: `<strong class="text-tekst">${esc(r.naam)}</strong> wordt verwijderd, samen met ${meervoud(transacties, 'transactie', 'transacties')} en ${meervoud(doelen, 'spaardoel', 'spaardoelen')}. Dit kan je niet ongedaan maken.`,
+      tekst: `<strong class="text-tekst">${esc(r.naam)}</strong> wordt verwijderd, samen met ${meervoud(transacties, 'transactie', 'transacties')} en ${meervoud(doelen, 'spaardoel', 'spaardoelen')}. Dit kan je niet ongedaan maken.${waarschuwing}`,
       knop: 'Definitief verwijderen',
       gevaarlijk: true,
     })

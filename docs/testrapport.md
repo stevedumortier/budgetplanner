@@ -6,7 +6,7 @@ Dit rapport bevat alle testresultaten: wat we testten, wat we verwachtten, wat e
 |---|---|---|
 | [1. Database: structuur, relaties en integriteitsregels](#1-database) | ✅ getest | #12 |
 | [2. Frontend: formulieren en CRUD](#2-frontend-formulieren-en-crud) | ✅ getest (50/50) | #32 |
-| [3. Businessregels en validatie](#3-businessregels-en-validatie) | ✅ getest (70/70) | #31 |
+| [3. Businessregels en validatie](#3-businessregels-en-validatie) | ✅ getest (78/78) | #31 |
 | [4. Responsiviteit, browsers en toegankelijkheid](#4-responsiviteit-browsers-en-toegankelijkheid) | ⚠️ deels: Chrome getest, Firefox/Edge/Safari en Lighthouse nog niet | #30, #33 |
 | [5. Lokaal en online](#5-lokaal-en-online) | ⚠️ deels: laptop Mathijs getest, laptop Steve en Netlify nog niet | #36 |
 
@@ -14,7 +14,7 @@ Dit rapport bevat alle testresultaten: wat we testten, wat we verwachtten, wat e
 
 ## 1. Database
 
-**Getest door:** Mathijs · **Datum:** 30/11/2026 · **Omgeving:** PostgreSQL 18, Windows 11, psql
+**Getest door:** Mathijs · **Datum:** 30/11/2026, opnieuw uitgevoerd op 01/12/2026 · **Omgeving:** PostgreSQL 18, Windows 11, psql
 
 ### Hoe opnieuw uitvoeren
 
@@ -34,12 +34,13 @@ psql -U postgres -d budgetplanner -f database/03_queries.sql  # demo-query's
 | Deel | Tests | Geslaagd |
 |---|---|---|
 | Structuur (S) | 5 | 5 |
-| Weigeringen (I) | 23 | 23 |
-| Toegestane acties en CASCADE (P) | 6 | 6 |
+| Weigeringen (I) | 26 | 26 |
+| Toegestane acties en CASCADE (P) | 8 | 8 |
 | Demo-query's (Q) | 11 | 11 |
-| **Totaal** | **45** | **45** |
+| Testdata = startdata van de frontend (D) | 1 | 1 |
+| **Totaal** | **51** | **51** |
 
-> **Nog uit te voeren:** `04_tests.sql` is uitgebreid voor de nieuwe tabel `inactieve_categorieen`: S4 verwacht nu 14 vreemde sleutels, S5 telt de nieuwe tabel mee, en er zijn 3 weigeringen (I24–I26) en 2 toegestane acties (P07–P08) bijgekomen. Die uitgebreide versie is nog niet opnieuw uitgevoerd. De tabellen hieronder tonen de vorige uitvoering (45 tests).
+De uitgebreide versie van `04_tests.sql` (tabel `inactieve_categorieen`: S4 met 14 vreemde sleutels, I24–I26, P07–P08) is op 01/12 uitgevoerd op een lege database. Alle tests slaagden.
 
 ### 1.1 Structuur
 
@@ -48,8 +49,8 @@ psql -U postgres -d budgetplanner -f database/03_queries.sql  # demo-query's
 | S1 | `01_schema.sql` op een lege database | geen fouten | geen fouten (8 meldingen "table does not exist, skipping" van de `DROP IF EXISTS`) | ✅ |
 | S2 | `01_schema.sql` een tweede keer uitvoeren | geen fouten, tabellen opnieuw aangemaakt | geen fouten | ✅ |
 | S3 | `02_testdata.sql` twee keer na elkaar | geen fouten, dezelfde id's (TRUNCATE … RESTART IDENTITY) | geen fouten | ✅ |
-| S4 | Vreemde sleutels en hun ON DELETE-regel | 12 vreemde sleutels: 10 CASCADE, 2 RESTRICT | 12 vreemde sleutels, zie tabel hieronder | ✅ |
-| S5 | Aantal rijen na de testdata | 2 · 6 · 8 · 12 · 96 · 25 · 5 · 12 | 2 gebruikers, 6 rekeningen, 8 leden, 12 categorieën, 96 transacties, 25 budgetten, 5 spaardoelen, 12 stortingen | ✅ |
+| S4 | Vreemde sleutels en hun ON DELETE-regel | 14 vreemde sleutels: 12 CASCADE, 2 RESTRICT | 14 vreemde sleutels, zie tabel hieronder | ✅ |
+| S5 | Aantal rijen na de testdata | 2 · 6 · 8 · 12 · 2 · 96 · 25 · 5 · 12 | 2 gebruikers, 6 rekeningen, 8 leden, 12 categorieën, 2 uitgezette categorieën, 96 transacties, 25 budgetten, 5 spaardoelen, 12 stortingen | ✅ |
 
 **Vreemde sleutels (S4)**
 
@@ -58,6 +59,8 @@ psql -U postgres -d budgetplanner -f database/03_queries.sql  # demo-query's
 | budgetten | categorie_id | categorieen | CASCADE |
 | budgetten | gebruiker_id | gebruikers | CASCADE |
 | categorieen | gebruiker_id | gebruikers | CASCADE |
+| inactieve_categorieen | categorie_id | categorieen | CASCADE |
+| inactieve_categorieen | gebruiker_id | gebruikers | CASCADE |
 | rekening_leden | gebruiker_id | gebruikers | CASCADE |
 | rekening_leden | rekening_id | rekeningen | CASCADE |
 | spaardoel_stortingen | spaardoel_id | spaardoelen | CASCADE |
@@ -70,7 +73,7 @@ psql -U postgres -d budgetplanner -f database/03_queries.sql  # demo-query's
 
 ### 1.2 Weigeringen – de database houdt foute gegevens tegen
 
-Elke actie hieronder moet een ERROR geven. Alle 23 werden geweigerd door de verwachte regel.
+Elke actie hieronder moet een ERROR geven. Alle 26 werden geweigerd door de verwachte regel.
 
 | ID | Actie | Regel | Foutmelding van PostgreSQL | |
 |---|---|---|---|---|
@@ -97,6 +100,9 @@ Elke actie hieronder moet een ERROR geven. Alle 23 werden geweigerd door de verw
 | I21 | Transactie zonder betaler | NOT NULL `betaald_door` | null value in column "betaald_door" violates not-null constraint | ✅ |
 | I22 | Gebruiker Jonas (met transacties) verwijderen | FK `betaald_door ON DELETE RESTRICT` | violates RESTRICT setting of foreign key constraint "transacties_betaald_door_fkey" | ✅ |
 | I23 | Spaardoel met doelbedrag 0 | CHECK `chk_spaardoel_bedrag` | violates check constraint "chk_spaardoel_bedrag" | ✅ |
+| I24 | Jonas zet "Wonen" een tweede keer uit | PRIMARY KEY (gebruiker_id, categorie_id) | duplicate key value violates unique constraint "inactieve_categorieen_pkey" | ✅ |
+| I25 | Categorie 999 (bestaat niet) uitzetten | FOREIGN KEY `categorie_id` | violates foreign key constraint "inactieve_categorieen_categorie_id_fkey" | ✅ |
+| I26 | Categorie uitzetten voor gebruiker 999 (bestaat niet) | FOREIGN KEY `gebruiker_id` | violates foreign key constraint "inactieve_categorieen_gebruiker_id_fkey" | ✅ |
 
 ### 1.3 Toegestane acties en CASCADE
 
@@ -110,7 +116,15 @@ Deze acties moeten lukken. Ze staan in `BEGIN … ROLLBACK`, dus de testdata bli
 | P04 | Spaardoel "Citytrip Barcelona" verwijderen | CASCADE naar zijn stortingen | stortingen 4 → 0 | ✅ |
 | P05 | Gebruiker zonder transacties verwijderen (kotgenoot met lidmaatschap, eigen categorie, budget en spaardoel) | CASCADE naar lidmaatschap, categorie, budget en spaardoel; de gedeelde rekening zelf blijft bestaan | leden 1 → 0 · categorieën 1 → 0 · budgetten 1 → 0 · spaardoelen 1 → 0 · gedeelde rekening 1 → 1 | ✅ |
 | P06 | Categorie zonder transacties verwijderen | toegestaan, CASCADE naar haar budgetten | budgetten 1 → 0 | ✅ |
-| – | Controle na alle tests | testdata ongewijzigd | 2 gebruikers · 96 transacties · 25 budgetten · 5 spaardoelen · 12 stortingen | ✅ |
+| P07 | Lotte zet "Wonen" uit (Jonas had dat al gedaan) | toegestaan: uitzetten is per gebruiker | 2 rijen voor categorie 3 (gebruiker 1 en 2) | ✅ |
+| P08 | Uitgezette categorie zonder transacties verwijderen | CASCADE naar `inactieve_categorieen` | uitgezet 3 → 2 | ✅ |
+| – | Controle na alle tests | testdata ongewijzigd | 2 gebruikers · 2 uitgezet · 96 transacties · 25 budgetten · 5 spaardoelen · 12 stortingen | ✅ |
+
+### Testdata = startdata van de frontend
+
+| ID | Test | Verwacht | Resultaat | |
+|---|---|---|---|---|
+| D1 | Alle 9 tabellen na `02_testdata.sql` als JSON exporteren (`json_agg`) en rij per rij, kolom per kolom vergelijken met `frontend/src/opslag/startdata.ts` | identiek | 168 rijen identiek. Eerst verschilde `aangemaakt_op` (de database vulde `now()` in); nu staat in `02_testdata.sql` dezelfde vaste datum als in de app | ✅ |
 
 ### 1.4 Demo-query's (`03_queries.sql`)
 
@@ -139,6 +153,7 @@ Na Q8a staat er echt een extra transactie en storting in de database. Voer `02_t
 | 3 | Q2 toonde drie keer "Lotte · Fitness": het leken dubbele rijen. | Na het uitbreiden van de testdata naar 3 maanden ontbrak de maand in het resultaat. | Kolom `maand` toegevoegd aan Q2. |
 | 4 | Test P06 gaf eerst "1 budget na verwijderen" (fout). | Fout in de test zelf: de telling na het verwijderen ving ook Lottes bestaande budget Uitgaan (ook € 100 in november). | Testbudget een uniek bedrag gegeven (€ 111,11); daarna 1 → 0. |
 | 5 | Eerste keer `03_queries.sql`: niet elke query toonde alle mogelijke uitkomsten. | Testdata te beperkt (1 maand budgetten, geen gehaald spaardoel). | Testdata uitgebreid: augustus erbij, cash-rekening, budgetten voor 3 maanden, spaardoel "gehaald" en spaardoel zonder stortingen. |
+| 6 | `aangemaakt_op` in de database verschilde van de startdata van de frontend (D1). | De kolom gebruikte de standaardwaarde `now()`: elke uitvoering gaf een andere tijd. | In `02_testdata.sql` een vaste waarde ingevuld (1/8/2026 09:00 UTC), dezelfde als in `startdata.ts`. |
 
 ### 1.6 Beperkingen
 
@@ -276,6 +291,7 @@ Elke test gebruikt een eigen kleine dataset met vaste invoer. De groep "Frontend
 |---|---|---|
 | Businessregel 1: budgetwaarschuwing | 10 | 10 |
 | Businessregel 2: saldobewaking | 8 | 8 |
+| Businessregel 2 bij wijzigen en verwijderen | 8 | 8 |
 | Gereserveerd geld beschermen | 5 | 5 |
 | Businessregel 3: spaardoelplanning | 5 | 5 |
 | Businessregel 4: verwijderbeveiliging categorie | 3 | 3 |
@@ -286,7 +302,7 @@ Elke test gebruikt een eigen kleine dataset met vaste invoer. De groep "Frontend
 | Validatie datums | 7 | 7 |
 | Validatie tekst, keuze, kleur, maand | 7 | 7 |
 | Type guards (JSON uit localStorage) | 5 | 5 |
-| **Totaal** | **70** | **70** |
+| **Totaal** | **78** | **78** |
 
 `npx tsc --noEmit` geeft 0 fouten (de tests vallen onder `tsconfig`).
 
@@ -314,6 +330,14 @@ Elke test gebruikt een eigen kleine dataset met vaste invoer. De groep "Frontend
 | BR2-6 | Rechten | lezer voegt transactie toe | geweigerd | ✅ |
 | BR2-7 | Overboeking | naar dezelfde rekening | geweigerd | ✅ |
 | BR2-8 | Categorie | categorie van een andere gebruiker | geweigerd | ✅ |
+| BR2-9 | Verwijderen | een uitgave verwijderen | toegestaan (saldo stijgt) | ✅ |
+| BR2-10 | Verwijderen | een inkomst verwijderen, spaarrekening zou onder € 0 gaan | geweigerd | ✅ |
+| BR2-11 | Verwijderen | een inkomst verwijderen, saldo zakt onder het gereserveerde bedrag | waarschuwing: spaardoel wordt aangesproken | ✅ |
+| BR2-12 | Verwijderen | een inkomst verwijderen, saldo komt precies op het gereserveerde bedrag (grens) | geen waarschuwing | ✅ |
+| BR2-13 | Wijzigen | inkomst naar een andere rekening verplaatsen, de OUDE rekening zou onder € 0 gaan | geweigerd | ✅ |
+| BR2-14 | Wijzigen | uitgave verlagen op een zichtrekening die al negatief staat (grens) | toegestaan (saldo stijgt) | ✅ |
+| BR2-15 | Rekening verwijderen | door de cascade verdwijnt een overboeking naar een ANDERE rekening, die onder € 0 zou gaan | geweigerd | ✅ |
+| BR2-16 | Startdata | de 4 keer "Cash afhalen" van Jonas na elkaar verwijderen | de eerste 3 lukken, de 4e wordt geweigerd (portemonnee zou −€ 16,90 staan) | ✅ |
 | GR-1 | Gereserveerd geld | stortingen € 400 + € 350 | € 750 gereserveerd | ✅ |
 | GR-2 | Vrij saldo | € 930 − € 750 | € 180 | ✅ |
 | GR-3 | Waarschuwing | € 150 uitgeven, € 780 over | geen waarschuwing | ✅ |
@@ -434,7 +458,7 @@ Edge gebruikt dezelfde engine als Chrome (Chromium), maar we hebben hem niet apa
 |---|---|---|---|
 | `npm install` + `npm run dev` | niet getest | ✅ draait op http://localhost:5179 | – |
 | `npm run build` (`tsc` + Vite) | niet getest | ✅ 0 fouten | niet gekoppeld |
-| `npm test` | niet getest | ✅ 70/70 | – |
-| Database: `01`–`04` en demo-query's | niet getest | ✅ 45/45 (hoofdstuk 1). De uitbreiding van `04_tests.sql` (I24–I26, P07–P08) is nog niet uitgevoerd. | – |
+| `npm test` | niet getest | ✅ 78/78 | – |
+| Database: `01`–`04` en demo-query's | niet getest | ✅ 51/51 (hoofdstuk 1) | – |
 | App op gsm | – | – | niet getest: Netlify is nog niet gekoppeld |
 | App op laptop via URL | – | – | niet getest |
