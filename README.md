@@ -7,9 +7,9 @@ Gratis, Nederlandstalige budgetplanner voor jongvolwassenen. Duo-project Syntra 
 ```
 frontend/        Vite + TypeScript + Tailwind CSS (één HTML-pagina per scherm)
   src/models/      interfaces per tabel (zelfde velden als de database)
-  src/opslag/      opslagklasse (JSON in localStorage) en startdata
+  src/opslag/      opslagklasse (online database via Supabase) en startdata voor de tests
   src/regels/      berekeningen en businessregels die een Result teruggeven
-  src/validatie/   type guards voor localStorage en veldvalidatie
+  src/validatie/   type guards voor de data uit de database en veldvalidatie
   src/ui/          lay-out, vensters, meldingen en herbruikbare onderdelen
   src/paginas/     code per scherm
 database/        PostgreSQL-scripts en ERD
@@ -17,11 +17,14 @@ database/        PostgreSQL-scripts en ERD
   02_testdata.sql  fictieve testgegevens
   03_queries.sql   demo-query's
   04_tests.sql     databasetests
+  05_supabase.sql  rechten, RLS en herstelfunctie voor de online database
   erd.md           ERD (Mermaid)
 docs/            projectvoorstel, testrapport en documentatie
 ```
 
 ## Frontend lokaal draaien
+
+De app haalt al haar gegevens uit een online PostgreSQL-database op [Supabase](https://supabase.com). Kopieer eerst `frontend/.env.example` naar `frontend/.env.local` en vul de URL en de publieke sleutel van het Supabase-project in (staat in `.gitignore`).
 
 ```bash
 cd frontend
@@ -33,6 +36,10 @@ npm run build      # productieversie in frontend/dist
 
 ## Database initialiseren (PostgreSQL 15+)
 
+**Online (Supabase, gebruikt door de app):** voer in de SQL Editor van Supabase na elkaar `01_schema.sql`, `02_testdata.sql` en `05_supabase.sql` uit.
+
+**Lokaal (psql, voor de databasetests):**
+
 ```bash
 createdb budgetplanner
 psql -d budgetplanner -f database/01_schema.sql
@@ -43,7 +50,7 @@ psql -d budgetplanner -f database/03_queries.sql
 
 ## Publicatie
 
-Netlify bouwt automatisch vanaf `main` (instellingen in `netlify.toml`).
+Netlify bouwt automatisch vanaf `main` (instellingen in `netlify.toml`). Stel op Netlify de omgevingsvariabelen `VITE_SUPABASE_URL` en `VITE_SUPABASE_KEY` in (Site configuration → Environment variables) vóór de eerste deploy.
 
 ## Documentatie
 

@@ -1,4 +1,4 @@
-// Type guards: controleren of onbekende JSON (uit localStorage) echt onze Data is.
+// Type guards: controleren of onbekende JSON (uit de database-API) echt onze Data is.
 import type {
   Budget, Categorie, Data, Gebruiker, InactieveCategorie, Rekening, RekeningLid, Spaardoel, Storting, Transactie,
 } from '../models/types'
@@ -56,7 +56,7 @@ export const isStorting = (x: unknown): x is Storting =>
 const isLijst = <T>(x: unknown, guard: (y: unknown) => y is T): x is T[] =>
   Array.isArray(x) && x.every(guard)
 
-/** Volledige controle van de data uit localStorage. */
+/** Volledige controle van de data uit de database. */
 export const isData = (x: unknown): x is Data =>
   isObject(x) &&
   isLijst(x.gebruikers, isGebruiker) &&

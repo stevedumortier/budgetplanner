@@ -10,7 +10,7 @@ import { esc, meervoud } from '../ui/format'
 import { icoon, tekenIconen } from '../ui/iconen'
 import { activeerAnimaties, startPagina } from '../ui/layout'
 import { opties } from '../ui/onderdelen'
-import { toast } from '../ui/toast'
+import { toast, veilig } from '../ui/toast'
 import { bevestig, openFormulier, toonFout, veld, waarde, wisFouten } from '../ui/venster'
 
 // Lay-out opbouwen (menu, plusknop) en de aangemelde gebruiker ophalen
@@ -83,11 +83,11 @@ document.querySelector('#inhoud')!.addEventListener('click', (e) => {
 })
 
 /** Aan/uit per gebruiker: uitgezette categorieën verdwijnen uit de keuzelijsten. */
-function schakelCategorie(id: number): void {
+async function schakelCategorie(id: number): Promise<void> {
   const c = opslag.zoek('categorieen', id)
   if (!c) return
   const aan = !actief(c)
-  opslag.zetActief(gebruiker.id, c.id, aan)
+  if (!(await veilig(() => opslag.zetActief(gebruiker.id, c.id, aan)))) return
   // Eerst de schakelaar laten schuiven, daarna de lijst (tellers, vervaagde rij) bijwerken
   document.querySelector(`[data-schakel="${c.id}"]`)?.setAttribute('aria-checked', String(aan))
   setTimeout(() => {
@@ -112,7 +112,7 @@ async function verwijderCategorie(id: number): Promise<void> {
       gevaarlijk: true,
     })
     if (!ja) return
-    opslag.verwijder('categorieen', c.id)
+    if (!(await veilig(() => opslag.verwijder('categorieen', c.id)))) return
     toast('Categorie verwijderd')
     teken()
     return
@@ -132,8 +132,12 @@ async function verwijderCategorie(id: number): Promise<void> {
   if (!venster) return
   const naar = Number(venster.querySelector<HTMLSelectElement>('#verplaats-naar')!.value)
   if (!naar) { toast('Kies eerst een categorie om naar te verplaatsen.', 'fout'); return }
-  const aantal = opslag.verplaatsTransacties(c.id, naar)
-  opslag.verwijder('categorieen', c.id)
+  let aantal = 0
+  const gelukt = await veilig(async () => {
+    aantal = await opslag.verplaatsTransacties(c.id, naar)
+    await opslag.verwijder('categorieen', c.id)
+  })
+  if (!gelukt) { teken(); return }
   toast(`${meervoud(aantal, 'transactie', 'transacties')} verplaatst en categorie verwijderd`)
   teken()
 }
@@ -169,7 +173,7 @@ function formulier(bestaand: Categorie | null): void {
           <input type="checkbox" name="standaard" class="size-4 accent-amber" />
           <span>Standaardcategorie voor iedereen <span class="block text-gedempt">Alleen de beheerder kan dit</span></span>
         </label>` : ''}`,
-    opslaan: (form) => {
+    opslaan: async (form) => {
       wisFouten(form)
       const naam = v.verplichteTekst(waarde(form, 'naam'), 'een naam', 50)
       const t = waarde(form, 'type') as CategorieType
@@ -191,10 +195,10 @@ function formulier(bestaand: Categorie | null): void {
       }
 
       if (bestaand) {
-        opslag.wijzig('categorieen', bestaand.id, { naam: naam.waarde, type: t, kleur: k.waarde })
+        await opslag.wijzig('categorieen', bestaand.id, { naam: naam.waarde, type: t, kleur: k.waarde })
         toast('Categorie gewijzigd')
       } else {
-        opslag.voegToe('categorieen', { gebruiker_id: eigenaar, naam: naam.waarde, type: t, kleur: k.waarde })
+        await opslag.voegToe('categorieen', { gebruiker_id: eigenaar, naam: naam.waarde, type: t, kleur: k.waarde })
         toast('Categorie toegevoegd')
       }
       teken()

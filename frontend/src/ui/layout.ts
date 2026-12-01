@@ -6,7 +6,7 @@ import { opslag } from '../opslag/opslag'
 import { esc } from './format'
 import { icoon, tekenIconen } from './iconen'
 import { meldAf, vereisGebruiker } from './sessie'
-import { toast } from './toast'
+import { veilig } from './toast'
 import { bevestig } from './venster'
 
 /** Naam van elke pagina; is ook de bestandsnaam (bv. 'budgetten' -> /budgetten.html). */
@@ -61,8 +61,7 @@ export function startPagina(opties: LayoutOpties): Gebruiker {
       gevaarlijk: true,
     })
     if (ja) {
-      opslag.reset()
-      location.reload()
+      if (await veilig(() => opslag.reset())) location.reload()
     }
   }))
 
@@ -70,9 +69,6 @@ export function startPagina(opties: LayoutOpties): Gebruiker {
   tekenIconen()
   koppelMarkering('.nav-lijst', '.nav-item', '.nav-markering', 'verticaal')
   koppelMarkering('.onderbalk-lijst', '.onder-item', '.onder-markering', 'horizontaal')
-
-  // Melden als de opgeslagen data onleesbaar was en vervangen werd
-  if (opslag.hersteld) toast('De opgeslagen gegevens waren beschadigd. De testgegevens zijn hersteld.', 'info')
   return gebruiker
 }
 

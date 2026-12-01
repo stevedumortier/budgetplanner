@@ -9,7 +9,7 @@ import { datum, esc, euro, euroRond, meervoud, procent } from '../ui/format'
 import { icoon, tekenIconen } from '../ui/iconen'
 import { activeerAnimaties, startPagina } from '../ui/layout'
 import { balk, doelBadge, doelKleur, leeg, opties } from '../ui/onderdelen'
-import { toast } from '../ui/toast'
+import { toast, veilig } from '../ui/toast'
 import { bevestig, openFormulier, toonFout, veld, waarde, wisFouten } from '../ui/venster'
 import { vandaag } from '../regels/berekeningen'
 
@@ -118,7 +118,7 @@ $('#lijst').addEventListener('click', async (e) => {
       gevaarlijk: true,
     })
     if (!ja) return
-    opslag.verwijder('spaardoelen', s.id)
+    if (!(await veilig(() => opslag.verwijder('spaardoelen', s.id)))) return
     toast('Spaardoel verwijderd')
     teken()
   }
@@ -159,7 +159,7 @@ function formulier(bestaand: Spaardoel | null): void {
       form.addEventListener('input', toon)
       toon()
     },
-    opslaan: (form) => {
+    opslaan: async (form) => {
       wisFouten(form)
       const naam = v.verplichteTekst(waarde(form, 'naam'), 'waarvoor je spaart')
       const bedrag = v.bedrag(waarde(form, 'doelbedrag'), 'een doelbedrag')
@@ -176,8 +176,8 @@ function formulier(bestaand: Spaardoel | null): void {
 
       // Bij een nieuw doel komen ook de eigenaar en de aanmaakdatum erbij
       const rij = { naam: naam.waarde, doelbedrag: bedrag.waarde, deadline: deadline.waarde, rekening_id: rekening.waarde }
-      if (bestaand) { opslag.wijzig('spaardoelen', bestaand.id, rij); toast('Spaardoel gewijzigd') }
-      else { opslag.voegToe('spaardoelen', { ...rij, gebruiker_id: gebruiker.id, aangemaakt_op: new Date().toISOString() }); toast('Spaardoel toegevoegd') }
+      if (bestaand) { await opslag.wijzig('spaardoelen', bestaand.id, rij); toast('Spaardoel gewijzigd') }
+      else { await opslag.voegToe('spaardoelen', { ...rij, gebruiker_id: gebruiker.id, aangemaakt_op: new Date().toISOString() }); toast('Spaardoel toegevoegd') }
       teken()
       return true
     },
@@ -244,10 +244,10 @@ function storting(doel: Spaardoel): void {
           const ja = await bevestig({ titel: 'Ben je zeker?', tekst: controle.waarde.map((w) => esc(w.tekst)).join('<br><br>'), knop: 'Toch storten' })
           if (!ja) return false
         }
-        opslag.voegToe('transacties', overboeking)
+        await opslag.voegToe('transacties', overboeking)
       }
       // De storting zelf: reserveert het bedrag op de spaarrekening
-      opslag.voegToe('spaardoel_stortingen', { spaardoel_id: doel.id, bedrag: bedrag.waarde, datum: dag.waarde })
+      await opslag.voegToe('spaardoel_stortingen', { spaardoel_id: doel.id, bedrag: bedrag.waarde, datum: dag.waarde })
       const na = spaardoelPlanning(doel, data)
       toast(na.status === 'gehaald' ? `Doel ${doel.naam} gehaald!` : `${euro(bedrag.waarde)} gestort voor ${doel.naam}`)
       teken()

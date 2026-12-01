@@ -95,7 +95,7 @@ export interface Storting {
   datum: string
 }
 
-/** Alle tabellen samen: zo staat het in localStorage. */
+/** Alle tabellen samen: zo laadt de opslagklasse ze uit de database. */
 export interface Data {
   gebruikers: Gebruiker[]
   rekeningen: Rekening[]

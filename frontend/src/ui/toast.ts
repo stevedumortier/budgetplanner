@@ -39,3 +39,18 @@ export function toast(tekst: string, soort: Soort = 'gelukt'): void {
     setTimeout(() => el.remove(), 400)
   }, 3800)
 }
+
+/**
+ * Voert een opslagactie uit (bv. verwijderen) en toont een foutmelding als ze mislukt,
+ * bv. omdat de online database niet bereikbaar is. Geeft true terug als het gelukt is.
+ */
+export async function veilig(actie: () => Promise<unknown>): Promise<boolean> {
+  try {
+    await actie()
+    return true
+  } catch (fout) {
+    console.error(fout)
+    toast(`Opslaan mislukt: ${fout instanceof Error ? fout.message : String(fout)}`, 'fout')
+    return false
+  }
+}

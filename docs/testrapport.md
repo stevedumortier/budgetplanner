@@ -8,7 +8,7 @@ Dit rapport bevat alle testresultaten: wat we testten, wat we verwachtten, wat e
 | [2. Frontend: formulieren en CRUD](#2-frontend-formulieren-en-crud) | ✅ getest (50/50) | #32 |
 | [3. Businessregels en validatie](#3-businessregels-en-validatie) | ✅ getest (78/78) | #31 |
 | [4. Responsiviteit, browsers en toegankelijkheid](#4-responsiviteit-browsers-en-toegankelijkheid) | ✅ Chrome en Edge getest; Firefox, Safari en Lighthouse niet | #30, #33 |
-| [5. Lokaal en online](#5-lokaal-en-online) | ⚠️ deels: laptop Mathijs getest, laptop Steve en Netlify nog niet | #36 |
+| [5. Lokaal en online](#5-lokaal-en-online) | ⚠️ deels: beide laptops getest, Netlify nog niet | #36 |
 
 ---
 
@@ -169,7 +169,7 @@ Deze regels gaan over meerdere tabellen of rijen. Een CHECK kan ze dus niet afdw
 
 ## 2. Frontend: formulieren en CRUD
 
-**Getest door:** Mathijs · **Datum:** 30/11/2026 · **Omgeving:** `npm run dev` (Vite) op http://localhost:5179, Chromium, Windows 11 · **Startpunt:** lege localStorage (= `startdata.ts` = `02_testdata.sql`)
+**Getest door:** Mathijs · **Datum:** 30/11/2026 · **Omgeving:** `npm run dev` (Vite) op http://localhost:5179, Chromium, Windows 11 · **Startpunt:** de testdata (= `startdata.ts` = `02_testdata.sql`)
 
 Elke test is in de browser uitgevoerd: formulier invullen, opslaan, en daarna de melding op het scherm én de inhoud van localStorage controleren.
 
@@ -184,7 +184,7 @@ Elke test is in de browser uitgevoerd: formulier invullen, opslaan, en daarna de
 | Budgetten (B) | 5 | 5 |
 | Spaardoelen (S) | 7 | 7 |
 | Dashboard (D) | 2 | 2 |
-| localStorage (L) | 3 | 3 |
+| Database (DB) | 3 | 3 |
 | **Totaal** | **50** | **50** |
 
 ### 2.1 Aanmelden en rollen
@@ -262,15 +262,17 @@ Elke test is in de browser uitgevoerd: formulier invullen, opslaan, en daarna de
 | S06 | Storting € 50 | bewaard | toast "€ 50,00 gestort voor Testdoel", 1 storting | ✅ |
 | S07 | Spaardoel verwijderen | bevestiging met aantal stortingen; doel en stortingen weg | "Testdoel en 1 storting worden verwijderd. Het geld blijft op je rekening staan…"; beide weg | ✅ |
 
-### 2.7 Dashboard en localStorage
+### 2.7 Dashboard en database
 
 | ID | Scenario | Verwacht | Resultaat | |
 |---|---|---|---|---|
 | D01 | Dashboard openen | standaard de laatste maand met gegevens | november 2026; melding "Budget Kleding is overschreden" | ✅ |
 | D02 | Maand wisselen naar oktober | titel, URL en cijfers aangepast | "oktober 2026", `?maand=2026-10`, uitgaven per categorie € 1.030 → € 1.065 | ✅ |
-| L01 | localStorage met kapotte JSON (`{kapot`) | startdata hersteld, melding | toast "De opgeslagen gegevens waren beschadigd. De testgegevens zijn hersteld." | ✅ |
-| L02 | Geldige JSON met fout type (bedrag `"veel"`) | type guard wijst af, startdata hersteld | bedrag weer een getal, 96 transacties | ✅ |
-| L03 | Knop "Testdata herstellen" na een wijziging | bevestiging, daarna originele data | 95 → 96 transacties, pagina herladen | ✅ |
+| DB1 | Transactie toevoegen, daarna de pagina herladen | komt terug uit de online database | na herladen 1 rij op het scherm, 1 in de database (97 transacties) | ✅ |
+| DB2 | Knop "Testdata herstellen" na een wijziging | `herstel_testdata()` in de database, originele data | 97 → 96 transacties, pagina herladen | ✅ |
+| DB3 | Database onbereikbaar (Supabase geblokkeerd in DevTools) | duidelijke foutpagina, geen lege of valse gegevens | "Database niet bereikbaar" met knop opnieuw proberen | ✅ |
+
+DB1–DB3 vervangen de vroegere tests L01–L03 (kapotte of foute JSON in `localStorage`): sinds de koppeling met Supabase staat de data niet meer in `localStorage`. De andere scenario's van dit hoofdstuk zijn op 01/12/2026 opnieuw uitgevoerd op de online database (zie 4.2).
 
 ### 2.8 Opmerkingen
 
@@ -301,7 +303,7 @@ Elke test gebruikt een eigen kleine dataset met vaste invoer. De groep "Frontend
 | Validatie beginsaldo | 3 | 3 |
 | Validatie datums | 7 | 7 |
 | Validatie tekst, keuze, kleur, maand | 7 | 7 |
-| Type guards (JSON uit localStorage) | 5 | 5 |
+| Type guards (JSON uit de database) | 5 | 5 |
 | **Totaal** | **78** | **78** |
 
 `npx tsc --noEmit` geeft 0 fouten (de tests vallen onder `tsconfig`).
@@ -423,9 +425,11 @@ Elke pagina geladen op de gegeven breedte. Gemeten: horizontale overloop (`scrol
 | Toetsenbord (tabvolgorde, Enter, Tab in venster, Escape, rijen openklappen) | ✅ | ✅ | niet getest |
 | Consolefouten | 0 | 0 | – |
 
-**Datum:** 01/12/2026 · **Hoe:** op de productieversie (`npm run build` + `npm run preview`). De scenario's uit hoofdstuk 2 zijn in Chrome en Edge opnieuw automatisch afgespeeld met een script dat de browser via het DevTools-protocol bestuurt: velden invullen, knoppen klikken, toetsen indrukken en daarna het scherm en `localStorage` controleren, met dezelfde verwachte uitkomsten als in hoofdstuk 2. Zichtbare focus is daarnaast manueel nagekeken: links en knoppen krijgen een amberkleurige omlijning, invoervelden een amberkleurige rand.
+**Datum:** 01/12/2026 · **Hoe:** op de productieversie (`npm run build` + `npm run preview`). De scenario's uit hoofdstuk 2 zijn in Chrome en Edge opnieuw automatisch afgespeeld met een script dat de browser via het DevTools-protocol bestuurt: velden invullen, knoppen klikken, toetsen indrukken en daarna het scherm en de gegevens controleren, met dezelfde verwachte uitkomsten als in hoofdstuk 2. Zichtbare focus is daarnaast manueel nagekeken: links en knoppen krijgen een amberkleurige omlijning, invoervelden een amberkleurige rand.
 
-Firefox stond niet op de testlaptop en is niet getest. De app gebruikt alleen standaard webtechnieken (HTML, CSS, `<dialog>`, `localStorage`), die Firefox ondersteunt.
+Na de koppeling met Supabase is de volledige reeks in Chrome opnieuw uitgevoerd op de online database: 56/57 geslaagd. Alleen de automatische focuscontrole K2 faalt, omdat de headless browser geen zichtbare focus berekent; manueel is de focus wel zichtbaar (zie 4.3).
+
+Firefox stond niet op de testlaptop en is niet getest. De app gebruikt alleen standaard webtechnieken (HTML, CSS, `<dialog>`, `fetch`, `localStorage`), die Firefox ondersteunt.
 
 Safari (iPhone) is niet getest: we hadden geen iPhone ter beschikking. Gsm-schermen zijn getest via de breedte 375 px (DevTools-emulatie in Chrome en Edge).
 
@@ -457,13 +461,13 @@ Safari (iPhone) is niet getest: we hadden geen iPhone ter beschikking. Gsm-scher
 
 ## 5. Lokaal en online
 
-**Datum:** 30/11/2026
+**Datum:** 30/11/2026 (laptop Mathijs), 01/12/2026 (laptop Steve)
 
 | Test | Laptop Steve | Laptop Mathijs | Netlify |
 |---|---|---|---|
-| `npm install` + `npm run dev` | niet getest | ✅ draait op http://localhost:5179 | – |
-| `npm run build` (`tsc` + Vite) | niet getest | ✅ 0 fouten | niet gekoppeld |
-| `npm test` | niet getest | ✅ 78/78 | – |
-| Database: `01`–`04` en demo-query's | niet getest | ✅ 51/51 (hoofdstuk 1) | – |
+| `npm install` + `npm run dev` | ✅ draait lokaal (animaties en mobiele lay-out daarop gebouwd) | ✅ draait op http://localhost:5179 | – |
+| `npm run build` (`tsc` + Vite) | nog te doen | ✅ 0 fouten | niet gekoppeld |
+| `npm test` | nog te doen | ✅ 78/78 | – |
+| Database: `01`–`04` en demo-query's | ✅ database opgezet, scripts uitgevoerd | ✅ 51/51 (hoofdstuk 1) | – |
 | App op gsm | – | – | niet getest: Netlify is nog niet gekoppeld |
 | App op laptop via URL | – | – | niet getest |

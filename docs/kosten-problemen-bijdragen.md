@@ -21,8 +21,9 @@ Dit document bundelt de verplichte opleveringsonderdelen uit fase 4 die niet in 
 | Dienst | Waarvoor | Plan | Kost | Gebruikslimieten | Wat als we de limiet halen? |
 |---|---|---|---|---|---|
 | [Netlify](https://www.netlify.com/pricing/) | Hosting van de frontend, publieke URL (`*.netlify.app`) | Free | € 0 | 300 credits per maand met harde limiet; een productie-deploy kost [15 credits](https://www.netlify.com/changelog/netlify-pricing-update-introducing-credit-based-plans/), dus ± 20 productie-deploys per maand. Previews van branches zijn gratis. | De site gaat offline tot de volgende maand. Er wordt **niets** aangerekend (harde limiet). |
+| [Supabase](https://supabase.com/pricing) | Online PostgreSQL-database + REST-API | Free | € 0 | 500 MB database, 2 gratis projecten; een project zonder activiteit wordt na 1 week gepauzeerd | Bij een pauze is de database onbereikbaar tot je ze in het dashboard herstart; de app toont dan "Database niet bereikbaar". Er wordt niets aangerekend. |
 | GitHub | Code, issues, milestones | Gratis account | € 0 | Ruim voldoende voor een publieke repository | – |
-| PostgreSQL | Lokale database op beide laptops | Open source | € 0 | Geen | – |
+| PostgreSQL | Lokale database op beide laptops (tests) | Open source | € 0 | Geen | – |
 | DBeaver Community | Databaseclient | Open source | € 0 | Geen | – |
 | Node.js, npm, Vite, TypeScript, Tailwind CSS | Ontwikkeling en build | Open source | € 0 | Geen | – |
 | Chart.js, Lucide | Grafieken, iconen | Open source (MIT, ISC) | € 0 | Geen | – |
@@ -38,8 +39,8 @@ Dit document bundelt de verplichte opleveringsonderdelen uit fase 4 die niet in 
 
 | Uitbreiding | Waarom nodig | Geschatte kost |
 |---|---|---|
-| Online database (bv. beheerde PostgreSQL) | Als frontend en database echt gekoppeld worden | Gratis niveaus bestaan, maar met beperkte opslag en slaapstand; betalend vanaf enkele euro's per maand |
-| Backend/API-hosting | Echte aanmelding en een API voor de database | Gratis niveaus met slaapstand; betalend bij continu gebruik |
+| Supabase Pro | Geen pauze na inactiviteit, meer opslag en back-ups | Betalend per maand; niet nodig voor dit project |
+| Echte aanmelding (Supabase Auth) | Echte gebruikers met eigen gegevens | Inbegrepen in het gratis plan, maar vraagt extra werk (policy's per gebruiker) |
 | Eigen domeinnaam | Herkenbare URL | ± € 10 per jaar |
 | Netlify Pro | Meer deploys of teamleden | Betalend per maand; niet nodig voor dit project |
 
@@ -78,8 +79,9 @@ De databaseproblemen (onder meer de verwachte CASCADE bij het verwijderen van ee
 
 **Opdracht en architectuur**
 
-- De frontend gebruikt **geen echte database**: alle gegevens staan in de `localStorage` van de browser. Ze zijn dus per browser en per toestel, en verdwijnen als je de browsergegevens wist.
-- **Aanmelden is gesimuleerd** en is geen beveiliging: wie `localStorage` aanpast, kan zich als een andere gebruiker voordoen. Het wachtwoord is een vaste, fictieve tekst in de code.
+- De app werkt **alleen met internet**: alle gegevens komen uit de online database op Supabase. Zonder verbinding (of als het gratis project gepauzeerd is) toont de app "Database niet bereikbaar".
+- **Aanmelden is gesimuleerd** en is geen beveiliging: wie `localStorage` aanpast, kan zich als een andere gebruiker voordoen. Het wachtwoord is een vaste, fictieve tekst in de code. De publieke sleutel staat in de gebouwde JavaScript en geeft lees- en schrijfrechten op alle (fictieve) gegevens.
+- Iedereen gebruikt **dezelfde gedeelde database**: wijzigingen van de ene bezoeker zijn zichtbaar voor de andere. "Testdata herstellen" zet de database voor iedereen terug.
 - Er is **geen echte bankkoppeling**: transacties worden manueel ingevoerd (bewuste keuze, zie projectvoorstel).
 
 **Regels die de database niet afdwingt** (alleen de frontend)

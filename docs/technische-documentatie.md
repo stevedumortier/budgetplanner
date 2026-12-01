@@ -13,7 +13,7 @@ Dit document legt uit hoe het project gebouwd is en hoe je het installeert, star
 5. [Installatie frontend](#5-installatie-frontend)
 6. [Database-initialisatie](#6-database-initialisatie)
 7. [Publicatie en gebruikte diensten](#7-publicatie-en-gebruikte-diensten)
-8. [Later koppelen aan de database](#8-later-koppelen-aan-de-database)
+8. [Koppeling met de online database](#8-koppeling-met-de-online-database)
 
 ---
 
@@ -24,10 +24,10 @@ Het project bestaat uit twee losse delen in één repository:
 | Map | Wat | Draait waar |
 |---|---|---|
 | `frontend/` | De webapplicatie: HTML, TypeScript en Tailwind CSS, gebouwd met Vite | Lokaal (`npm run dev`) en online (Netlify) |
-| `database/` | PostgreSQL-scripts (schema, testdata, demo-query's, tests) en het ERD | Lokaal in PostgreSQL |
+| `database/` | PostgreSQL-scripts (schema, testdata, demo-query's, tests, Supabase-instellingen) en het ERD | Online op Supabase (gebruikt door de app) en lokaal in PostgreSQL (tests) |
 | `docs/` | Projectvoorstel, testrapport en deze documentatie | GitHub |
 
-De frontend praat **niet** met de database. Hij werkt met dezelfde testgegevens, bewaard in de `localStorage` van de browser. Tabel- en veldnamen zijn in beide delen identiek, zodat een API ze later kan koppelen (zie [hoofdstuk 8](#8-later-koppelen-aan-de-database)).
+De frontend leest en schrijft **alle gegevens in een online PostgreSQL-database op Supabase**. Er is geen eigen backend: Supabase maakt van elke tabel automatisch een REST-API (PostgREST), die de frontend met `fetch()` aanspreekt. Is de database niet bereikbaar, dan toont de app een foutpagina in plaats van lege of verouderde gegevens (zie [hoofdstuk 8](#8-koppeling-met-de-online-database)).
 
 ```mermaid
 flowchart LR
@@ -36,13 +36,13 @@ flowchart LR
     P --> V[validatie/]
     P --> R[regels/]
     P --> O[opslag/Opslag]
-    O <--> LS[(localStorage JSON)]
-    O -. eerste keer / reset .-> SD[startdata.ts]
+    O --> API[opslag/supabase.ts<br>fetch]
   end
-  subgraph Lokaal
-    PG[(PostgreSQL)] --- S[01_schema + 02_testdata]
+  subgraph Supabase
+    API <--> REST[REST-API PostgREST]
+    REST <--> PG[(PostgreSQL)]
+    PG --- S[01_schema + 02_testdata + 05_supabase]
   end
-  SD -. zelfde gegevens .- S
 ```
 
 ---
@@ -52,7 +52,7 @@ flowchart LR
 | Technologie | Versie | Waarom | Waarvoor in dit project |
 |---|---|---|---|
 | HTML5 | – | Structuur en toegankelijkheid | Eén HTML-pagina per scherm (7 pagina's), semantische elementen (`header`, `nav`, `main`, `section`, `dialog`), formulieren |
-| TypeScript | 7.0 | Leerstof; types vangen fouten vóór het draaien | Alle logica. `strict`-modus, interfaces per tabel, union types (`'inkomst' \| 'uitgave'`), een `Result`-type voor regels en validatie, type guards voor de JSON uit `localStorage` |
+| TypeScript | 7.0 | Leerstof; types vangen fouten vóór het draaien | Alle logica. `strict`-modus, interfaces per tabel, union types (`'inkomst' \| 'uitgave'`), een `Result`-type voor regels en validatie, type guards voor de JSON uit de database |
 | Tailwind CSS | 4.3 | Maatwerkstijl (Finestar) sneller dan Bootstrap overschrijven | Thema met eigen kleuren en lettertypes (`@theme`), componentklassen (`.kaart`, `.knop-hoofd`, `.badge-ok` …), responsive breakpoints |
 | Vite | 8.4 | De browser leest geen TypeScript | Lokale server met live herladen, productie-build naar `frontend/dist`, meerdere HTML-pagina's als ingang |
 | Chart.js | 4.6 | Grafieken zonder framework | Staafgrafiek inkomsten/uitgaven per maand en donut uitgaven per categorie op het dashboard |
@@ -85,10 +85,11 @@ frontend/
     models/
       types.ts        interfaces met dezelfde velden als de tabellen + Data + Result
     opslag/
-      opslag.ts       klasse Opslag: lezen/schrijven in localStorage, CRUD, cascades
-      startdata.ts    testdata, identiek aan database/02_testdata.sql
+      opslag.ts       klasse Opslag: alles laden uit de database, CRUD (async), cascades in het geheugen
+      supabase.ts     fetch-hulpfunctie voor de REST-API van Supabase
+      startdata.ts    testdata voor de unittests, identiek aan database/02_testdata.sql
     validatie/
-      guards.ts       type guards: is de JSON uit localStorage echt onze Data?
+      guards.ts       type guards: is de JSON uit de database echt onze Data?
       formulier.ts    veldvalidatie (verplicht, bedrag, datum, kleur …) → Result
     regels/
       berekeningen.ts saldo, gereserveerd/vrij saldo, budgetverbruik, spaardoelplanning,
@@ -116,11 +117,11 @@ frontend/
 | `models/` | alleen types | niets anders |
 | `opslag/` | models, guards | HTML, businessregels |
 | `validatie/` | models | opslag, HTML |
-| `regels/` | models, data (alleen lezen) | HTML, `localStorage` |
+| `regels/` | models, data (alleen lezen) | HTML, database |
 | `ui/` | HTML/DOM | businessregels |
 | `paginas/` | alles hierboven | – |
 
-`regels/` en `validatie/` krijgen hun gegevens als parameter en raken de DOM en `localStorage` niet aan. Je kunt ze dus los testen met vaste invoer (issue #31).
+`regels/` en `validatie/` krijgen hun gegevens als parameter en raken de DOM en de database niet aan. Je kunt ze dus los testen met vaste invoer (issue #31).
 
 ### 3.3 Verloop van een actie: een transactie toevoegen
 
@@ -129,17 +130,17 @@ frontend/
 3. **Businessregels** (`regels/controle.ts` → `controleerTransactie`):
    - een **fout** (saldo onder nul, geen rechten op de rekening, verkeerd type categorie) → opslaan geweigerd, met uitleg;
    - een **waarschuwing** (budget ≥ 80 % of > 100 %, spaardoelgeld aangesproken) → eerst een bevestigingsvenster.
-4. **Opslag** (`opslag.voegToe('transacties', …)`): nieuw id zoals `GENERATED ALWAYS AS IDENTITY`, daarna wordt alles als JSON bewaard.
+4. **Opslag** (`await opslag.voegToe('transacties', …)`): een `INSERT` via de REST-API. De database kiest het nieuwe id (`GENERATED ALWAYS AS IDENTITY`) en stuurt de rij terug; pas dan komt ze in het geheugen. Weigert de database (bv. een CHECK), dan krijgt de gebruiker een foutmelding en verandert er niets.
 5. **Pagina** tekent de lijst opnieuw en toont een toastmelding.
 
 ### 3.4 Opslag en foutafhandeling
 
-- **Sleutel** in `localStorage`: `budgetplanner-data-v1` voor de data, `budgetplanner-gebruiker` voor wie aangemeld is.
-- **Bij het laden** wordt de JSON gelezen als `unknown` en gecontroleerd met de type guards uit `guards.ts`. Is de JSON kapot of hoort hij niet bij ons model, dan laadt de app de startdata en meldt ze dat de gegevens hersteld zijn.
-- **Oudere data** zonder de tabel `inactieve_categorieen` wordt aangevuld met een lege lijst (alles actief), zodat bestaande gebruikers hun gegevens niet kwijtraken.
-- **Cascades**: `Opslag.verwijder()` voert dezelfde `ON DELETE CASCADE`-regels uit als de database. Een rekening verwijderen verwijdert bijvoorbeeld ook haar transacties, lidmaatschappen en spaardoelen met hun stortingen.
+- **Bron**: de database op Supabase is de enige bron. In `localStorage` staat alleen nog wie aangemeld is (`budgetplanner-gebruiker`).
+- **Bij het laden** haalt `Opslag.laad()` de 9 tabellen tegelijk op. Het antwoord wordt gelezen als `unknown` en gecontroleerd met de type guards uit `guards.ts`. Lukt het laden niet (geen netwerk, geen omgevingsvariabelen, onverwacht antwoord), dan toont de pagina "Database niet bereikbaar" met een knop om opnieuw te proberen.
+- **Schrijven** is asynchroon: elke pagina wacht (`await`) op de database. Fouten worden opgevangen met `veilig()` uit `ui/toast.ts` en als melding getoond.
+- **Cascades**: de database voert zelf de `ON DELETE CASCADE`-regels uit. `Opslag.verwijder()` doet hetzelfde in het geheugen, zodat de pagina klopt zonder alles opnieuw te laden.
 - **Onverwachte fouten** bij het opslaan van een formulier worden opgevangen met `try`/`catch` in `ui/venster.ts`. De gebruiker krijgt dan een duidelijke melding in het venster.
-- **"Testdata herstellen"** in de zijbalk zet alles terug naar de startdata (`Opslag.reset()`).
+- **"Testdata herstellen"** in de zijbalk roept de databasefunctie `herstel_testdata()` op (`POST /rest/v1/rpc/herstel_testdata`), die de inhoud van `02_testdata.sql` terugzet.
 
 ### 3.5 Businessregels
 
@@ -153,7 +154,7 @@ frontend/
 
 ### 3.6 Aanmelden en rollen (gesimuleerd)
 
-Op `index.html` kies je **Lotte** (beheerder) of **Jonas** (gebruiker). Het wachtwoord is voor beide dezelfde fictieve tekst, als constante in `paginas/index.ts`. Er wordt alleen het id van de gekozen gebruiker bewaard. **Dit is geen echte beveiliging** (opdracht 6.2): iedereen kan `localStorage` aanpassen. Elke pagina behalve het aanmeldscherm stuurt je terug naar `index.html` als niemand aangemeld is.
+Op `index.html` kies je **Lotte** (beheerder) of **Jonas** (gebruiker). Het wachtwoord is voor beide dezelfde fictieve tekst, als constante in `paginas/index.ts`. Er wordt alleen het id van de gekozen gebruiker bewaard. **Dit is geen echte beveiliging** (opdracht 6.2): iedereen kan `localStorage` aanpassen, en de publieke sleutel geeft lees- en schrijfrechten op de fictieve testdata. Elke pagina behalve het aanmeldscherm stuurt je terug naar `index.html` als niemand aangemeld is.
 
 | Recht | Gebruiker | Beheerder |
 |---|---|---|
@@ -191,7 +192,7 @@ Samengevat: **negen tabellen** in de derde normaalvorm.
 
 **Niet bewaard maar berekend** (3NF): het saldo van een rekening, het type van een transactie, het gespaarde bedrag van een doel en het gereserveerde of vrije saldo.
 
-**Frontend en database lopen gelijk.** `frontend/src/models/types.ts` heeft één interface per tabel met dezelfde veldnamen (snake_case, zoals in SQL). `frontend/src/opslag/startdata.ts` bevat exact dezelfde rijen en id's als `database/02_testdata.sql`. Dat is automatisch gecontroleerd: tabellen, kolommen, aantallen en elke waarde van alle 9 tabellen komen overeen. Pas je `02_testdata.sql` aan, pas dan ook `startdata.ts` aan.
+**Frontend en database lopen gelijk.** `frontend/src/models/types.ts` heeft één interface per tabel met dezelfde veldnamen (snake_case, zoals in SQL). `frontend/src/opslag/startdata.ts` (gebruikt door de unittests) bevat exact dezelfde rijen en id's als `database/02_testdata.sql` en als de functie `herstel_testdata()` in `05_supabase.sql`. Dat is automatisch gecontroleerd: tabellen, kolommen, aantallen en elke waarde van alle 9 tabellen komen overeen. Pas je `02_testdata.sql` aan, pas dan ook `startdata.ts` en `05_supabase.sql` aan.
 
 ---
 
@@ -203,8 +204,18 @@ Samengevat: **negen tabellen** in de derde normaalvorm.
 git clone https://github.com/stevedumortier/budgetplanner.git
 cd budgetplanner/frontend
 npm install
+cp .env.example .env.local   # daarna URL en publieke sleutel van Supabase invullen
 npm run dev        # lokale server, opent op http://localhost:5173
 ```
+
+**Omgevingsvariabelen** (`frontend/.env.local`, staat in `.gitignore`):
+
+| Variabele | Waarde |
+|---|---|
+| `VITE_SUPABASE_URL` | Project-URL, bv. `https://<project>.supabase.co` (Supabase: Project Settings → API) |
+| `VITE_SUPABASE_KEY` | Publieke sleutel (publishable/anon), nooit de geheime service-sleutel |
+
+Zonder deze variabelen toont de app "Database niet bereikbaar".
 
 | Commando | Wat het doet |
 |---|---|
@@ -218,6 +229,15 @@ npm run dev        # lokale server, opent op http://localhost:5173
 ---
 
 ## 6. Database-initialisatie
+
+### 6.1 Online op Supabase (gebruikt door de app)
+
+1. Maak een gratis project op [supabase.com](https://supabase.com).
+2. Voer in de **SQL Editor** na elkaar uit: `01_schema.sql`, `02_testdata.sql` en `05_supabase.sql`.
+3. `05_supabase.sql` geeft de rol `anon` (de publieke sleutel) rechten, zet Row Level Security aan met één policy `testdata_anon` per tabel, en maakt de functie `herstel_testdata()` voor de knop "Testdata herstellen".
+4. Neem de project-URL en de publieke sleutel over in `frontend/.env.local` en op Netlify (zie 7.1).
+
+### 6.2 Lokaal in PostgreSQL (databasetests)
 
 **Vereist:** PostgreSQL **15 of nieuwer** (voor `UNIQUE NULLS NOT DISTINCT`). Getest op PostgreSQL 18. Een client zoals psql of DBeaver.
 
@@ -237,6 +257,7 @@ psql -U postgres -d budgetplanner -f database/03_queries.sql    # demo-query's
 | `02_testdata.sql` | `TRUNCATE … RESTART IDENTITY` + testgegevens, zodat de id's altijd kloppen | Ja |
 | `03_queries.sql` | 9 demo-query's (JOIN, GROUP BY, HAVING, CASE, WITH, VIEW, BEGIN/COMMIT/ROLLBACK) en de belangrijkste weigeringen | Ja |
 | `04_tests.sql` | Structuurtests, 23 weigeringen en toegestane acties in `BEGIN … ROLLBACK` | Ja, de data blijft ongewijzigd |
+| `05_supabase.sql` | Alleen op Supabase: rechten voor `anon`, RLS-policy's, functie `herstel_testdata()` | Ja |
 
 **Geen wachtwoorden in de repo.** Het `postgres`-wachtwoord vult iedereen lokaal zelf in bij psql of DBeaver; `.env`-bestanden staan in `.gitignore`.
 
@@ -256,16 +277,18 @@ De instellingen staan in [`netlify.toml`](../netlify.toml):
 ```
 
 - **Productie**: elke push naar `main` bouwt en publiceert de site.
+- **Omgevingsvariabelen**: `VITE_SUPABASE_URL` en `VITE_SUPABASE_KEY` instellen bij *Site configuration → Environment variables*, vóór de eerste deploy. Vite bakt ze bij het bouwen in de JavaScript; na een wijziging is een nieuwe deploy nodig.
 - **Publieke URL**: *nog in te vullen na het koppelen van Netlify (issue #6).*
-- Het is een statische site: alleen HTML, CSS en JavaScript. Er draait niets op een server en er wordt geen databank online gezet.
+- Het is een statische site: alleen HTML, CSS en JavaScript. De gegevens komen rechtstreeks uit de database op Supabase.
 
 ### 7.2 Gebruikte diensten en licenties
 
 | Dienst / bibliotheek | Gebruik | Licentie / plan |
 |---|---|---|
 | Netlify | Hosting frontend | Free-plan |
+| Supabase | Online PostgreSQL-database + REST-API | Free-plan |
 | GitHub | Code, issues, milestones | Gratis account |
-| PostgreSQL | Lokale database | PostgreSQL-licentie (open source) |
+| PostgreSQL | Database (online op Supabase en lokaal) | PostgreSQL-licentie (open source) |
 | DBeaver Community | Databaseclient | Apache 2.0 |
 | Vite, TypeScript, Tailwind CSS | Build en styling | MIT / Apache 2.0 / MIT |
 | Chart.js | Grafieken | MIT |
@@ -278,12 +301,14 @@ De kosten en limieten van deze diensten staan in [kosten, problemen en bijdragen
 
 ---
 
-## 8. Later koppelen aan de database
+## 8. Koppeling met de online database
 
-De architectuur is erop voorzien dat een backend later zonder grote herschrijving kan aansluiten:
+De frontend is gekoppeld aan de database **zonder eigen backend**:
 
-1. Een REST API (bv. Express + Prisma) leest en schrijft dezelfde PostgreSQL-tabellen.
-2. In de frontend vervangen we alleen `opslag/opslag.ts` door een klasse met dezelfde methodes (`lijst`, `zoek`, `voegToe`, `wijzig`, `verwijder` …) die `fetch()` gebruikt in plaats van `localStorage`. Die methodes worden dan `async`.
-3. `models/`, `regels/`, `validatie/` en de pagina's blijven grotendeels gelijk, omdat de velden al dezelfde namen hebben als de kolommen.
-4. De cascades die nu in `Opslag.verwijder()` nagebootst worden, doet de database dan zelf (`ON DELETE CASCADE`).
-5. Echte aanmelding (wachtwoord-hash, sessie of token) komt dan op de server; de gesimuleerde aanmelding verdwijnt.
+1. **Supabase** host de PostgreSQL-database met exact dezelfde tabellen als `01_schema.sql` en maakt er automatisch een REST-API van (PostgREST).
+2. `opslag/supabase.ts` bevat één functie `api()` die `fetch()` uitvoert met de publieke sleutel. `GET` = `SELECT`, `POST` = `INSERT`, `PATCH` = `UPDATE`, `DELETE` = `DELETE`.
+3. `opslag/opslag.ts` heeft dezelfde methodes als vroeger (`lijst`, `zoek`, `voegToe`, `wijzig`, `verwijder` …). Lezen gebeurt uit het geheugen na één keer laden; de schrijfmethodes zijn `async` en wachten op de database.
+4. `models/`, `regels/` en `validatie/` bleven ongewijzigd, omdat de velden al dezelfde namen hadden als de kolommen. PostgREST geeft `numeric` terug als getal, zodat de type guards zonder aanpassing werken.
+5. De integriteitsregels (CHECK, UNIQUE, REFERENCES, ON DELETE CASCADE) worden nu echt door de database afgedwongen.
+
+**Beveiliging.** Row Level Security staat aan, maar de policy laat alles toe voor `anon`, omdat aanmelden gesimuleerd is (opdracht 6.2) en de database alleen fictieve gegevens bevat. Voor echte gebruikers zou aanmelden via Supabase Auth moeten gebeuren, met policy's die per gebruiker alleen de eigen rekeningen toelaten (`auth.uid()`).

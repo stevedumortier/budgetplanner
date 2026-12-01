@@ -9,7 +9,7 @@ import { esc, euro, meervoud } from '../ui/format'
 import { icoon, tekenIconen } from '../ui/iconen'
 import { activeerAnimaties, startPagina } from '../ui/layout'
 import { leeg, REKENING_ICOON, REKENING_TYPE, ROL_TEKST } from '../ui/onderdelen'
-import { toast } from '../ui/toast'
+import { toast, veilig } from '../ui/toast'
 import { bevestig, openFormulier, toonFout, veld, waarde, wisFouten } from '../ui/venster'
 
 // Lay-out opbouwen (menu, plusknop) en de aangemelde gebruiker ophalen
@@ -107,7 +107,7 @@ $('#lijst').addEventListener('click', async (e) => {
       gevaarlijk: true,
     })
     if (!ja) return
-    opslag.verwijder('rekeningen', r.id)
+    if (!(await veilig(() => opslag.verwijder('rekeningen', r.id)))) return
     toast('Rekening verwijderd')
     teken()
   }
@@ -129,7 +129,7 @@ function formulier(bestaand: Rekening | null): void {
       </div>
       ${veld('beginsaldo', 'Beginsaldo', `<div class="relative"><span class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-gedempt">€</span><input class="invoer pl-9" name="beginsaldo" inputmode="decimal" placeholder="0,00" value="${bestaand ? String(bestaand.beginsaldo).replace('.', ',') : ''}" /></div>`,
         'Het bedrag dat op de rekening stond toen je begon. Alleen een zichtrekening mag negatief zijn.')}`,
-    opslaan: (form) => {
+    opslaan: async (form) => {
       wisFouten(form)
       const naam = v.verplichteTekst(waarde(form, 'naam'), 'een naam voor de rekening')
       const t = waarde(form, 'type') as RekeningType
@@ -145,12 +145,12 @@ function formulier(bestaand: Rekening | null): void {
           toonFout(form, 'beginsaldo', `Met dit beginsaldo zou het saldo ${euro(saldo(proef, data))} zijn. Een ${REKENING_TYPE[t].toLowerCase()} mag niet negatief staan.`)
           return false
         }
-        opslag.wijzig('rekeningen', bestaand.id, { naam: naam.waarde, type: t, beginsaldo: begin.waarde })
+        await opslag.wijzig('rekeningen', bestaand.id, { naam: naam.waarde, type: t, beginsaldo: begin.waarde })
         toast('Rekening gewijzigd')
       } else {
         // Nieuwe rekening: de maker wordt automatisch eigenaar
-        const nieuw = opslag.voegToe('rekeningen', { naam: naam.waarde, type: t, beginsaldo: begin.waarde, aangemaakt_op: new Date().toISOString() })
-        opslag.zetLid(nieuw.id, gebruiker.id, 'eigenaar')
+        const nieuw = await opslag.voegToe('rekeningen', { naam: naam.waarde, type: t, beginsaldo: begin.waarde, aangemaakt_op: new Date().toISOString() })
+        await opslag.zetLid(nieuw.id, gebruiker.id, 'eigenaar')
         toast('Rekening toegevoegd')
       }
       teken()
@@ -179,7 +179,7 @@ function delen(rekeningId: number): void {
           <option value="eigenaar" ${huidig === 'eigenaar' ? 'selected' : ''}>Eigenaar – mag alles</option>
         </select>`)
     }).join(''),
-    opslaan: (form) => {
+    opslaan: async (form) => {
       for (const g of anderen) {
         const rol = waarde(form, `rol-${g.id}`) as LidRol | ''
         // Wie transacties betaalde op deze rekening, moet toegang houden (zoals RESTRICT op betaald_door)
@@ -190,7 +190,7 @@ function delen(rekeningId: number): void {
         }
       }
       // Alles in orde: rollen opslaan (lege keuze = toegang weghalen)
-      for (const g of anderen) opslag.zetLid(r.id, g.id, (waarde(form, `rol-${g.id}`) || null) as LidRol | null)
+      for (const g of anderen) await opslag.zetLid(r.id, g.id, (waarde(form, `rol-${g.id}`) || null) as LidRol | null)
       toast('Toegang bijgewerkt')
       teken()
       return true

@@ -64,7 +64,7 @@ export function openFormulier(opties: FormulierVenster): void {
       if (await opties.opslaan(form)) dialog.close()
     } catch (fout) {
       console.error(fout)
-      toonFormulierFout(form, 'Er ging iets mis bij het opslaan. Probeer het opnieuw.')
+      toonFormulierFout(form, `Opslaan mislukt: ${fout instanceof Error ? fout.message : String(fout)} Probeer het opnieuw.`)
     }
   })
 }

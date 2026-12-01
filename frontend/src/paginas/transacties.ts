@@ -11,7 +11,7 @@ import { datum, esc, euro, maandNaam, meervoud } from '../ui/format'
 import { icoon, tekenIconen } from '../ui/iconen'
 import { activeerAnimaties, startPagina } from '../ui/layout'
 import { leeg, opties } from '../ui/onderdelen'
-import { toast } from '../ui/toast'
+import { toast, veilig } from '../ui/toast'
 import { bevestig, openFormulier, toonFormulierFout, toonFout, veld, waarde, wisFouten } from '../ui/venster'
 
 // Lay-out opbouwen (menu, plusknop) en de aangemelde gebruiker ophalen
@@ -194,7 +194,7 @@ $('#lijst').addEventListener('click', async (e) => {
       gevaarlijk: true,
     })
     if (!ja) return
-    opslag.verwijder('transacties', t.id)
+    if (!(await veilig(() => opslag.verwijder('transacties', t.id)))) return
     toast('Transactie verwijderd')
     teken()
   }
@@ -268,10 +268,10 @@ function formulier(bestaand: Transactie | null): void {
         if (!ja) return false
       }
       if (bestaand) {
-        opslag.wijzig('transacties', bestaand.id, resultaat)
+        await opslag.wijzig('transacties', bestaand.id, resultaat)
         toast('Transactie gewijzigd')
       } else {
-        opslag.voegToe('transacties', resultaat)
+        await opslag.voegToe('transacties', resultaat)
         toast('Transactie toegevoegd')
       }
       teken()

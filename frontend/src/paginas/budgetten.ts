@@ -8,7 +8,7 @@ import { esc, euro, euroRond, maandNaam, meervoud, procent } from '../ui/format'
 import { icoon, tekenIconen } from '../ui/iconen'
 import { activeerAnimaties, startPagina } from '../ui/layout'
 import { balk, budgetBadge, budgetKleur, leeg, opties, vulMaanden } from '../ui/onderdelen'
-import { toast } from '../ui/toast'
+import { toast, veilig } from '../ui/toast'
 import { bevestig, openFormulier, toonFout, veld, waarde, wisFouten } from '../ui/venster'
 
 // Lay-out opbouwen (menu, plusknop) en de aangemelde gebruiker ophalen
@@ -135,7 +135,7 @@ $('#lijst').addEventListener('click', async (e) => {
       gevaarlijk: true,
     })
     if (!ja) return
-    opslag.verwijder('budgetten', b.id)
+    if (!(await veilig(() => opslag.verwijder('budgetten', b.id)))) return
     toast('Budget verwijderd')
     teken()
   }
@@ -153,7 +153,7 @@ function formulier(bestaand: Budget | null): void {
         ${veld('maand', 'Maand', `<input class="invoer" type="month" name="maand" value="${bestaand ? maandVan(bestaand.maand) : maand}" />`)}
         ${veld('limiet', 'Limiet', `<div class="relative"><span class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-gedempt">€</span><input class="invoer pl-9" name="limiet" inputmode="decimal" placeholder="0,00" value="${bestaand ? String(bestaand.limiet).replace('.', ',') : ''}" /></div>`)}
       </div>`,
-    opslaan: (form) => {
+    opslaan: async (form) => {
       wisFouten(form)
       // Alle velden valideren en elke fout bij het juiste veld tonen
       const categorie = v.keuze(waarde(form, 'categorie'), 'een categorie')
@@ -173,8 +173,8 @@ function formulier(bestaand: Budget | null): void {
       }
       // Opslaan en naar de maand van het budget springen
       const rij = { gebruiker_id: gebruiker.id, categorie_id: categorie.waarde, maand: m.waarde, limiet: limiet.waarde }
-      if (bestaand) { opslag.wijzig('budgetten', bestaand.id, rij); toast('Budget gewijzigd') }
-      else { opslag.voegToe('budgetten', rij); toast('Budget toegevoegd') }
+      if (bestaand) { await opslag.wijzig('budgetten', bestaand.id, rij); toast('Budget gewijzigd') }
+      else { await opslag.voegToe('budgetten', rij); toast('Budget toegevoegd') }
       maand = maandVan(m.waarde)
       history.replaceState(null, '', `?maand=${maand}`)
       vulKeuze()
