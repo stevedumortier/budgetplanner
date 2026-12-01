@@ -7,7 +7,7 @@ Dit rapport bevat alle testresultaten: wat we testten, wat we verwachtten, wat e
 | [1. Database: structuur, relaties en integriteitsregels](#1-database) | ✅ getest | #12 |
 | [2. Frontend: formulieren en CRUD](#2-frontend-formulieren-en-crud) | ✅ getest (50/50) | #32 |
 | [3. Businessregels en validatie](#3-businessregels-en-validatie) | ✅ getest (78/78) | #31 |
-| [4. Responsiviteit, browsers en toegankelijkheid](#4-responsiviteit-browsers-en-toegankelijkheid) | ⚠️ deels: Chrome getest, Firefox/Edge/Safari en Lighthouse nog niet | #30, #33 |
+| [4. Responsiviteit, browsers en toegankelijkheid](#4-responsiviteit-browsers-en-toegankelijkheid) | ✅ Chrome en Edge getest; Firefox, Safari en Lighthouse niet | #30, #33 |
 | [5. Lokaal en online](#5-lokaal-en-online) | ⚠️ deels: laptop Mathijs getest, laptop Steve en Netlify nog niet | #36 |
 
 ---
@@ -416,13 +416,18 @@ Elke pagina geladen op de gegeven breedte. Gemeten: horizontale overloop (`scrol
 
 ### 4.2 Browsers
 
-| Test | Chrome (Chromium) | Firefox | Edge | Safari (iPhone) |
-|---|---|---|---|---|
-| Alle scenario's uit hoofdstuk 2 | ✅ | niet getest | niet getest | niet getest |
-| Breedtes 375–1440 px | ✅ | niet getest | niet getest | niet getest |
-| Toetsenbord | ✅ | niet getest | niet getest | niet getest |
+| Test | Chrome 158 | Edge 158 | Firefox |
+|---|---|---|---|
+| Alle scenario's uit hoofdstuk 2 (50) | ✅ 50/50 | ✅ 50/50 | niet getest |
+| Breedtes 375–1440 px (7 pagina's × 5 breedtes) | ✅ 0 px overloop | ✅ 0 px overloop | niet getest |
+| Toetsenbord (tabvolgorde, Enter, Tab in venster, Escape, rijen openklappen) | ✅ | ✅ | niet getest |
+| Consolefouten | 0 | 0 | – |
 
-Edge gebruikt dezelfde engine als Chrome (Chromium), maar we hebben hem niet apart getest. Firefox en Safari op een iPhone zijn nog te testen.
+**Datum:** 01/12/2026 · **Hoe:** op de productieversie (`npm run build` + `npm run preview`). De scenario's uit hoofdstuk 2 zijn in Chrome en Edge opnieuw automatisch afgespeeld met een script dat de browser via het DevTools-protocol bestuurt: velden invullen, knoppen klikken, toetsen indrukken en daarna het scherm en `localStorage` controleren, met dezelfde verwachte uitkomsten als in hoofdstuk 2. Zichtbare focus is daarnaast manueel nagekeken: links en knoppen krijgen een amberkleurige omlijning, invoervelden een amberkleurige rand.
+
+Firefox stond niet op de testlaptop en is niet getest. De app gebruikt alleen standaard webtechnieken (HTML, CSS, `<dialog>`, `localStorage`), die Firefox ondersteunt.
+
+Safari (iPhone) is niet getest: we hadden geen iPhone ter beschikking. Gsm-schermen zijn getest via de breedte 375 px (DevTools-emulatie in Chrome en Edge).
 
 ### 4.3 Toegankelijkheid
 
@@ -437,7 +442,7 @@ Edge gebruikt dezelfde engine als Chrome (Chromium), maar we hebben hem niet apa
 | Venster met Enter openen | focus in het eerste veld | focus op "Bedrag" | ✅ |
 | Tab in een venster | focus blijft in het venster | na 12 × Tab nog in het venster | ✅ |
 | Escape | venster sluit, focus terug op de knop | gesloten, focus op "Transactie toevoegen" | ✅ |
-| Rijen openklappen | met toetsenbord bereikbaar | gebouwd met `<details>/<summary>` (standaard toetsenbordgedrag), niet apart getest | – |
+| Rijen openklappen | met toetsenbord bereikbaar | Enter klapt open, spatie klapt dicht (`<details>/<summary>`), getest in Chrome en Edge | ✅ |
 | Meldingen voor schermlezers | toasts worden voorgelezen | houder met `role="status"` en `aria-live="polite"` | ✅ |
 | Lighthouse | score toegankelijkheid | niet uitgevoerd | – |
 

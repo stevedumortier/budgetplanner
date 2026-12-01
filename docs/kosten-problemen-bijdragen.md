@@ -92,7 +92,7 @@ De databaseproblemen (onder meer de verwachte CASCADE bij het verwijderen van ee
 **Nog open bij het schrijven van dit document**
 
 - De publieke Netlify-URL staat nog niet in de README (issue #6).
-- Testen op de laptop van Steve, in Firefox, Edge en Safari (iPhone) en met Lighthouse (testrapport, hoofdstuk 4 en 5).
+- Testen op de laptop van Steve (testrapport, hoofdstuk 5).
 
 ---
 
