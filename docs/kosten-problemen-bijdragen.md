@@ -89,11 +89,6 @@ De databaseproblemen (onder meer de verwachte CASCADE bij het verwijderen van ee
 - Een rekening mag door een wijziging (transactie toevoegen, wijzigen of verwijderen, rekening verwijderen) niet onder nul gaan (de database controleert alleen het beginsaldo). Een zichtrekening mag wel negatief **beginnen** (bv. een bestaande overschrijding bij de bank); de app weigert dan alleen wijzigingen die het saldo nog verder onder nul brengen.
 - Een gebruiker kan in de database ook een **eigen categorie van een andere gebruiker** uitzetten in `inactieve_categorieen`. De frontend laat dat niet toe; in PostgreSQL zou dat een trigger vragen.
 
-**Nog open bij het schrijven van dit document**
-
-- De publieke Netlify-URL staat nog niet in de README (issue #6).
-- Testen op de laptop van Steve (testrapport, hoofdstuk 5).
-
 ---
 
 ## 4. Individuele bijdragen

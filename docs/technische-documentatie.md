@@ -256,7 +256,7 @@ De instellingen staan in [`netlify.toml`](../netlify.toml):
 ```
 
 - **Productie**: elke push naar `main` bouwt en publiceert de site.
-- **Publieke URL**: *nog in te vullen na het koppelen van Netlify (issue #6).*
+- **Publieke URL**: https://budgetplanner-7omd.netlify.app
 - Het is een statische site: alleen HTML, CSS en JavaScript. Er draait niets op een server en er wordt geen databank online gezet.
 
 ### 7.2 Gebruikte diensten en licenties

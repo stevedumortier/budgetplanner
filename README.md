@@ -2,6 +2,8 @@
 
 Gratis, Nederlandstalige budgetplanner voor jongvolwassenen. Duo-project Syntra West – Full Stack Development (Steve & Mathijs).
 
+**Live:** https://budgetplanner-7omd.netlify.app
+
 ## Structuur
 
 ```
@@ -43,7 +45,7 @@ psql -d budgetplanner -f database/03_queries.sql
 
 ## Publicatie
 
-Netlify bouwt automatisch vanaf `main` (instellingen in `netlify.toml`).
+Netlify bouwt automatisch vanaf `main` (instellingen in `netlify.toml`). Publieke URL: https://budgetplanner-7omd.netlify.app
 
 ## Documentatie
 
