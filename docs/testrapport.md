@@ -8,7 +8,7 @@ Dit rapport bevat alle testresultaten: wat we testten, wat we verwachtten, wat e
 | [2. Frontend: formulieren en CRUD](#2-frontend-formulieren-en-crud) | ✅ getest (50/50) | #32 |
 | [3. Businessregels en validatie](#3-businessregels-en-validatie) | ✅ getest (78/78) | #31 |
 | [4. Responsiviteit, browsers en toegankelijkheid](#4-responsiviteit-browsers-en-toegankelijkheid) | ✅ Chrome en Edge getest; Firefox, Safari en Lighthouse niet | #30, #33 |
-| [5. Lokaal en online](#5-lokaal-en-online) | ✅ beide laptops getest | #36 |
+| [5. Lokaal en online](#5-lokaal-en-online) | ✅ beide laptops en Netlify getest | #36 |
 
 ---
 
@@ -461,11 +461,14 @@ Safari (iPhone) is niet getest: we hadden geen iPhone ter beschikking. Gsm-scher
 
 ## 5. Lokaal en online
 
-**Datum:** 30/11/2026 (laptop Mathijs), 01/12/2026 (laptop Steve)
+**Datum:** 30/11/2026 en 01/12/2026
 
-| Test | Laptop Steve | Laptop Mathijs |
-|---|---|---|
-| `npm install` + `npm run dev` | ✅ draait lokaal (animaties en mobiele lay-out daarop gebouwd) | ✅ draait op http://localhost:5179 |
-| Database: `01`–`04` en demo-query's | ✅ database opgezet, scripts uitgevoerd | ✅ 51/51 (hoofdstuk 1) |
-
-Op de laptop van Mathijs zijn ook `npm run build` (0 fouten) en `npm test` (78/78) uitgevoerd.
+| Test | Laptop Steve | Laptop Mathijs | Netlify |
+|---|---|---|---|
+| `npm install` + `npm run dev` | ✅ (01/12) | ✅ draait op http://localhost:5179 | – |
+| `npm run build` (`tsc` + Vite) | ✅ 0 fouten (01/12) | ✅ 0 fouten | ✅ gepubliceerd op https://centjes.netlify.app/ (01/12) |
+| `npm test` | ✅ 78/78 (01/12) | ✅ 78/78 | – |
+| Database: `01`–`04` en demo-query's | ✅ 51/51 op PostgreSQL 18 (01/12): S4–S5, I01–I26, P01–P08, Q1–Q9b en de eindcontrole gelijk aan hoofdstuk 1 | ✅ 51/51 (hoofdstuk 1) | – |
+| Alle 7 pagina's bereikbaar | – | – | ✅ HTTP 200; zelfde JS-bundel als de lokale build (01/12) |
+| App op gsm | – | – | ✅ manueel (01/12) |
+| App op laptop via URL | – | – | ✅ manueel (01/12) |
