@@ -14,6 +14,7 @@ export function vandaag(): string {
 /** 'YYYY-MM' van een datum. */
 export const maandVan = (datum: string): string => datum.slice(0, 7)
 
+/** Soort van een transactie: overboeking als er een doelrekening is, anders het type van de categorie. */
 export function soortVan(t: Transactie, data: Readonly<Data>): TransactieSoort {
   if (t.naar_rekening_id !== null) return 'overboeking'
   return data.categorieen.find((c) => c.id === t.categorie_id)?.type ?? 'uitgave'
@@ -30,6 +31,7 @@ export function effectOpRekening(t: Transactie, rekeningId: number, data: Readon
   return 0
 }
 
+/** Huidig saldo: beginsaldo plus het effect van alle transacties op die rekening. */
 export function saldo(rekening: Rekening, data: Readonly<Data>): number {
   return rond(data.transacties.reduce((som, t) => som + effectOpRekening(t, rekening.id, data), rekening.beginsaldo))
 }
@@ -40,6 +42,7 @@ export function gereserveerd(rekeningId: number, data: Readonly<Data>): number {
   return rond(data.spaardoel_stortingen.filter((s) => doelen.has(s.spaardoel_id)).reduce((som, s) => som + s.bedrag, 0))
 }
 
+/** Saldo dat nog vrij te besteden is: saldo min wat voor spaardoelen gereserveerd is. */
 export const vrijSaldo = (rekening: Rekening, data: Readonly<Data>): number =>
   rond(saldo(rekening, data) - gereserveerd(rekening.id, data))
 
@@ -47,8 +50,10 @@ export const vrijSaldo = (rekening: Rekening, data: Readonly<Data>): number =>
 export const rolOp = (rekeningId: number, gebruikerId: number, data: Readonly<Data>): LidRol | undefined =>
   data.rekening_leden.find((l) => l.rekening_id === rekeningId && l.gebruiker_id === gebruikerId)?.rol
 
+/** Eigenaars en bewerkers mogen transacties wijzigen; lezers alleen bekijken. */
 export const magBewerken = (rol: LidRol | undefined): boolean => rol === 'eigenaar' || rol === 'bewerker'
 
+/** Rekeningen waartoe de gebruiker toegang heeft (met eender welke rol). */
 export const rekeningenVan = (gebruikerId: number, data: Readonly<Data>): Rekening[] =>
   data.rekeningen.filter((r) => rolOp(r.id, gebruikerId, data) !== undefined)
 
@@ -72,6 +77,7 @@ export const actieveCategorieenVan = (gebruikerId: number, data: Readonly<Data>,
 // ---------------------------------------------------------------------
 export type BudgetStatus = 'ok' | 'opgelet' | 'overschreden'
 
+/** Vanaf 80 % van de limiet 'opgelet', boven de limiet 'overschreden'. */
 export function budgetStatus(uitgegeven: number, limiet: number): BudgetStatus {
   if (uitgegeven > limiet) return 'overschreden'
   if (uitgegeven >= limiet * 0.8) return 'opgelet'
@@ -87,6 +93,7 @@ export function uitgegevenVoor(gebruikerId: number, categorieId: number, maand: 
   )
 }
 
+/** Hoeveel van een budget al gebruikt is; `over` is negatief bij overschrijding. */
 export interface BudgetVerbruik {
   uitgegeven: number
   procent: number
@@ -94,6 +101,7 @@ export interface BudgetVerbruik {
   over: number
 }
 
+/** Berekent uitgegeven bedrag, percentage, status en resterend bedrag van een budget. */
 export function budgetVerbruik(budget: Budget, data: Readonly<Data>): BudgetVerbruik {
   const uitgegeven = uitgegevenVoor(budget.gebruiker_id, budget.categorie_id, maandVan(budget.maand), data)
   return {
@@ -109,6 +117,7 @@ export function budgetVerbruik(budget: Budget, data: Readonly<Data>): BudgetVerb
 // ---------------------------------------------------------------------
 export type SpaardoelStatus = 'op schema' | 'achterstand' | 'gehaald'
 
+/** Voortgang van een spaardoel; maanden en bedrag per maand zijn null als het doel gehaald of verlopen is. */
 export interface SpaardoelPlanning {
   gespaard: number
   procent: number
@@ -119,11 +128,16 @@ export interface SpaardoelPlanning {
 
 /** Aantal maanden tussen de maand van vandaag en de maand van de deadline (minstens 1). */
 export function resterendeMaanden(deadline: string, op: string = vandaag()): number {
+  // Jaar en maand van deadline (d) en vandaag (v); de dag telt niet mee
   const [jd, md] = deadline.split('-').map(Number)
   const [jv, mv] = op.split('-').map(Number)
   return Math.max(1, (jd - jv) * 12 + (md - mv))
 }
 
+/**
+ * Status van een spaardoel: gehaald, achterstand (deadline voorbij) of op schema.
+ * Op schema geeft ook het bedrag dat nog per maand gespaard moet worden.
+ */
 export function spaardoelPlanning(doel: Spaardoel, data: Readonly<Data>, op: string = vandaag()): SpaardoelPlanning {
   const gespaard = rond(
     data.spaardoel_stortingen.filter((s) => s.spaardoel_id === doel.id).reduce((som, s) => som + s.bedrag, 0),
@@ -151,6 +165,7 @@ export function totalenPerMaand(gebruikerId: number, data: Readonly<Data>): Maan
   for (const t of data.transacties) {
     if (!rekeningen.has(t.rekening_id)) continue
     const soort = soortVan(t, data)
+    // Overboekingen tussen eigen rekeningen zijn geen echte inkomst of uitgave
     if (soort === 'overboeking') continue
     const maand = maandVan(t.datum)
     const rij = perMaand.get(maand) ?? { maand, inkomsten: 0, uitgaven: 0 }
@@ -178,6 +193,7 @@ export function beschikbareMaanden(gebruikerId: number, data: Readonly<Data>): s
   const maanden = new Set<string>()
   for (const t of data.transacties) if (rekeningen.has(t.rekening_id)) maanden.add(maandVan(t.datum))
   for (const b of data.budgetten) if (b.gebruiker_id === gebruikerId) maanden.add(maandVan(b.maand))
+  // De huidige maand staat er altijd in, ook zonder gegevens
   maanden.add(maandVan(vandaag()))
   return [...maanden].sort().reverse()
 }

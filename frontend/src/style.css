@@ -4,6 +4,7 @@
    Thema in Finestar-stijl: zwart, hoog contrast, warm amber/goud accent,
    grote Anton-titels in hoofdletters, Inter voor tekst.
    ===================================================================== */
+/* Kleuren, lettertypes en easing als Tailwind-thema: zo worden ze klassen zoals bg-kaart en text-amber */
 @theme {
   --color-achtergrond: #0a0a0a;
   --color-kaart: #131313;
@@ -14,6 +15,7 @@
   --color-gedempt: #9a958d;
   --color-amber: #e8a54b;
   --color-amber-donker: #c98a33;
+  /* Statuskleuren: in orde, opgelet (vanaf 80 %) en fout */
   --color-ok: #4ade80;
   --color-opgelet: #fb923c;
   --color-fout: #f87171;
@@ -24,6 +26,7 @@
   --ease-zacht: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Basisstijlen voor HTML-elementen */
 @layer base {
   html { scroll-behavior: smooth; }
   body {
@@ -32,11 +35,13 @@
   }
   h1, h2, h3 { @apply font-display uppercase; letter-spacing: 0.01em; line-height: 0.95; }
   ::selection { background: var(--color-amber); color: #0a0a0a; }
+  /* Duidelijke amber focusrand voor wie met het toetsenbord navigeert */
   :focus-visible { outline: 2px solid var(--color-amber); outline-offset: 3px; border-radius: 6px; }
   input, select, textarea, button { font: inherit; color: inherit; }
   input[type="date"], input[type="month"] { color-scheme: dark; }
 }
 
+/* Herbruikbare klassen (kaart, knop, invoer, ...), opgebouwd met Tailwind-utilities */
 @layer components {
   /* ---------- Lay-out ---------- */
   .app-shell { @apply min-h-screen md:pl-64; }
@@ -258,6 +263,7 @@
 .woordmerk .letter { transform: translateY(125%); transition: transform 1.1s var(--ease-zacht) calc(var(--t) * 60ms); }
 .woordmerk.zichtbaar .letter { transform: none; }
 
+/* Voortgangsbalk alleen in browsers die scroll-driven animaties kennen */
 @supports (animation-timeline: scroll()) {
   .scroll-voortgang { animation: voortgang linear both; animation-timeline: scroll(root); }
 }
@@ -278,6 +284,7 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; animation-timing-function: ease-out; }
 ::view-transition-group(zijbalk), ::view-transition-group(onderbalk) { animation: none; }
 
+/* Animaties voor vensters, meldingen, de lopende tekstband, letters en de voortgangsbalk */
 @keyframes venster-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
 @keyframes toast-uit { to { opacity: 0; transform: translateY(8px) scale(0.96); } }
@@ -285,6 +292,7 @@
 @keyframes letter-in { from { transform: translateY(125%); } }
 @keyframes voortgang { to { transform: scaleX(1); } }
 
+/* Minder beweging gevraagd: alle animaties uit en alles meteen zichtbaar */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

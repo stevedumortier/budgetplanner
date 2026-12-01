@@ -16,8 +16,10 @@
     <title>Spaardoelen · Centjes</title>
   </head>
   <body>
+    <!-- Lay-out: layout.ts voegt hier de zijbalk, de kopbalk en onderbalk voor gsm en de plusknop toe -->
     <div class="app-shell">
       <main class="pagina" id="inhoud">
+        <!-- Paginakop: titel, korte uitleg en de hoofdknop (op gsm vervangen door de plusknop) -->
         <header class="kop">
           <div data-reveal>
             <p class="eyebrow">06 — Spaardoelen</p>
@@ -26,6 +28,7 @@
           </div>
           <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuw-doel"><i data-lucide="plus"></i>Spaardoel toevoegen</button>
         </header>
+        <!-- Samenvatting en de gestapelde kaarten per spaardoel (spaardoelen.ts) -->
         <section id="samenvatting" class="mb-8 grid grid-cols-3 gap-3 md:gap-5"></section>
         <section id="lijst" class="stapel" aria-live="polite"></section>
       </main>

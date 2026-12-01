@@ -16,8 +16,10 @@
     <title>Dashboard · Centjes</title>
   </head>
   <body>
+    <!-- Lay-out: layout.ts voegt hier de zijbalk, de kopbalk en onderbalk voor gsm en de plusknop toe -->
     <div class="app-shell">
       <main class="pagina" id="inhoud">
+        <!-- Paginakop: titel, korte uitleg en de hoofdknop (op gsm vervangen door de plusknop) -->
         <header class="kop">
           <div data-reveal>
             <p class="eyebrow">01 — Overzicht</p>
@@ -30,10 +32,13 @@
           </label>
         </header>
 
+        <!-- Meldingen over overschreden budgetten en spaardoelen met achterstand (verborgen als ze leeg zijn) -->
         <div id="meldingen" class="mb-8 flex flex-col gap-3 empty:hidden"></div>
 
+        <!-- Kerncijfers: saldo, inkomsten, uitgaven en gespaard -->
         <section aria-label="Kerncijfers" class="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4" id="tegels"></section>
 
+        <!-- Grafieken (Chart.js): inkomsten vs. uitgaven per maand en uitgaven per categorie -->
         <section class="mt-5 grid gap-5 lg:grid-cols-3">
           <article class="kaart lg:col-span-2" data-reveal>
             <div class="flex items-baseline justify-between gap-4">
@@ -57,6 +62,7 @@
           </article>
         </section>
 
+        <!-- Korte overzichten met een link naar de volledige pagina -->
         <section class="mt-5 grid gap-5 lg:grid-cols-2">
           <article class="kaart" data-reveal>
             <div class="flex items-center justify-between gap-4">
@@ -74,6 +80,7 @@
           </article>
         </section>
 
+        <!-- Spaardoelen met voortgang en maandbedrag -->
         <section class="kaart mt-5" data-reveal>
           <div class="flex items-center justify-between gap-4">
             <h2 class="kaart-titel">Spaardoelen</h2>

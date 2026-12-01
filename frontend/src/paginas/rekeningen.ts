@@ -12,13 +12,18 @@ import { leeg, REKENING_ICOON, REKENING_TYPE, ROL_TEKST } from '../ui/onderdelen
 import { toast } from '../ui/toast'
 import { bevestig, openFormulier, toonFout, veld, waarde, wisFouten } from '../ui/venster'
 
+// Lay-out opbouwen (menu, plusknop) en de aangemelde gebruiker ophalen
 const gebruiker = startPagina({ pagina: 'rekeningen', hoofdactie: { label: 'Rekening toevoegen', actie: () => formulier(null) } })
+// Alle data (alleen-lezen); wijzigen gebeurt via opslag.voegToe/wijzig/verwijder
 const data = opslag.alles
+/** Kort voor querySelector; het element bestaat zeker in de HTML van deze pagina. */
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
 
+/** Tekent het totaal over alle rekeningen en één kaart per rekening. */
 function teken(): void {
   const rekeningen = rekeningenVan(gebruiker.id, data)
   const totaal = rekeningen.reduce((s, r) => s + saldo(r, data), 0)
+  // Deel van het totaal dat voor spaardoelen gereserveerd is
   const vast = rekeningen.reduce((s, r) => s + gereserveerd(r.id, data), 0)
 
   $('#totaal').innerHTML = `
@@ -39,11 +44,13 @@ function teken(): void {
   activeerAnimaties()
 }
 
+/** HTML voor één rekening: saldo, beginsaldo, gereserveerd, vrij saldo, leden en knoppen. */
 function kaart(r: Rekening, i: number): string {
   const rol = rolOp(r.id, gebruiker.id, data)!
   const s = saldo(r, data)
   const vast = gereserveerd(r.id, data)
   const leden = data.rekening_leden.filter((l) => l.rekening_id === r.id)
+  // Alleen de eigenaar ziet de knoppen om te delen, wijzigen en verwijderen
   const eigenaar = rol === 'eigenaar'
   return `
     <article class="kaart flex flex-col gap-6" data-reveal style="--d:${i % 3}">
@@ -76,8 +83,10 @@ function kaart(r: Rekening, i: number): string {
     </article>`
 }
 
+// Eén klikhandler voor alle kaarten: wijzigen, delen of verwijderen
 $('#lijst').addEventListener('click', async (e) => {
   const doel = e.target as HTMLElement
+  // Leest het rekening-id uit het data-attribuut van de aangeklikte knop
   const id = (attr: string) => Number(doel.closest<HTMLElement>(`[data-${attr}]`)?.dataset[attr])
   if (doel.closest('[data-wijzig]')) formulier(opslag.zoek('rekeningen', id('wijzig')) ?? null)
   if (doel.closest('[data-delen]')) delen(id('delen'))
@@ -104,6 +113,7 @@ $('#lijst').addEventListener('click', async (e) => {
   }
 })
 
+/** Formulier om een rekening toe te voegen (bestaand = null) of te wijzigen. */
 function formulier(bestaand: Rekening | null): void {
   const type: RekeningType = bestaand?.type ?? 'zicht'
   openFormulier({
@@ -138,6 +148,7 @@ function formulier(bestaand: Rekening | null): void {
         opslag.wijzig('rekeningen', bestaand.id, { naam: naam.waarde, type: t, beginsaldo: begin.waarde })
         toast('Rekening gewijzigd')
       } else {
+        // Nieuwe rekening: de maker wordt automatisch eigenaar
         const nieuw = opslag.voegToe('rekeningen', { naam: naam.waarde, type: t, beginsaldo: begin.waarde, aangemaakt_op: new Date().toISOString() })
         opslag.zetLid(nieuw.id, gebruiker.id, 'eigenaar')
         toast('Rekening toegevoegd')
@@ -152,6 +163,7 @@ function formulier(bestaand: Rekening | null): void {
 function delen(rekeningId: number): void {
   const r = opslag.zoek('rekeningen', rekeningId)
   if (!r) return
+  // Eén keuzelijst per andere gebruiker, met de huidige rol vooraf gekozen
   const anderen = data.gebruikers.filter((g) => g.id !== gebruiker.id)
   openFormulier({
     titel: 'Rekening delen',
@@ -177,6 +189,7 @@ function delen(rekeningId: number): void {
           return false
         }
       }
+      // Alles in orde: rollen opslaan (lege keuze = toegang weghalen)
       for (const g of anderen) opslag.zetLid(r.id, g.id, (waarde(form, `rol-${g.id}`) || null) as LidRol | null)
       toast('Toegang bijgewerkt')
       teken()
@@ -185,5 +198,6 @@ function delen(rekeningId: number): void {
   })
 }
 
+// Startknop en eerste weergave
 $('#nieuwe-rekening').addEventListener('click', () => formulier(null))
 teken()

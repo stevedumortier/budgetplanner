@@ -4,6 +4,7 @@ import './regels.test'
 import './validatie.test'
 import { uitslagen } from './testkit'
 
+// Uitslagen tonen, met een kopregel telkens een nieuwe groep begint
 let vorigeGroep = ''
 for (const u of uitslagen) {
   if (u.groep !== vorigeGroep) {

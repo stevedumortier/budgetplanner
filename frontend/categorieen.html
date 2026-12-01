@@ -16,8 +16,10 @@
     <title>Categorieën · Centjes</title>
   </head>
   <body>
+    <!-- Lay-out: layout.ts voegt hier de zijbalk, de kopbalk en onderbalk voor gsm en de plusknop toe -->
     <div class="app-shell">
       <main class="pagina" id="inhoud">
+        <!-- Paginakop: titel, korte uitleg en de hoofdknop (op gsm vervangen door de plusknop) -->
         <header class="kop">
           <div data-reveal>
             <p class="eyebrow">05 — Categorieën</p>
@@ -27,6 +29,7 @@
           <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuwe-categorie"><i data-lucide="plus"></i>Categorie toevoegen</button>
         </header>
         <div class="grid gap-5 lg:grid-cols-2">
+          <!-- Twee lijsten die categorieen.ts vult: eigen categorieën en standaardcategorieën -->
           <section class="kaart" data-reveal aria-labelledby="kop-eigen">
             <h2 class="kaart-titel" id="kop-eigen">Eigen categorieën</h2>
             <p class="hint mt-1" id="telling-eigen"></p>

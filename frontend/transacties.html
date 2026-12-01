@@ -16,8 +16,10 @@
     <title>Transacties · Centjes</title>
   </head>
   <body>
+    <!-- Lay-out: layout.ts voegt hier de zijbalk, de kopbalk en onderbalk voor gsm en de plusknop toe -->
     <div class="app-shell">
       <main class="pagina" id="inhoud">
+        <!-- Paginakop: titel, korte uitleg en de hoofdknop (op gsm vervangen door de plusknop) -->
         <header class="kop">
           <div data-reveal>
             <p class="eyebrow">02 — Transacties</p>
@@ -27,6 +29,7 @@
           <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuwe-transactie"><i data-lucide="plus"></i>Transactie toevoegen</button>
         </header>
 
+        <!-- Filters: elke wijziging filtert meteen de lijst en wordt in de URL bewaard -->
         <section class="kaart !p-4 md:!p-6" aria-label="Zoeken en filteren" data-reveal>
           <form id="filters" class="grid gap-3 md:grid-cols-2 xl:grid-cols-6" role="search">
             <label class="relative xl:col-span-2">
@@ -50,9 +53,11 @@
               <input class="invoer px-3" type="date" name="tot" aria-label="Tot datum" title="Tot" />
             </div>
           </form>
+          <!-- Gekozen filters als labels die je één voor één kunt wissen -->
           <div id="actieve-filters" class="mt-4 flex flex-wrap items-center gap-2 empty:hidden"></div>
         </section>
 
+        <!-- Aantal, totalen en de lijst met transacties per maand (transacties.ts) -->
         <section class="mt-5" aria-live="polite">
           <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2 px-1">
             <p class="text-sm text-gedempt" id="aantal"></p>

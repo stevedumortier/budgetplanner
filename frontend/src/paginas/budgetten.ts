@@ -11,8 +11,11 @@ import { balk, budgetBadge, budgetKleur, leeg, opties, vulMaanden } from '../ui/
 import { toast } from '../ui/toast'
 import { bevestig, openFormulier, toonFout, veld, waarde, wisFouten } from '../ui/venster'
 
+// Lay-out opbouwen (menu, plusknop) en de aangemelde gebruiker ophalen
 const gebruiker = startPagina({ pagina: 'budgetten', hoofdactie: { label: 'Budget toevoegen', actie: () => formulier(null) } })
+// Alle data (alleen-lezen); wijzigen gebeurt via opslag.voegToe/wijzig/verwijder
 const data = opslag.alles
+/** Kort voor querySelector; het element bestaat zeker in de HTML van deze pagina. */
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
 
 /** Volgende maand ('YYYY-MM') om vooruit te plannen. */
@@ -21,9 +24,11 @@ function volgendeMaand(m: string): string {
   return mm === 12 ? `${j + 1}-01` : `${j}-${String(mm + 1).padStart(2, '0')}`
 }
 
+// Gekozen maand: uit de URL (?maand=2026-11), anders de standaardmaand
 let maand = new URLSearchParams(location.search).get('maand') ?? standaardMaand(gebruiker.id, data)
 const keuze = $<HTMLSelectElement>('#maand-keuze')
 
+/** Vult de maandkeuze: maanden met gegevens, volgende maand (vooruit plannen) en de gekozen maand. */
 function vulKeuze(): void {
   const maanden = new Set(beschikbareMaanden(gebruiker.id, data))
   maanden.add(volgendeMaand(maandVan(vandaag())))
@@ -31,6 +36,7 @@ function vulKeuze(): void {
   vulMaanden(keuze, [...maanden].sort().reverse(), maand)
 }
 
+// Andere maand gekozen: URL bijwerken (zonder herladen) en opnieuw tekenen
 keuze.addEventListener('change', () => {
   maand = keuze.value
   history.replaceState(null, '', `?maand=${maand}`)
@@ -56,12 +62,15 @@ function dagenOver(m: string): number | null {
   return laatste - d + 1
 }
 
+/** Tekent de samenvatting en de budgetkaarten van de gekozen maand. */
 function teken(): void {
   const budgetten = data.budgetten
     .filter((b) => b.gebruiker_id === gebruiker.id && maandVan(b.maand) === maand)
     .map((b) => ({ b, vb: budgetVerbruik(b, data), c: data.categorieen.find((c) => c.id === b.categorie_id)! }))
+    // Hoogste verbruik eerst
     .sort((x, y) => y.vb.procent - x.vb.procent)
 
+  // Drie samenvattende tegels: totaal budget, uitgegeven en aantal overschreden
   const totaal = budgetten.reduce((s, x) => s + x.b.limiet, 0)
   const uit = budgetten.reduce((s, x) => s + x.vb.uitgegeven, 0)
   const over = budgetten.filter((x) => x.vb.status === 'overschreden').length
@@ -76,6 +85,7 @@ function teken(): void {
       <p class="mt-2 text-xs text-gedempt md:text-sm">${onder}</p>
     </article>`).join('')
 
+  // Lijst met budgetkaarten, of een leeg scherm met een knop om te beginnen
   const dagen = dagenOver(maand)
   $('#lijst').innerHTML = budgetten.length === 0
     ? leeg(`Geen budgetten in ${maandNaam(maand)}`, 'Stel een limiet in per categorie. Vanaf 80 % waarschuwen we je.', { label: 'Budget toevoegen', id: 'leeg-toevoegen' })
@@ -108,6 +118,7 @@ function teken(): void {
   activeerAnimaties()
 }
 
+// Eén klikhandler voor alle kaarten (event delegation): wijzigen of verwijderen
 $('#lijst').addEventListener('click', async (e) => {
   const doel = e.target as HTMLElement
   const wijzig = doel.closest<HTMLElement>('[data-wijzig]')
@@ -130,6 +141,7 @@ $('#lijst').addEventListener('click', async (e) => {
   }
 })
 
+/** Formulier om een budget toe te voegen (bestaand = null) of te wijzigen. */
 function formulier(bestaand: Budget | null): void {
   openFormulier({
     titel: bestaand ? 'Budget wijzigen' : 'Nieuw budget',
@@ -143,6 +155,7 @@ function formulier(bestaand: Budget | null): void {
       </div>`,
     opslaan: (form) => {
       wisFouten(form)
+      // Alle velden valideren en elke fout bij het juiste veld tonen
       const categorie = v.keuze(waarde(form, 'categorie'), 'een categorie')
       const m = v.maand(waarde(form, 'maand'))
       const limiet = v.bedrag(waarde(form, 'limiet'), 'een limiet')
@@ -158,6 +171,7 @@ function formulier(bestaand: Budget | null): void {
         toonFout(form, 'categorie', `Je hebt al een budget voor deze categorie in ${maandNaam(m.waarde)}. Wijzig dat budget.`)
         return false
       }
+      // Opslaan en naar de maand van het budget springen
       const rij = { gebruiker_id: gebruiker.id, categorie_id: categorie.waarde, maand: m.waarde, limiet: limiet.waarde }
       if (bestaand) { opslag.wijzig('budgetten', bestaand.id, rij); toast('Budget gewijzigd') }
       else { opslag.voegToe('budgetten', rij); toast('Budget toegevoegd') }
@@ -170,6 +184,7 @@ function formulier(bestaand: Budget | null): void {
   })
 }
 
+// Startknop en eerste weergave
 $('#nieuw-budget').addEventListener('click', () => formulier(null))
 vulKeuze()
 teken()

@@ -4,6 +4,7 @@
 // en een lijst met een voorbeeldvenster dat meewisselt.
 // Alles respecteert prefers-reduced-motion; alle scrollwerk loopt via één passieve listener.
 
+/** true als de gebruiker in het besturingssysteem minder beweging gevraagd heeft. */
 export const geenBeweging = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // ---------- Letters splitsen ----------
@@ -13,6 +14,7 @@ export const geenBeweging = (): boolean => matchMedia('(prefers-reduced-motion: 
  * Schermlezers lezen de oorspronkelijke tekst via aria-label.
  */
 export function splitLetters(el: HTMLElement): HTMLElement[] {
+  // Al eerder gesplitst: de bestaande letters teruggeven
   if (el.dataset.gesplitst) return [...el.querySelectorAll<HTMLElement>('.letter')]
   el.dataset.gesplitst = '1'
 
@@ -25,6 +27,7 @@ export function splitLetters(el: HTMLElement): HTMLElement[] {
   const label = tekens.map((t) => t.teken).join('').replace(/\s+/g, ' ').trim()
   el.setAttribute('aria-label', label)
 
+  // Nieuwe opbouw: woord-spans met daarin letter-spans; verborgen voor schermlezers (die lezen aria-label)
   const binnen = document.createElement('span')
   binnen.setAttribute('aria-hidden', 'true')
   const letters: HTMLElement[] = []
@@ -33,11 +36,13 @@ export function splitLetters(el: HTMLElement): HTMLElement[] {
   let groepBron: Element | null = null
 
   for (const { teken, omhulsel } of tekens) {
+    // Spatie: huidig woord afsluiten
     if (/\s/.test(teken)) {
       if (woord) binnen.append(' ')
       woord = null
       continue
     }
+    // Eerste letter van een nieuw woord
     if (!woord) {
       woord = document.createElement('span')
       woord.className = 'woord'
@@ -58,6 +63,7 @@ export function splitLetters(el: HTMLElement): HTMLElement[] {
     const letter = document.createElement('span')
     letter.className = 'letter'
     letter.textContent = teken
+    // --t = volgnummer, gebruikt in CSS voor de vertraging per letter
     letter.style.setProperty('--t', String(letters.length))
     groep.append(letter)
     letters.push(letter)
@@ -73,6 +79,7 @@ export function animeerTitels(root: ParentNode = document): void {
 
 // ---------- Hero ----------
 
+/** Tekens die kort getoond worden tijdens het 'doortellen'. */
 const SCRAMBLE = '0123456789€%'
 /** Parallax per letter: elke letter schuift met een eigen snelheid omhoog, zodat het woord bij het scrollen uiteenvalt. */
 const SNELHEID = [-0.1, -0.32, -0.18, -0.4, -0.14, -0.28, -0.22]
@@ -90,9 +97,11 @@ export function hero(titel: HTMLElement): void {
 
   // Doortellen: pas als het lettertype geladen is (anders meten we verkeerde breedtes)
   document.fonts.ready.then(() => {
+    // Lettertype kwam te laat: dan het doortellen overslaan
     if (performance.now() - begin > 500) return
     for (const [i, letter] of letters.entries()) {
       const echt = letter.textContent!
+      // Breedte vastzetten zodat het woord niet verspringt terwijl de tekens wisselen
       letter.style.width = `${letter.getBoundingClientRect().width}px`
       const stop = begin + 250 + i * 70 + 380
       const tik = () => {
@@ -110,6 +119,7 @@ export function hero(titel: HTMLElement): void {
 
   opScroll(() => {
     const rect = titel.getBoundingClientRect()
+    // Alleen rekenen als de titel (ongeveer) in beeld is; verschuiving groeit met de scrollafstand
     if (rect.bottom < -200 || rect.top > innerHeight) return
     const afstand = Math.min(scrollY, innerHeight)
     letters.forEach((letter, i) => {
@@ -125,6 +135,7 @@ export function vulWoorden(el: HTMLElement): void {
   const woorden: HTMLElement[] = []
   for (const knoop of [...el.childNodes]) {
     const omhulsel = knoop instanceof Element ? knoop : null
+    // Tekst opsplitsen in woorden (spaties blijven bewaard), met behoud van opmaak zoals <em>
     const delen = (knoop.textContent ?? '').split(/(\s+)/)
     const fragment = document.createDocumentFragment()
     for (const deel of delen) {
@@ -144,6 +155,7 @@ export function vulWoorden(el: HTMLElement): void {
   }
   if (geenBeweging()) { woorden.forEach((w) => w.classList.add('aan')); return }
 
+  // Alleen de DOM aanpassen als het aantal oplichtende woorden verandert
   let vorige = -1
   opScroll(() => {
     const rect = el.getBoundingClientRect()
@@ -170,6 +182,7 @@ export function proces(el: HTMLElement): void {
   }
   opScroll(() => {
     const rect = el.getBoundingClientRect()
+    // De lijn is gevuld tot op 60 % van de schermhoogte
     const punt = innerHeight * 0.6
     const p = Math.min(1, Math.max(0, (punt - rect.top) / rect.height))
     lijn.style.transform = `scaleY(${p.toFixed(4)})`
@@ -184,6 +197,7 @@ export function functieLijst(el: HTMLElement): void {
   const items = [...el.querySelectorAll<HTMLButtonElement>('.functie')]
   const vensters = [...el.querySelectorAll<HTMLElement>('.voorbeeld')]
   let actief = -1
+  // Maakt item i actief en toont het bijhorende voorbeeld; de andere worden onbereikbaar (inert)
   const zet = (i: number) => {
     if (i === actief) return
     actief = i
@@ -194,6 +208,7 @@ export function functieLijst(el: HTMLElement): void {
     })
   }
   items.forEach((item, i) => {
+    // Muis: bij hover; toetsenbord: bij focus; aanraakscherm: bij tikken
     item.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') zet(i) })
     item.addEventListener('focus', () => zet(i))
     item.addEventListener('click', () => zet(i))
@@ -203,14 +218,17 @@ export function functieLijst(el: HTMLElement): void {
 
 // ---------- Eén gedeelde scrolllus ----------
 
+/** Alle functies die bij scrollen moeten lopen, en of er al een frame gepland is. */
 const taken: (() => void)[] = []
 let gepland = false
 
+/** Voert alle scrolltaken uit (één keer per frame). */
 function draai(): void {
   gepland = false
   for (const taak of taken) taak()
 }
 
+/** Plant een uitvoering voor het volgende frame, als dat nog niet gebeurd is. */
 function plan(): void {
   if (gepland) return
   gepland = true
@@ -220,9 +238,11 @@ function plan(): void {
 /** Voert een taak uit bij scrollen en herschalen, hoogstens één keer per frame. */
 export function opScroll(taak: () => void): void {
   if (taken.length === 0) {
+    // De listeners worden pas toegevoegd bij de eerste taak
     addEventListener('scroll', plan, { passive: true })
     addEventListener('resize', plan, { passive: true })
   }
   taken.push(taak)
+  // Meteen één keer uitvoeren voor de beginpositie
   plan()
 }

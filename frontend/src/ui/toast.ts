@@ -2,11 +2,16 @@
 import { esc } from './format'
 import { icoon, tekenIconen } from './iconen'
 
+/** Soort melding: bepaalt icoon en kleur. */
 type Soort = 'gelukt' | 'fout' | 'info'
 
 const ICOON: Record<Soort, string> = { gelukt: 'circle-check', fout: 'circle-x', info: 'info' }
 const KLEUR: Record<Soort, string> = { gelukt: 'text-ok', fout: 'text-fout', info: 'text-amber' }
 
+/**
+ * De container voor alle meldingen; wordt bij de eerste melding aangemaakt.
+ * aria-live laat schermlezers de melding voorlezen.
+ */
 function houder(): HTMLElement {
   let el = document.querySelector<HTMLElement>('.toasts')
   if (!el) {
@@ -19,6 +24,7 @@ function houder(): HTMLElement {
   return el
 }
 
+/** Toont een melding die na ongeveer 4 seconden vanzelf verdwijnt. */
 export function toast(tekst: string, soort: Soort = 'gelukt'): void {
   const el = document.createElement('div')
   el.className = 'toast'
@@ -26,6 +32,7 @@ export function toast(tekst: string, soort: Soort = 'gelukt'): void {
   houder().append(el)
   tekenIconen(el)
   setTimeout(() => {
+    // Uitfaden via CSS-animatie, daarna het element weghalen
     el.classList.add('weg')
     el.addEventListener('animationend', () => el.remove(), { once: true })
     // Zonder animatie (reduced motion) toch verwijderen

@@ -99,6 +99,7 @@ LEFT JOIN transacties t ON r.id IN (t.rekening_id, t.naar_rekening_id)
 LEFT JOIN categorieen c ON c.id = t.categorie_id
 GROUP BY r.id;
 
+-- Resultaat van de view tonen: het saldo van elke rekening
 SELECT * FROM rekening_saldo ORDER BY id;
 
 

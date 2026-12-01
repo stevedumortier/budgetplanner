@@ -16,6 +16,7 @@ const blokkeerWeergave: Plugin = {
   },
 }
 
+// Tailwind als Vite-plugin; elke HTML-pagina is een apart startpunt van de build
 export default defineConfig({
   plugins: [tailwindcss(), blokkeerWeergave],
   build: {

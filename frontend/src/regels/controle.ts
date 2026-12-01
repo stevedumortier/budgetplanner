@@ -5,6 +5,7 @@ import {
   budgetStatus, gereserveerd, magBewerken, maandVan, rolOp, rond, saldo, uitgegevenVoor,
 } from './berekeningen'
 
+/** Melding die het opslaan niet tegenhoudt, maar wel om bevestiging vraagt. */
 export interface Waarschuwing {
   soort: 'budget-opgelet' | 'budget-overschreden' | 'spaardoel'
   tekst: string
@@ -27,11 +28,13 @@ export function controleerTransactie(
     return mislukt('Je mag op deze rekening geen transacties toevoegen. Vraag de eigenaar om je bewerker te maken.')
   }
 
+  // Overboeking: doelrekening moet anders zijn en de gebruiker moet er ook op mogen schrijven
   if (nieuw.naar_rekening_id !== null) {
     if (nieuw.naar_rekening_id === nieuw.rekening_id) return mislukt('Kies een andere rekening om naar over te boeken.')
     if (!magBewerken(rolOp(nieuw.naar_rekening_id, nieuw.betaald_door, data))) {
       return mislukt('Je mag alleen overboeken naar een rekening waar je eigenaar of bewerker van bent.')
     }
+  // Inkomst of uitgave: de categorie moet bestaan en standaard of van de gebruiker zelf zijn
   } else {
     const categorie = data.categorieen.find((c) => c.id === nieuw.categorie_id)
     if (!categorie) return mislukt('Kies een categorie.')
@@ -61,6 +64,7 @@ export function controleerTransactie(
     )
     const categorie = data.categorieen.find((c) => c.id === nieuw.categorie_id)
     if (budget && categorie?.type === 'uitgave') {
+      // Uitgegeven bedrag in die maand INCLUSIEF deze transactie
       const na = uitgegevenVoor(nieuw.betaald_door, budget.categorie_id, maand, naOpslaan)
       const procent = Math.round((na / budget.limiet) * 100)
       const status = budgetStatus(na, budget.limiet)
@@ -151,5 +155,6 @@ export function isEigenaar(rekeningId: number, gebruikerId: number, data: Readon
   return rolOp(rekeningId, gebruikerId, data) === 'eigenaar'
 }
 
+/** Bedrag als euro (hier lokaal, zodat de regels niet afhangen van de UI-map). */
 const euro = (x: number): string =>
   new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' }).format(x)

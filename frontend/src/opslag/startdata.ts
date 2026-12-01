@@ -2,11 +2,14 @@
 // (gegenereerd uit dat script, zodat app en database dezelfde cijfers tonen).
 import type { Data } from '../models/types'
 
+/** Beginsituatie van de app; ook gebruikt door 'Testdata herstellen'. */
 export const startdata: Data = {
+  // Twee testgebruikers: Lotte (beheerder) en Jonas (gebruiker)
   gebruikers: [
     { id: 1, naam: "Lotte Peeters", email: "lotte@voorbeeld.be", rol: "beheerder", aangemaakt_op: "2026-08-01T09:00:00.000Z" },
     { id: 2, naam: "Jonas Maes", email: "jonas@voorbeeld.be", rol: "gebruiker", aangemaakt_op: "2026-08-01T09:00:00.000Z" },
   ],
+  // Zicht-, spaar- en cashrekeningen; het huidige saldo wordt berekend
   rekeningen: [
     { id: 1, naam: "Zichtrekening Lotte", type: "zicht", beginsaldo: 850.0, aangemaakt_op: "2026-08-01T09:00:00.000Z" },
     { id: 2, naam: "Spaarrekening Lotte", type: "spaar", beginsaldo: 2500.0, aangemaakt_op: "2026-08-01T09:00:00.000Z" },
@@ -15,6 +18,7 @@ export const startdata: Data = {
     { id: 5, naam: "Gezamenlijke rekening", type: "zicht", beginsaldo: 400.0, aangemaakt_op: "2026-08-01T09:00:00.000Z" },
     { id: 6, naam: "Portemonnee Jonas", type: "cash", beginsaldo: 60.0, aangemaakt_op: "2026-08-01T09:00:00.000Z" },
   ],
+  // Wie toegang heeft tot welke rekening; rekening 2 en 5 worden gedeeld
   rekening_leden: [
     { rekening_id: 1, gebruiker_id: 1, rol: "eigenaar" },
     { rekening_id: 2, gebruiker_id: 1, rol: "eigenaar" },
@@ -25,6 +29,7 @@ export const startdata: Data = {
     { rekening_id: 5, gebruiker_id: 2, rol: "bewerker" },
     { rekening_id: 6, gebruiker_id: 2, rol: "eigenaar" },
   ],
+  // gebruiker_id null = standaardcategorie, anders een eigen categorie
   categorieen: [
     { id: 1, gebruiker_id: null, naam: "Loon", type: "inkomst", kleur: "#22C55E" },
     { id: 2, gebruiker_id: null, naam: "Boodschappen", type: "uitgave", kleur: "#F59E0B" },
@@ -39,10 +44,12 @@ export const startdata: Data = {
     { id: 11, gebruiker_id: 2, naam: "Gaming", type: "uitgave", kleur: "#A855F7" },
     { id: 12, gebruiker_id: 2, naam: "Huisdier", type: "uitgave", kleur: "#EAB308" },
   ],
+  // Jonas heeft 'Wonen' en 'Kleding' uitgezet
   inactieve_categorieen: [
     { gebruiker_id: 2, categorie_id: 3 },
     { gebruiker_id: 2, categorie_id: 8 },
   ],
+  // Inkomsten, uitgaven en overboekingen van augustus tot november 2026
   transacties: [
     { id: 1, rekening_id: 1, betaald_door: 1, categorie_id: 1, naar_rekening_id: null, bedrag: 1650.0, datum: "2026-08-01", omschrijving: "Loon augustus" },
     { id: 2, rekening_id: 3, betaald_door: 2, categorie_id: 1, naar_rekening_id: null, bedrag: 1480.0, datum: "2026-08-01", omschrijving: "Loon augustus" },
@@ -141,6 +148,7 @@ export const startdata: Data = {
     { id: 95, rekening_id: 1, betaald_door: 1, categorie_id: 8, naar_rekening_id: null, bedrag: 94.99, datum: "2026-11-27", omschrijving: "Sneakers" },
     { id: 96, rekening_id: 3, betaald_door: 2, categorie_id: 11, naar_rekening_id: null, bedrag: 59.99, datum: "2026-11-28", omschrijving: "Nieuwe game" },
   ],
+  // Maandlimieten per gebruiker en categorie
   budgetten: [
     { id: 1, gebruiker_id: 1, categorie_id: 2, maand: "2026-09-01", limiet: 150.0 },
     { id: 2, gebruiker_id: 1, categorie_id: 5, maand: "2026-09-01", limiet: 100.0 },
@@ -168,6 +176,7 @@ export const startdata: Data = {
     { id: 24, gebruiker_id: 2, categorie_id: 11, maand: "2026-11-01", limiet: 65.0 },
     { id: 25, gebruiker_id: 2, categorie_id: 4, maand: "2026-11-01", limiet: 120.0 },
   ],
+  // Spaardoelen met hun rekening en deadline
   spaardoelen: [
     { id: 1, gebruiker_id: 1, rekening_id: 2, naam: "Citytrip Barcelona", doelbedrag: 900.0, deadline: "2027-04-30", aangemaakt_op: "2026-08-01T09:00:00.000Z" },
     { id: 2, gebruiker_id: 1, rekening_id: 2, naam: "Nieuwe laptop", doelbedrag: 1200.0, deadline: "2027-08-31", aangemaakt_op: "2026-08-01T09:00:00.000Z" },
@@ -175,6 +184,7 @@ export const startdata: Data = {
     { id: 4, gebruiker_id: 2, rekening_id: 4, naam: "Nieuwe fiets", doelbedrag: 400.0, deadline: "2026-12-31", aangemaakt_op: "2026-08-01T09:00:00.000Z" },
     { id: 5, gebruiker_id: 1, rekening_id: 2, naam: "Noodfonds", doelbedrag: 2000.0, deadline: "2027-12-31", aangemaakt_op: "2026-08-01T09:00:00.000Z" },
   ],
+  // Bedragen die aan de spaardoelen toegewezen zijn
   spaardoel_stortingen: [
     { id: 1, spaardoel_id: 1, bedrag: 100.0, datum: "2026-09-05" },
     { id: 2, spaardoel_id: 1, bedrag: 100.0, datum: "2026-10-05" },

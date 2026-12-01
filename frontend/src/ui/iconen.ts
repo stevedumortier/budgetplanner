@@ -5,6 +5,7 @@ import {
   ShieldCheck, Tags, Target, Trash2, TriangleAlert, User, Users, Wallet, X,
 } from 'lucide'
 
+// Lijst die createIcons gebruikt om namen als 'piggy-bank' op te zoeken
 const iconen = {
   ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, Banknote, Check, ChevronDown, CircleCheck, CircleX,
   Info, Landmark, LayoutDashboard, LogOut, Pencil, PiggyBank, Plus, RotateCcw, Search,

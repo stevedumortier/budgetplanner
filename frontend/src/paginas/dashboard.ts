@@ -15,37 +15,47 @@ import {
   balk, budgetBadge, budgetKleur, doelBadge, doelKleur, REKENING_ICOON, REKENING_TYPE, ROL_TEKST, tegel, vulMaanden,
 } from '../ui/onderdelen'
 
+// Chart.js: alleen de onderdelen registreren die we gebruiken (kleinere bundel), plus kleuren in de huisstijl
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, DoughnutController, ArcElement, Tooltip)
 Chart.defaults.color = '#9a958d'
 Chart.defaults.font.family = 'Inter, system-ui, sans-serif'
 Chart.defaults.borderColor = '#262626'
 
+// Lay-out opbouwen (menu, plusknop) en de aangemelde gebruiker ophalen
 const gebruiker = startPagina({ pagina: 'dashboard' })
+// Alle data (alleen-lezen); wijzigen gebeurt via opslag.voegToe/wijzig/verwijder
 const data = opslag.alles
+/** Kort voor querySelector; het element bestaat zeker in de HTML van deze pagina. */
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
 
 const params = new URLSearchParams(location.search)
+// Gekozen maand: uit de URL (?maand=2026-11), anders de standaardmaand
 let maand = params.get('maand') ?? standaardMaand(gebruiker.id, data)
 
 $('#voornaam').textContent = gebruiker.naam.split(' ')[0]
 const keuze = $<HTMLSelectElement>('#maand-keuze')
 vulMaanden(keuze, beschikbareMaanden(gebruiker.id, data), maand)
+// Andere maand gekozen: URL bijwerken (zonder herladen) en alles opnieuw tekenen
 keuze.addEventListener('change', () => {
   maand = keuze.value
   history.replaceState(null, '', `?maand=${maand}`)
   teken()
 })
 
+// Bewaard zodat we de oude grafiek kunnen opruimen voor we een nieuwe tekenen
 let staafGrafiek: Chart | undefined
 let donutGrafiek: Chart | undefined
 
+/** Tekent het volledige dashboard voor de gekozen maand. */
 function teken(): void {
   $('#maand-label').textContent = maandNaam(maand)
   const rekeningen = rekeningenVan(gebruiker.id, data)
+  // Budgetten van deze maand, hoogste verbruik eerst
   const budgetten = data.budgetten
     .filter((b) => b.gebruiker_id === gebruiker.id && b.maand.startsWith(maand))
     .map((b) => ({ budget: b, verbruik: budgetVerbruik(b, data), categorie: data.categorieen.find((c) => c.id === b.categorie_id)! }))
     .sort((a, b) => b.verbruik.procent - a.verbruik.procent)
+  // Spaardoelen van de gebruiker met hun planning
   const doelen = data.spaardoelen
     .filter((s) => s.gebruiker_id === gebruiker.id)
     .map((doel) => ({ doel, planning: spaardoelPlanning(doel, data) }))
@@ -80,6 +90,7 @@ function teken(): void {
   const dezeMaand = totalen.find((t) => t.maand === maand) ?? { maand, inkomsten: 0, uitgaven: 0 }
   const gespaard = doelen.reduce((som, d) => som + d.planning.gespaard, 0)
   const doelTotaal = doelen.reduce((som, d) => som + d.doel.doelbedrag, 0)
+  // Positief = er bleef geld over deze maand
   const verschil = dezeMaand.inkomsten - dezeMaand.uitgaven
   $('#tegels').innerHTML = [
     tegel('Saldo', totaalSaldo, `over ${rekeningen.length} rekeningen`, 'landmark', 0),
@@ -91,6 +102,7 @@ function teken(): void {
   ].join('')
 
   // ---------- Grafiek: inkomsten vs uitgaven ----------
+  // De gekozen maand krijgt een lichtere kleur; klikken op een staaf kiest die maand
   staafGrafiek?.destroy()
   staafGrafiek = new Chart($<HTMLCanvasElement>('#grafiek-maanden'), {
     type: 'bar',
@@ -124,6 +136,7 @@ function teken(): void {
   })
 
   // ---------- Grafiek: uitgaven per categorie ----------
+  // Uitgaven per categorie, grootste eerst; de legende toont de top 6
   const perCategorie = Object.entries(uitgavenPerCategorie(gebruiker.id, maand, data))
     .map(([id, bedrag]) => ({ categorie: data.categorieen.find((c) => c.id === Number(id))!, bedrag }))
     .sort((a, b) => b.bedrag - a.bedrag)
@@ -168,6 +181,7 @@ function teken(): void {
 
   // ---------- Rekeningen ----------
   $('#rekeningen-lijst').innerHTML = rekeningen.map((r) => {
+    // Bedrag op deze rekening dat voor spaardoelen gereserveerd is
     const voorDoelen = gereserveerd(r.id, data)
     return `
       <li class="flex items-center gap-4 py-4">
@@ -200,6 +214,7 @@ function teken(): void {
   activeerAnimaties()
 }
 
+/** HTML voor een melding bovenaan het dashboard, met een knop naar de juiste pagina. */
 function melding(soort: 'fout' | 'opgelet', titel: string, tekst: string, link: string, knop: string): string {
   return `
     <div class="melding-${soort}" data-reveal>

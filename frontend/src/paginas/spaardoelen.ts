@@ -13,13 +13,19 @@ import { toast } from '../ui/toast'
 import { bevestig, openFormulier, toonFout, veld, waarde, wisFouten } from '../ui/venster'
 import { vandaag } from '../regels/berekeningen'
 
+// Lay-out opbouwen (menu, plusknop) en de aangemelde gebruiker ophalen
 const gebruiker = startPagina({ pagina: 'spaardoelen', hoofdactie: { label: 'Spaardoel toevoegen', actie: () => formulier(null) } })
+// Alle data (alleen-lezen); wijzigen gebeurt via opslag.voegToe/wijzig/verwijder
 const data = opslag.alles
+/** Kort voor querySelector; het element bestaat zeker in de HTML van deze pagina. */
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
 
+/** Spaardoelen van de gebruiker, eerstvolgende deadline eerst. */
 const mijnDoelen = () => data.spaardoelen.filter((s) => s.gebruiker_id === gebruiker.id).sort((a, b) => a.deadline.localeCompare(b.deadline))
+/** Rekeningen waarop de gebruiker mag schrijven (eigenaar of bewerker). */
 const spaarRekeningen = () => rekeningenVan(gebruiker.id, data).filter((r) => magBewerken(rolOp(r.id, gebruiker.id, data)))
 
+/** Tekent de samenvatting en één grote kaart per spaardoel, met de lijst van stortingen. */
 function teken(): void {
   const doelen = mijnDoelen().map((doel) => ({ doel, p: spaardoelPlanning(doel, data) }))
   const gespaard = doelen.reduce((s, d) => s + d.p.gespaard, 0)
@@ -37,6 +43,7 @@ function teken(): void {
       <p class="mt-2 text-xs text-gedempt md:text-sm">${onder}</p>
     </article>`).join('')
 
+  // Kaarten stapelen tijdens het scrollen (stapel-kaart, --i = volgorde)
   $('#lijst').innerHTML = doelen.length === 0
     ? leeg('Nog geen spaardoelen', 'Kies iets waarvoor je spaart, een bedrag en een deadline. Wij rekenen uit hoeveel je per maand opzij moet zetten.', { label: 'Spaardoel toevoegen', id: 'leeg-toevoegen' })
     : doelen.map(({ doel, p }, i) => {
@@ -92,6 +99,7 @@ function teken(): void {
   activeerAnimaties()
 }
 
+// Eén klikhandler voor alle kaarten: wijzigen, storting toevoegen of verwijderen
 $('#lijst').addEventListener('click', async (e) => {
   const doel = e.target as HTMLElement
   const knop = doel.closest<HTMLElement>('[data-wijzig], [data-verwijder], [data-storting]')
@@ -116,8 +124,10 @@ $('#lijst').addEventListener('click', async (e) => {
   }
 })
 
+/** Formulier om een spaardoel toe te voegen (bestaand = null) of te wijzigen. */
 function formulier(bestaand: Spaardoel | null): void {
   const rekeningen = spaarRekeningen()
+  // Standaardrekening: de huidige, anders de eerste spaarrekening, anders de eerste rekening
   const standaard = bestaand?.rekening_id ?? rekeningen.find((r) => r.type === 'spaar')?.id ?? rekeningen[0]?.id ?? null
   openFormulier({
     titel: bestaand ? 'Spaardoel wijzigen' : 'Nieuw spaardoel',
@@ -134,6 +144,7 @@ function formulier(bestaand: Spaardoel | null): void {
       <p id="plan" class="hidden rounded-xl border border-rand bg-achtergrond px-4 py-3 text-sm"></p>`,
     bijOpenen: (form) => {
       const plan = form.querySelector<HTMLElement>('#plan')!
+      // Live berekening van het maandbedrag zodra doelbedrag en deadline geldig zijn
       const toon = () => {
         const b = v.bedrag(waarde(form, 'doelbedrag'))
         const d = v.deadlineInToekomst(waarde(form, 'deadline'))
@@ -163,6 +174,7 @@ function formulier(bestaand: Spaardoel | null): void {
       if (!rekening.ok) toonFout(form, 'rekening', rekening.fout)
       if (!naam.ok || !bedrag.ok || !deadline.ok || !rekening.ok) return false
 
+      // Bij een nieuw doel komen ook de eigenaar en de aanmaakdatum erbij
       const rij = { naam: naam.waarde, doelbedrag: bedrag.waarde, deadline: deadline.waarde, rekening_id: rekening.waarde }
       if (bestaand) { opslag.wijzig('spaardoelen', bestaand.id, rij); toast('Spaardoel gewijzigd') }
       else { opslag.voegToe('spaardoelen', { ...rij, gebruiker_id: gebruiker.id, aangemaakt_op: new Date().toISOString() }); toast('Spaardoel toegevoegd') }
@@ -172,10 +184,12 @@ function formulier(bestaand: Spaardoel | null): void {
   })
 }
 
+/** Formulier om geld aan een spaardoel toe te wijzen, eventueel met een overboeking vanaf een andere rekening. */
 function storting(doel: Spaardoel): void {
   const rekening = data.rekeningen.find((r) => r.id === doel.rekening_id)!
   const p = spaardoelPlanning(doel, data)
   const vrij = vrijSaldo(rekening, data)
+  // Voorgesteld bedrag: het maandbedrag, of bij achterstand alles wat nog ontbreekt
   const voorstel = p.perMaand ?? (p.status === 'achterstand' ? rond(doel.doelbedrag - p.gespaard) : null)
   // Van welke rekening komt het geld? De spaarrekening zelf (alleen reserveren) of een andere rekening (overboeking + storting)
   const bronnen = spaarRekeningen()
@@ -197,6 +211,7 @@ function storting(doel: Spaardoel): void {
         p.perMaand !== null ? `Voorstel: ${euro(p.perMaand)}, je maandbedrag.` : voorstel !== null ? `Voorstel: ${euro(voorstel)}, wat nog ontbreekt.` : '')}
       ${veld('datum', 'Datum', `<input class="invoer" type="date" name="datum" max="${vandaag()}" value="${vandaag()}" />`)}`,
     bijOpenen: (form) => {
+      // Uitleg onder de keuzelijst aanpassen aan de gekozen bronrekening
       form.querySelector('[name=bron]')!.addEventListener('change', () => {
         form.querySelector('[data-bron-uitleg]')!.innerHTML = bronTekst(Number(waarde(form, 'bron')))
       })
@@ -231,6 +246,7 @@ function storting(doel: Spaardoel): void {
         }
         opslag.voegToe('transacties', overboeking)
       }
+      // De storting zelf: reserveert het bedrag op de spaarrekening
       opslag.voegToe('spaardoel_stortingen', { spaardoel_id: doel.id, bedrag: bedrag.waarde, datum: dag.waarde })
       const na = spaardoelPlanning(doel, data)
       toast(na.status === 'gehaald' ? `Doel ${doel.naam} gehaald!` : `${euro(bedrag.waarde)} gestort voor ${doel.naam}`)
@@ -240,5 +256,6 @@ function storting(doel: Spaardoel): void {
   })
 }
 
+// Startknop en eerste weergave
 $('#nieuw-doel').addEventListener('click', () => formulier(null))
 teken()

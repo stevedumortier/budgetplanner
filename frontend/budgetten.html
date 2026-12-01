@@ -16,8 +16,10 @@
     <title>Budgetten · Centjes</title>
   </head>
   <body>
+    <!-- Lay-out: layout.ts voegt hier de zijbalk, de kopbalk en onderbalk voor gsm en de plusknop toe -->
     <div class="app-shell">
       <main class="pagina" id="inhoud">
+        <!-- Paginakop: titel, korte uitleg en de hoofdknop (op gsm vervangen door de plusknop) -->
         <header class="kop">
           <div data-reveal>
             <p class="eyebrow">03 — Budgetten</p>
@@ -25,10 +27,12 @@
             <p class="ondertitel">Een limiet per categorie per maand. Vanaf 80 % waarschuwen we je, boven 100 % vragen we bevestiging.</p>
           </div>
           <div class="flex flex-col gap-3 sm:flex-row sm:items-end" data-reveal style="--d: 1">
+            <!-- Maandkeuze: budgetten.ts vult de maanden in -->
             <label class="veld sm:w-56"><span class="label">Maand</span><select class="invoer" id="maand-keuze"></select></label>
             <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuw-budget"><i data-lucide="plus"></i>Budget toevoegen</button>
           </div>
         </header>
+        <!-- Drie tegels (budget, uitgegeven, over budget) en de budgetkaarten worden door budgetten.ts getekend -->
         <section id="samenvatting" class="mb-5 grid grid-cols-3 gap-3 md:gap-5"></section>
         <section id="lijst" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-live="polite"></section>
       </main>

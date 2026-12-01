@@ -3,16 +3,20 @@ import type {
   Budget, Categorie, Data, Gebruiker, InactieveCategorie, Rekening, RekeningLid, Spaardoel, Storting, Transactie,
 } from '../models/types'
 
+// Kleine bouwstenen voor de controles hieronder
 type Obj = Record<string, unknown>
 
 const isObject = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x)
 const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
 const isStr = (x: unknown): x is string => typeof x === 'string'
 const isNumOfNull = (x: unknown): boolean => x === null || isNum(x)
+/** Is x één van de toegelaten tekstwaarden (zoals een CHECK-constraint)? */
 const isEen = <T extends string>(x: unknown, opties: readonly T[]): x is T =>
   isStr(x) && (opties as readonly string[]).includes(x)
+/** Tekst in de vorm 'YYYY-MM-DD'. */
 const isDatum = (x: unknown): x is string => isStr(x) && /^\d{4}-\d{2}-\d{2}$/.test(x)
 
+// Eén guard per tabel: controleert elk veld en zijn type
 export const isGebruiker = (x: unknown): x is Gebruiker =>
   isObject(x) && isNum(x.id) && isStr(x.naam) && isStr(x.email) &&
   isEen(x.rol, ['gebruiker', 'beheerder'] as const) && isStr(x.aangemaakt_op)
@@ -48,6 +52,7 @@ export const isSpaardoel = (x: unknown): x is Spaardoel =>
 export const isStorting = (x: unknown): x is Storting =>
   isObject(x) && isNum(x.id) && isNum(x.spaardoel_id) && isNum(x.bedrag) && isDatum(x.datum)
 
+/** Is x een array waarvan ELK element de guard doorstaat? */
 const isLijst = <T>(x: unknown, guard: (y: unknown) => y is T): x is T[] =>
   Array.isArray(x) && x.every(guard)
 

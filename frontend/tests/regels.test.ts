@@ -47,6 +47,7 @@ function basis(): Data {
 const uitgave = (bedrag: number, rekening_id = 1, categorie_id = 1): NieuweTransactie => ({
   rekening_id, betaald_door: 1, categorie_id, naar_rekening_id: null, bedrag, datum: '2026-11-20', omschrijving: 'Test',
 })
+/** Alleen de soorten waarschuwingen van een gelukte controle, bv. ['budget-opgelet']. */
 const soorten = (r: ReturnType<typeof controleerTransactie>) => gelukt(r).map((w) => w.soort)
 
 // ---------------------------------------------------------------------
@@ -232,6 +233,7 @@ groep('Categorieën aan/uit per gebruiker', () => {
 // ---------------------------------------------------------------------
 groep('Frontend rekent zoals de database (startdata = 02_testdata.sql)', () => {
   const d = startdata
+  // Rekening uit de startdata opzoeken op id
   const rekening = (id: number) => d.rekeningen.find((r) => r.id === id)!
   test('Q4: saldo gedeelde rekening = € 240,55', () => gelijk(saldo(rekening(5), d), 240.55))
   test('Q4: saldo portemonnee = € 183,10', () => gelijk(saldo(rekening(6), d), 183.1))

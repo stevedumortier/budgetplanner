@@ -11,8 +11,10 @@ import { toonFout, wisFouten, waarde } from '../ui/venster'
 /** Fictief testwachtwoord – staat bewust in de code, want aanmelden is gesimuleerd. */
 const TESTWACHTWOORD = 'wachtwoord'
 
+// Al aangemeld: meteen door naar het dashboard
 if (huidigeGebruiker()) location.replace('/dashboard.html')
 
+/** 'Lotte Peeters' -> 'Lotte': aanmelden gebeurt met de voornaam. */
 const voornaam = (naam: string) => naam.split(' ')[0]
 
 // Snelkeuze: klik op een account om de naam in te vullen
@@ -35,6 +37,7 @@ accounts.addEventListener('click', (e) => {
   form.querySelector<HTMLInputElement>('[name=wachtwoord]')!.focus()
 })
 
+// Aanmelden: naam en wachtwoord controleren, fouten tonen bij het juiste veld
 form.addEventListener('submit', (e) => {
   e.preventDefault()
   wisFouten(form)
@@ -42,12 +45,14 @@ form.addEventListener('submit', (e) => {
   const wachtwoord = waarde(form, 'wachtwoord')
   let ok = true
 
+  // Hoofdletters maken niet uit
   const gebruiker = opslag.lijst('gebruikers').find((g) => voornaam(g.naam).toLowerCase() === naam)
   if (naam === '') { toonFout(form, 'naam', 'Vul je naam in.'); ok = false }
   else if (!gebruiker) { toonFout(form, 'naam', 'Deze naam kennen we niet. Kies Lotte of Jonas.'); ok = false }
   if (wachtwoord === '') { toonFout(form, 'wachtwoord', 'Vul je wachtwoord in.'); ok = false }
   else if (wachtwoord !== TESTWACHTWOORD) { toonFout(form, 'wachtwoord', 'Dit wachtwoord klopt niet. Het testwachtwoord is "wachtwoord".'); ok = false }
 
+  // Alles in orde: gebruiker onthouden en naar het dashboard
   if (!ok || !gebruiker) return
   meldAan(gebruiker.id)
   location.href = '/dashboard.html'
@@ -60,5 +65,6 @@ document.querySelectorAll<HTMLElement>('[data-functies]').forEach(functieLijst)
 document.querySelectorAll<HTMLElement>('[data-proces]').forEach(proces)
 document.querySelectorAll<HTMLElement>('[data-woordmerk]').forEach((el) => splitLetters(el))
 
+// Iconen tekenen en de scrollanimaties starten
 tekenIconen()
 activeerAnimaties()

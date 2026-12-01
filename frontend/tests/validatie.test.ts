@@ -5,6 +5,7 @@ import { isData, isTransactie } from '../src/validatie/guards'
 import * as v from '../src/validatie/formulier'
 import { fout, gelijk, gelukt, groep, test } from './testkit'
 
+// Elke test: invoer -> verwachte waarde (gelijk/gelukt) of verwachte foutboodschap (fout)
 groep('Validatie: bedrag (> 0, max. 2 decimalen)', () => {
   test('geldig: "12,50" met komma wordt 12.5', () => gelijk(gelukt(v.bedrag('12,50')), 12.5))
   test('geldig: "0.01" is het kleinste bedrag', () => gelijk(gelukt(v.bedrag('0.01')), 0.01))

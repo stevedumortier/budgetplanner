@@ -13,18 +13,27 @@ import { opties } from '../ui/onderdelen'
 import { toast } from '../ui/toast'
 import { bevestig, openFormulier, toonFout, veld, waarde, wisFouten } from '../ui/venster'
 
+// Lay-out opbouwen (menu, plusknop) en de aangemelde gebruiker ophalen
 const gebruiker = startPagina({ pagina: 'categorieen', hoofdactie: { label: 'Categorie toevoegen', actie: () => formulier(null) } })
+// Alle data (alleen-lezen); wijzigen gebeurt via opslag.voegToe/wijzig/verwijder
 const data = opslag.alles
+/** Kort voor querySelector; het element bestaat zeker in de HTML van deze pagina. */
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
+// Alleen de beheerder mag standaardcategorieën wijzigen of toevoegen
 const isBeheerder = gebruiker.rol === 'beheerder'
 
+/** Kleuren waaruit je kunt kiezen in het formulier. */
 const KLEUREN = ['#E8A54B', '#F97316', '#EF4444', '#EC4899', '#A855F7', '#8B5CF6', '#3B82F6', '#06B6D4', '#14B8A6', '#22C55E', '#84CC16', '#EAB308']
 
+/** Eigen categorie, of standaardcategorie als je beheerder bent. */
 const magBeheren = (c: Categorie) => c.gebruiker_id === gebruiker.id || (c.gebruiker_id === null && isBeheerder)
+/** Aantal transacties in een categorie (voor de tekst en de verwijderbeveiliging). */
 const aantalTransacties = (id: number) => data.transacties.filter((t) => t.categorie_id === id).length
 
+/** Staat de categorie aan voor de aangemelde gebruiker? */
 const actief = (c: Categorie) => isActief(c.id, gebruiker.id, data)
 
+/** HTML voor één rij: schakelaar, kleur, naam, type, aantal transacties en (indien toegelaten) knoppen. */
 function item(c: Categorie): string {
   const n = aantalTransacties(c.id)
   const aan = actief(c)
@@ -43,6 +52,7 @@ function item(c: Categorie): string {
     </li>`
 }
 
+/** Tekent de lijsten met eigen en standaardcategorieën, gesorteerd op type en naam. */
 function teken(): void {
   const sorteer = (a: Categorie, b: Categorie) => a.type.localeCompare(b.type) || a.naam.localeCompare(b.naam, 'nl')
   const eigen = data.categorieen.filter((c) => c.gebruiker_id === gebruiker.id).sort(sorteer)
@@ -61,6 +71,7 @@ function teken(): void {
   activeerAnimaties()
 }
 
+// Eén klikhandler voor alle rijen: aan/uit zetten, wijzigen of verwijderen
 document.querySelector('#inhoud')!.addEventListener('click', (e) => {
   const doel = e.target as HTMLElement
   const wijzig = doel.closest<HTMLElement>('[data-wijzig]')
@@ -86,11 +97,13 @@ function schakelCategorie(id: number): void {
   toast(aan ? `${c.naam} staat weer in je keuzelijsten` : `${c.naam} is uitgezet`)
 }
 
+/** Verwijdert een categorie; met transacties moeten die eerst naar een andere categorie (businessregel 4). */
 async function verwijderCategorie(id: number): Promise<void> {
   const c = opslag.zoek('categorieen', id)
   if (!c || !magBeheren(c)) return
   const controle = kanCategorieVerwijderen(c.id, data)
 
+  // Geen transacties: gewoon bevestigen en verwijderen
   if (controle.ok) {
     const ja = await bevestig({
       titel: 'Categorie verwijderen?',
@@ -108,6 +121,7 @@ async function verwijderCategorie(id: number): Promise<void> {
   // Verwijderbeveiliging: eerst de transacties naar een andere categorie verplaatsen
   const doelen = actieveCategorieenVan(gebruiker.id, data).filter((x) =>
     x.id !== c.id && x.type === c.type && (c.gebruiker_id === null ? x.gebruiker_id === null : true))
+  // Mogelijke doelen: zelfde type; een standaardcategorie kan alleen naar een andere standaardcategorie
   const venster = await bevestig({
     titel: 'Eerst transacties verplaatsen',
     tekst: `${esc(controle.fout)} Kies hieronder waar ze naartoe gaan; daarna wordt <strong class="text-tekst">${esc(c.naam)}</strong> verwijderd.`,
@@ -124,6 +138,7 @@ async function verwijderCategorie(id: number): Promise<void> {
   teken()
 }
 
+/** Formulier om een categorie toe te voegen (bestaand = null) of te wijzigen. */
 function formulier(bestaand: Categorie | null): void {
   const type: CategorieType = bestaand?.type ?? 'uitgave'
   const kleur = bestaand?.kleur ?? KLEUREN[0]
@@ -163,6 +178,7 @@ function formulier(bestaand: Categorie | null): void {
       if (!k.ok) toonFout(form, 'kleur', k.fout)
       if (!naam.ok || !k.ok) return false
 
+      // null = standaardcategorie (alleen nieuw en alleen door de beheerder), anders van de gebruiker zelf
       const eigenaar = bestaand ? bestaand.gebruiker_id : (waarde(form, 'standaard') === 'on' ? null : gebruiker.id)
       // Zelfde regel als UNIQUE NULLS NOT DISTINCT (gebruiker_id, naam)
       const dubbel = data.categorieen.some((c) =>
@@ -187,5 +203,6 @@ function formulier(bestaand: Categorie | null): void {
   })
 }
 
+// Startknop en eerste weergave
 $('#nieuwe-categorie').addEventListener('click', () => formulier(null))
 teken()

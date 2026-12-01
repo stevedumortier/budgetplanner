@@ -2,6 +2,7 @@
 // Elke test heeft vaste invoer en een verwachte uitkomst (issue #31).
 import type { Data, Result } from '../src/models/types'
 
+/** Resultaat van één test; `detail` bevat de foutboodschap als de test mislukt. */
 export interface Uitslag {
   groep: string
   naam: string
@@ -9,6 +10,7 @@ export interface Uitslag {
   detail: string
 }
 
+/** Alle uitslagen, in volgorde van uitvoeren (run.ts toont ze). */
 export const uitslagen: Uitslag[] = []
 let huidigeGroep = ''
 
@@ -18,6 +20,7 @@ export function groep(naam: string, tests: () => void): void {
   tests()
 }
 
+/** Voert één test uit: geslaagd als er geen fout gegooid wordt. */
 export function test(naam: string, uitvoeren: () => void): void {
   try {
     uitvoeren()
@@ -28,6 +31,7 @@ export function test(naam: string, uitvoeren: () => void): void {
   }
 }
 
+/** Vergelijkt via JSON, zodat ook arrays en objecten op inhoud vergeleken worden. */
 export function gelijk(echt: unknown, verwacht: unknown, wat = 'waarde'): void {
   if (JSON.stringify(echt) !== JSON.stringify(verwacht)) {
     throw new Error(`${wat}: verwacht ${JSON.stringify(verwacht)}, kreeg ${JSON.stringify(echt)}`)

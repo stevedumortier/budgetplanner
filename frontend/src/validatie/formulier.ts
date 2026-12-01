@@ -3,6 +3,7 @@
 import { gelukt, mislukt, type Result } from '../models/types'
 import { vandaag } from '../regels/berekeningen'
 
+/** Niet-lege tekst (spaties vooraan/achteraan worden weggehaald), maximaal `max` tekens. */
 export function verplichteTekst(waarde: string, wat: string, max = 100): Result<string> {
   const tekst = waarde.trim()
   if (tekst === '') return mislukt(`Vul ${wat} in.`)
@@ -35,6 +36,7 @@ export function beginsaldo(waarde: string, type: string): Result<number> {
   return gelukt(getal)
 }
 
+/** Juiste vorm 'YYYY-MM-DD' én een bestaande datum. */
 const isGeldigeDatum = (waarde: string): boolean =>
   /^\d{4}-\d{2}-\d{2}$/.test(waarde) && !Number.isNaN(new Date(waarde).getTime())
 
@@ -52,12 +54,14 @@ export function deadlineInToekomst(waarde: string): Result<string> {
   return gelukt(waarde)
 }
 
+/** Gekozen id uit een <select>; een lege waarde betekent dat er niets gekozen is. */
 export function keuze(waarde: string, wat: string): Result<number> {
   const getal = Number(waarde)
   if (waarde === '' || !Number.isInteger(getal)) return mislukt(`Kies ${wat}.`)
   return gelukt(getal)
 }
 
+/** Hexkleur '#RRGGBB', bewaard in hoofdletters. */
 export function kleur(waarde: string): Result<string> {
   return /^#[0-9A-Fa-f]{6}$/.test(waarde) ? gelukt(waarde.toUpperCase()) : mislukt('Kies een kleur.')
 }

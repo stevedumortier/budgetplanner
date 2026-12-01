@@ -2,6 +2,7 @@
 import { esc } from './format'
 import { icoon, tekenIconen } from './iconen'
 
+/** Instellingen voor een formuliervenster. */
 interface FormulierVenster {
   titel: string
   ondertitel?: string
@@ -14,6 +15,7 @@ interface FormulierVenster {
   bijOpenen?: (form: HTMLFormElement) => void
 }
 
+/** Maakt een modaal <dialog> met de gegeven inhoud, toont het en ruimt het op na het sluiten. */
 function maakVenster(html: string): HTMLDialogElement {
   const dialog = document.createElement('dialog')
   dialog.className = 'venster'
@@ -23,11 +25,13 @@ function maakVenster(html: string): HTMLDialogElement {
   dialog.addEventListener('close', () => dialog.remove())
   // Klik op de achtergrond sluit het venster
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close() })
+  // Knoppen met data-sluit (kruisje, Annuleren) sluiten het venster
   dialog.querySelectorAll('[data-sluit]').forEach((k) => k.addEventListener('click', () => dialog.close()))
   dialog.showModal()
   return dialog
 }
 
+/** Kop van een venster: titel, optionele ondertitel en sluitknop. */
 const kop = (titel: string, ondertitel?: string) => `
   <header class="venster-kop">
     <div>
@@ -37,6 +41,7 @@ const kop = (titel: string, ondertitel?: string) => `
     <button type="button" class="knop-stil -mr-2 -mt-1" data-sluit aria-label="Sluiten">${icoon('x')}</button>
   </header>`
 
+/** Opent een venster met een formulier; bij verzenden wordt `opslaan` opgeroepen. */
 export function openFormulier(opties: FormulierVenster): void {
   const dialog = maakVenster(`
     <form novalidate>
@@ -50,8 +55,10 @@ export function openFormulier(opties: FormulierVenster): void {
   const form = dialog.querySelector('form')!
   tekenIconen(form)
   opties.bijOpenen?.(form)
+  // Focus op het eerste invulveld, zodat je meteen kunt typen
   form.querySelector<HTMLElement>('input:not([type=hidden]):not([type=radio]), select')?.focus()
   form.addEventListener('submit', async (e) => {
+    // Niet echt verzenden (geen server): zelf valideren en opslaan
     e.preventDefault()
     try {
       if (await opties.opslaan(form)) dialog.close()
@@ -62,6 +69,7 @@ export function openFormulier(opties: FormulierVenster): void {
   })
 }
 
+/** Instellingen voor een bevestigingsvenster; `gevaarlijk` geeft een rode knop. */
 interface Bevestiging {
   titel: string
   tekst: string
@@ -74,6 +82,7 @@ interface Bevestiging {
 /** Vraagt bevestiging. Geeft het venster terug (of null bij annuleren) zodat extra velden leesbaar zijn. */
 export function bevestig(opties: Bevestiging): Promise<HTMLDialogElement | null> {
   return new Promise((klaar) => {
+    // Onthoudt of op de bevestigknop geklikt is; elke andere manier van sluiten = annuleren
     let gekozen = false
     const dialog = maakVenster(`
       ${kop(opties.titel)}
@@ -107,6 +116,7 @@ export function veld(naam: string, label: string, invoer: string, hint = ''): st
     </label>`
 }
 
+/** Toont een foutmelding onder een veld en markeert het veld als ongeldig (ook voor schermlezers). */
 export function toonFout(form: HTMLFormElement, naam: string, fout: string): void {
   const invoer = form.querySelector<HTMLElement>(`[name="${naam}"]`)
   const plek = form.querySelector<HTMLElement>(`#fout-${naam}`)
@@ -115,12 +125,14 @@ export function toonFout(form: HTMLFormElement, naam: string, fout: string): voi
   if (plek) plek.textContent = fout
 }
 
+/** Haalt alle foutmeldingen uit het formulier weg (vóór een nieuwe controle). */
 export function wisFouten(form: HTMLFormElement): void {
   form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'))
   form.querySelectorAll('.veldfout').forEach((el) => { el.textContent = '' })
   form.querySelector('[data-formulierfout]')?.remove()
 }
 
+/** Toont één algemene foutmelding onderaan het formulier (bv. een geschonden businessregel). */
 export function toonFormulierFout(form: HTMLFormElement, fout: string): void {
   form.querySelector('[data-formulierfout]')?.remove()
   const el = document.createElement('div')
@@ -133,5 +145,6 @@ export function toonFormulierFout(form: HTMLFormElement, fout: string): void {
   el.scrollIntoView({ block: 'nearest' })
 }
 
+/** Leest de waarde van een formulierveld als tekst ('' als het veld ontbreekt). */
 export const waarde = (form: HTMLFormElement, naam: string): string =>
   (new FormData(form).get(naam) as string | null) ?? ''

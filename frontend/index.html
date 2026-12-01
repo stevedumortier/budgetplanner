@@ -16,6 +16,7 @@
     <title>Aanmelden · Centjes</title>
   </head>
   <body class="min-h-screen overflow-x-hidden">
+    <!-- Balk bovenaan die toont hoe ver je gescrold hebt -->
     <div class="scroll-voortgang" aria-hidden="true"></div>
     <main class="raster flex min-h-screen flex-col">
       <header class="flex items-center justify-between px-5 py-6 md:px-10">
@@ -23,6 +24,7 @@
         <span class="text-xs tracking-[0.25em] text-gedempt uppercase">Budgetplanner</span>
       </header>
 
+      <!-- 01: hero met het grote woord dat letter per letter opkomt (hero() in beweging.ts) -->
       <section class="px-5 md:px-10" aria-labelledby="hero-titel">
         <h1 id="hero-titel" class="font-display text-[22vw] leading-[0.82] uppercase md:text-[17vw]">
           Cent<span class="text-amber">jes</span>
@@ -36,6 +38,7 @@
         </div>
       </div>
 
+      <!-- Welkomsttekst en het aanmeldformulier -->
       <section class="grid flex-1 gap-10 px-5 pb-12 md:grid-cols-2 md:px-10 lg:gap-20" aria-labelledby="aanmelden-titel">
         <div data-reveal style="--d: 1">
           <p class="eyebrow">01 — Welkom</p>
@@ -50,8 +53,10 @@
           <h2 id="aanmelden-titel" class="kaart-titel">Aanmelden</h2>
           <p class="mt-2 text-sm text-gedempt">Kies een testaccount of vul je gegevens in.</p>
 
+          <!-- Knoppen per testaccount: index.ts vult ze in; klikken vult de naam in -->
           <div class="mt-6 grid gap-3 sm:grid-cols-2" id="accounts"></div>
 
+          <!-- novalidate: index.ts controleert zelf en toont duidelijke foutmeldingen -->
           <form id="aanmeldformulier" class="mt-6 flex flex-col gap-5" novalidate>
             <label class="veld">
               <span>Naam</span>
@@ -181,6 +186,7 @@
       </section>
     </main>
 
+    <!-- Voettekst met links naar de secties en een groot woordmerk -->
     <footer class="raster overflow-hidden border-t border-rand px-5 pt-12 md:px-10">
       <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
         <div>

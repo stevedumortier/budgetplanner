@@ -10,25 +10,31 @@ const BUDGET: Record<BudgetStatus, { klasse: string; tekst: string; icoon: strin
   overschreden: { klasse: 'badge-fout', tekst: 'Over budget', icoon: 'circle-x', kleur: 'bg-fout' },
 }
 
+/** Label met icoon en tekst voor de status van een budget. */
 export const budgetBadge = (status: BudgetStatus): string =>
   `<span class="${BUDGET[status].klasse}">${icoon(BUDGET[status].icoon)}${BUDGET[status].tekst}</span>`
 
+/** Achtergrondklasse voor de voortgangsbalk van een budget. */
 export const budgetKleur = (status: BudgetStatus): string => BUDGET[status].kleur
 
+/** Zelfde idee voor spaardoelen. */
 const DOEL: Record<SpaardoelStatus, { klasse: string; tekst: string; icoon: string; kleur: string }> = {
   'op schema': { klasse: 'badge-ok', tekst: 'Op schema', icoon: 'circle-check', kleur: 'bg-amber' },
   achterstand: { klasse: 'badge-fout', tekst: 'Achterstand', icoon: 'triangle-alert', kleur: 'bg-fout' },
   gehaald: { klasse: 'badge-ok', tekst: 'Gehaald', icoon: 'check', kleur: 'bg-ok' },
 }
 
+/** Label met icoon en tekst voor de status van een spaardoel. */
 export const doelBadge = (status: SpaardoelStatus): string =>
   `<span class="${DOEL[status].klasse}">${icoon(DOEL[status].icoon)}${DOEL[status].tekst}</span>`
 
+/** Achtergrondklasse voor de voortgangsbalk van een spaardoel. */
 export const doelKleur = (status: SpaardoelStatus): string => DOEL[status].kleur
 
 /** Voortgangsbalk die zich vult zodra hij zichtbaar wordt. */
 export const balk = (procent: number, kleur: string, label: string): string => `
   <div class="balk" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(procent)}" aria-label="${esc(label)}">
+    <!-- Start op 0; beweging.ts zet de breedte op data-breedte (begrensd tussen 0 en 100 %) -->
     <span class="${kleur}" style="width:0" data-breedte="${Math.min(100, Math.max(0, procent))}%"></span>
   </div>`
 
@@ -69,6 +75,7 @@ export function opties<T extends { id: number; naam: string }>(lijst: T[], gekoz
     lijst.map((x) => `<option value="${x.id}" ${x.id === gekozen ? 'selected' : ''}>${esc(x.naam)}</option>`).join('')
 }
 
+// Leesbare namen en iconen voor de waarden uit de database
 export const REKENING_TYPE: Record<string, string> = { zicht: 'Zichtrekening', spaar: 'Spaarrekening', cash: 'Cash' }
 export const REKENING_ICOON: Record<string, string> = { zicht: 'landmark', spaar: 'piggy-bank', cash: 'banknote' }
 export const ROL_TEKST: Record<string, string> = { eigenaar: 'Eigenaar', bewerker: 'Bewerker', lezer: 'Alleen lezen' }

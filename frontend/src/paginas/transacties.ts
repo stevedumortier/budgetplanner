@@ -14,19 +14,26 @@ import { leeg, opties } from '../ui/onderdelen'
 import { toast } from '../ui/toast'
 import { bevestig, openFormulier, toonFormulierFout, toonFout, veld, waarde, wisFouten } from '../ui/venster'
 
+// Lay-out opbouwen (menu, plusknop) en de aangemelde gebruiker ophalen
 const gebruiker = startPagina({ pagina: 'transacties', hoofdactie: { label: 'Transactie toevoegen', actie: () => formulier(null) } })
+// Alle data (alleen-lezen); wijzigen gebeurt via opslag.voegToe/wijzig/verwijder
 const data = opslag.alles
+/** Kort voor querySelector; het element bestaat zeker in de HTML van deze pagina. */
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
 
+// Rekeningen die de gebruiker mag zien, en de rekeningen waarop de gebruiker mag schrijven
 const mijnRekeningen = () => rekeningenVan(gebruiker.id, data)
 const bewerkbareRekeningen = () => mijnRekeningen().filter((r) => magBewerken(rolOp(r.id, gebruiker.id, data)))
+/** Naam van een rij (rekening, categorie, gebruiker) op id, of '—' als die niet bestaat. */
 const naam = <T extends { id: number; naam: string }>(lijst: readonly T[], id: number | null) => lijst.find((x) => x.id === id)?.naam ?? '—'
 
 // ---------- Filters ----------
+/** Waarden uit het filterformulier; een lege tekst betekent: niet filteren. */
 interface Filters { zoek: string; type: string; rekening: string; categorie: string; van: string; tot: string }
 const filterForm = $<HTMLFormElement>('#filters')
 const params = new URLSearchParams(location.search)
 
+/** Vult de filterlijsten en neemt de filters over uit de URL (bv. vanuit Budgetten of Rekeningen). */
 function vulFilterKeuzes(): void {
   const rek = filterForm.elements.namedItem('rekening') as HTMLSelectElement
   const cat = filterForm.elements.namedItem('categorie') as HTMLSelectElement
@@ -38,12 +45,14 @@ function vulFilterKeuzes(): void {
   }
 }
 
+/** Leest de huidige waarden van het filterformulier. */
 const leesFilters = (): Filters => {
   const f = new FormData(filterForm)
   const get = (k: string) => String(f.get(k) ?? '')
   return { zoek: get('zoek').trim(), type: get('type'), rekening: get('rekening'), categorie: get('categorie'), van: get('van'), tot: get('tot') }
 }
 
+/** Transacties op rekeningen van de gebruiker die aan alle filters voldoen, nieuwste eerst. */
 function gefilterd(f: Filters): Transactie[] {
   const toegang = new Set(mijnRekeningen().map((r) => r.id))
   const zoek = f.zoek.toLowerCase()
@@ -74,6 +83,7 @@ function tekenChips(f: Filters): void {
     <button type="button" class="ml-1 text-sm text-amber underline-offset-4 hover:underline" data-wis-alles>Alle filters wissen</button>`
 }
 
+// Klik op een kruisje wist één filter; 'Alle filters wissen' zet het formulier terug
 $('#actieve-filters').addEventListener('click', (e) => {
   const doel = e.target as HTMLElement
   const enkel = doel.closest<HTMLElement>('[data-wis]')
@@ -82,16 +92,19 @@ $('#actieve-filters').addEventListener('click', (e) => {
   else return
   teken()
 })
+// Filters werken meteen tijdens het typen; Enter mag de pagina niet herladen
 filterForm.addEventListener('input', () => teken())
 filterForm.addEventListener('submit', (e) => e.preventDefault())
 
 // ---------- Lijst ----------
+/** Teken (+/−), kleur en icoon per soort transactie. */
 const SOORT: Record<TransactieSoort, { teken: string; kleur: string; icoon: string }> = {
   inkomst: { teken: '+', kleur: 'text-ok', icoon: 'arrow-down-left' },
   uitgave: { teken: '−', kleur: 'text-tekst', icoon: 'arrow-up-right' },
   overboeking: { teken: '', kleur: 'text-gedempt', icoon: 'arrow-left-right' },
 }
 
+/** HTML voor één transactie: inklapbare rij met details en (indien toegelaten) knoppen. */
 function rij(t: Transactie): string {
   const soort = soortVan(t, data)
   const categorie = data.categorieen.find((c) => c.id === t.categorie_id)
@@ -130,10 +143,12 @@ function rij(t: Transactie): string {
     </details>`
 }
 
+/** Past de filters toe, werkt de URL en de totalen bij en tekent de lijst. */
 function teken(): void {
   const f = leesFilters()
   const lijst = gefilterd(f)
   tekenChips(f)
+  // Filters in de URL bewaren, zodat herladen of een link dezelfde lijst toont
   history.replaceState(null, '', `?${new URLSearchParams(Object.entries(f).filter(([, w]) => w !== ''))}`)
 
   const inkomsten = rond(lijst.filter((t) => soortVan(t, data) === 'inkomst').reduce((s, t) => s + t.bedrag, 0))
@@ -159,6 +174,7 @@ function teken(): void {
   activeerAnimaties()
 }
 
+// Eén klikhandler voor alle rijen: wijzigen of verwijderen
 $('#lijst').addEventListener('click', async (e) => {
   const doel = e.target as HTMLElement
   const wijzig = doel.closest<HTMLElement>('[data-wijzig]')
@@ -191,6 +207,7 @@ function formulier(bestaand: Transactie | null): void {
     toast('Je hebt nog geen rekening waarop je transacties mag toevoegen.', 'fout')
     return
   }
+  // Bij wijzigen blijft de oorspronkelijke betaler; standaard staat de soort op uitgave
   const betaler = bestaand?.betaald_door ?? gebruiker.id
   const soort: TransactieSoort = bestaand ? soortVan(bestaand, data) : 'uitgave'
   const segment = (['uitgave', 'inkomst', 'overboeking'] as const).map((s) => `
@@ -212,6 +229,7 @@ function formulier(bestaand: Transactie | null): void {
       <div data-alleen="overboeking">${veld('naar', 'Naar rekening', '<select class="invoer" name="naar"></select>')}</div>
       <div id="voorvertoning" class="flex flex-col gap-2" aria-live="polite"></div>`,
     bijOpenen: (form) => {
+      // Toont categorie óf doelrekening afhankelijk van de soort, en vult de keuzelijsten opnieuw
       const vulKeuzes = () => {
         const s = waarde(form, 'soort') as TransactieSoort
         const isOver = s === 'overboeking'
@@ -237,6 +255,7 @@ function formulier(bestaand: Transactie | null): void {
       wisFouten(form)
       const resultaat = leesTransactie(form, betaler, true)
       if (!resultaat) return false
+      // Businessregels controleren: fout = niet opslaan
       const controle = controleerTransactie(resultaat, data, bestaand?.id ?? null)
       if (!controle.ok) { toonFormulierFout(form, controle.fout); return false }
       // Waarschuwingen? Eerst bevestigen.
@@ -296,6 +315,7 @@ function voorvertoning(form: HTMLFormElement, bestaand: Transactie | null, betal
   if (!t) { plek.innerHTML = ''; return }
   const controle = controleerTransactie(t, data, bestaand?.id ?? null)
   const rekening = data.rekeningen.find((r) => r.id === t.rekening_id)!
+  // Saldo zonder deze transactie (bij wijzigen telt de oude versie niet mee)
   const nu = saldo(rekening, { ...data, transacties: data.transacties.filter((x) => x.id !== bestaand?.id) })
   const regels: string[] = []
   if (!controle.ok) {
@@ -309,6 +329,7 @@ function voorvertoning(form: HTMLFormElement, bestaand: Transactie | null, betal
   tekenIconen(plek)
 }
 
+/** Leest het formulier alsof de lege omschrijving al ingevuld is (alleen voor de voorvertoning). */
 function leesZonderOmschrijving(form: HTMLFormElement, betaler: number): NieuweTransactie | null {
   const veldOmschrijving = form.querySelector<HTMLInputElement>('[name=omschrijving]')!
   if (veldOmschrijving.value.trim()) return null
@@ -318,11 +339,13 @@ function leesZonderOmschrijving(form: HTMLFormElement, betaler: number): NieuweT
   return t
 }
 
+/** HTML voor één regel in de voorvertoning, gekleurd volgens soort. */
 function regel(soort: 'info' | 'opgelet' | 'fout', ic: string, html: string): string {
   const kleur = soort === 'fout' ? 'text-fout border-fout/30 bg-fout/8' : soort === 'opgelet' ? 'text-opgelet border-opgelet/30 bg-opgelet/8' : 'text-gedempt border-rand bg-achtergrond'
   return `<p class="flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-sm ${kleur} [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_strong]:text-tekst">${icoon(ic)}<span>${html}</span></p>`
 }
 
+// Start: filters uit de URL overnemen, lijst tekenen; ?nieuw=1 opent meteen het formulier
 vulFilterKeuzes()
 teken()
 $('#nieuwe-transactie').addEventListener('click', () => formulier(null))
