@@ -94,7 +94,6 @@ De databaseproblemen (onder meer de verwachte CASCADE bij het verwijderen van ee
 **Nog open bij het schrijven van dit document**
 
 - De publieke Netlify-URL staat nog niet in de README (issue #6).
-- Testen op de laptop van Steve (testrapport, hoofdstuk 5).
 
 ---
 
