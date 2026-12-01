@@ -123,6 +123,8 @@ Stand op 1 december 2026, branch `main`:
 | `82c9c87` | stevedumortier | Afmelden op gsm en zichtbare kop op transacties | Mobiele lay-out: afmelden in de onderste navigatie | ja |
 | `afa5667` | MathijsWarlop | Saldobewaking … testdata gelijk aan startdata | Testrapport (browsers), projectvoorstel | ja |
 | `674d0a7` | stevedumortier | Uitleg in comments bij alle code | Commentaar bij alle code | ja |
+| `de87f10` | MathijsWarlop | Individuele bijdragen bijgewerkt | `docs/` | ja |
+| `136a56f` | MathijsWarlop | Frontend gekoppeld aan online database op Supabase | `opslag/supabase.ts`, `opslag.ts`, pagina's, `05_supabase.sql`, documentatie | ja |
 
 > De commits tonen alleen wie iets pushte. Werk dat buiten git gebeurde (zoals het ontwerp van de lay-out) of samen aan één laptop, staat in 4.2.
 
@@ -147,6 +149,7 @@ De geplande verdeling staat in het [projectvoorstel, hoofdstuk 8](projectvoorste
 | Uitleg in de code (comments) | #37 | commentaar bij alle code (`674d0a7`) | | |
 | Testfuncties, testscenario's, browsers | #31–#33 | | ✔ | |
 | Documentatie | #34, #35 | | ✔ | |
+| Koppeling online database (Supabase) | – | | ✔ | |
 | Online publicatie (Netlify) | #6 | ✔ | | |
 | Demo en testen lokaal/online | #36, #38 | | | ✔ |
 
