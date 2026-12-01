@@ -102,7 +102,7 @@ De opdracht vraagt een **aantoonbare en evenwichtige** bijdrage van beide cursis
 
 ### 4.1 Wat de git-geschiedenis toont
 
-Stand op 30 november 2026, branch `main`:
+Stand op 1 december 2026, branch `main`:
 
 | Commit | Auteur | Boodschap | Inhoud | Met AI |
 |---|---|---|---|---|
@@ -113,29 +113,40 @@ Stand op 30 november 2026, branch `main`:
 | `13b6a07` | MathijsWarlop | Frontend in Finestar-stijl met localStorage-opslag | Volledige frontend | ja |
 | `8afbcec` | MathijsWarlop | push toggle | Categorieën aan/uit per gebruiker (`inactieve_categorieen`) | ja |
 | `f150555` | MathijsWarlop | Afgewerkte frontend-issues sluiten | Lege commit die 18 issues sluit | ja |
+| `0932d1b` | MathijsWarlop | Technische documentatie en kosten, problemen en bijdragen | `docs/` | ja |
+| `04a02be` | MathijsWarlop | Testfuncties, manuele tests en testrapport | `frontend/tests/`, testrapport | ja |
+| `7626c6a` | MathijsWarlop | Vloeiende paginaovergang en storting van een gekozen rekening | Paginaovergang, stortingen | ja |
+| `078c16e` | MathijsWarlop | bugfixes | Saldobewaking bij wijzigen en verwijderen, testdata gelijk aan startdata | ja |
+| `b0f2f76` | stevedumortier | Beweging en interactie in Finestar-stijl | Animaties: `ui/beweging.ts`, aanmeldpagina, `style.css` | ja |
+| `82c9c87` | stevedumortier | Afmelden op gsm en zichtbare kop op transacties | Mobiele lay-out: afmelden in de onderste navigatie | ja |
+| `afa5667` | MathijsWarlop | Saldobewaking … testdata gelijk aan startdata | Testrapport (browsers), projectvoorstel | ja |
+| `674d0a7` | stevedumortier | Uitleg in comments bij alle code | Commentaar bij alle code | ja |
 
-> **Let op:** op dit moment staan alle commits op naam van één persoon en is er nog geen enkele pull request. Dat toont de bijdrage van Steve niet aan. Werk dat samen aan één laptop gebeurde, telt wel, maar moet hieronder beschreven worden. De verdere commits en de kruiselingse review (issue #37) moeten van beide accounts komen.
+> De commits tonen alleen wie iets pushte. Werk dat buiten git gebeurde (zoals het ontwerp van de lay-out) of samen aan één laptop, staat in 4.2.
 
 ### 4.2 Taakverdeling
 
-De geplande verdeling staat in het [projectvoorstel, hoofdstuk 8](projectvoorstel.md#8-planning-taakverdeling-kwaliteitscontrole-en-testaanpak). Vul hieronder in wat **echt** door wie gedaan is.
+De geplande verdeling staat in het [projectvoorstel, hoofdstuk 8](projectvoorstel.md#8-planning-taakverdeling-kwaliteitscontrole-en-testaanpak). Hieronder staat wat **echt** door wie gedaan is.
 
 | Onderdeel | Issues | Steve | Mathijs | Samen |
 |---|---|---|---|---|
-| Projectvoorstel | #3 | | | |
-| ERD, schema, testdata, demo-query's | #8–#11 | | | |
-| Databasetests en testrapport database | #12 | | | |
-| Vite-project, Tailwind-thema, lay-out en navigatie | #4, #5, #15 | | | |
-| Models en opslagklasse | #13, #14 | | | |
-| Aanmelden en rollen | #16 | | | |
-| Transacties (CRUD, zoeken, filteren) | #17, #18 | | | |
-| Rekeningen, categorieën, budgetten | #19–#21 | | | |
-| Spaardoelen en dashboard | #22, #23 | | | |
-| Validatie en businessregels | #24–#28 | | | |
-| Animaties en responsiviteit | #29, #30 | | | |
-| Testfuncties, testscenario's, browsers | #31–#33 | | | |
-| Documentatie | #34, #35 | | | |
-| Deploy en demo | #6, #36, #38 | | | |
+| Projectvoorstel | #3 | | tekst en technologieplan | |
+| Vormgeving: ontwerp in Finestar-stijl | – | ontwerp van de lay-out (met AI gegenereerd), dat als stijlbasis voor de site diende | site gebouwd in die stijl | |
+| ERD, schema, testdata, demo-query's | #8–#11 | | ✔ | |
+| Databasetests en testrapport database | #12 | database lokaal opgezet en getest op eigen laptop | scripts en testrapport | |
+| Vite-project, Tailwind-thema, lay-out en navigatie | #4, #5, #15 | afmelden in de mobiele lay-out (`82c9c87`) | Vite-project, thema, lay-out | |
+| Models en opslagklasse | #13, #14 | | ✔ | |
+| Aanmelden en rollen | #16 | | ✔ | |
+| Transacties (CRUD, zoeken, filteren) | #17, #18 | | ✔ | |
+| Rekeningen, categorieën, budgetten | #19–#21 | | ✔ | |
+| Spaardoelen en dashboard | #22, #23 | | ✔ | |
+| Validatie en businessregels | #24–#28 | | ✔ (ook saldobewaking bij wijzigen en verwijderen) | |
+| Animaties en responsiviteit | #29, #30 | animaties en interactie in Finestar-stijl, aanmeldpagina (`b0f2f76`) | paginaovergang, oplossingen responsiviteit (4.4 testrapport) | |
+| Uitleg in de code (comments) | #37 | commentaar bij alle code (`674d0a7`) | | |
+| Testfuncties, testscenario's, browsers | #31–#33 | | ✔ | |
+| Documentatie | #34, #35 | | ✔ | |
+| Online publicatie (Netlify) | #6 | ✔ | | |
+| Demo en testen lokaal/online | #36, #38 | | | ✔ |
 
 ### 4.3 Kruiselingse controle
 
@@ -153,5 +164,5 @@ Volgens de afspraak (issue #37) legt elk de code van de ander uit en doet elk ee
 AI is toegestaan, maar vervangt onze kennis niet (opdracht, hoofdstuk 7).
 
 - **Gebruikt:** Claude Code (Anthropic) als programmeerhulp. De meeste commits waarin AI meeschreef, hebben de regel `Co-Authored-By: Claude` in de commitboodschap; `8afbcec` (aan/uit per categorie) is ook met AI gemaakt maar mist die regel. De kolom "Met AI" in 4.1 geeft het overzicht; bij een vraagteken vult de auteur zelf aan.
-- **Waarvoor:** onder meer de opbouw van de frontendpagina's en de stijl, het omzetten van de SQL-testdata naar TypeScript, het controlescript voor ERD en testdata, het opsporen van de problemen F1–F5 en het opstellen van deze documentatie.
+- **Waarvoor:** onder meer het ontwerp van de lay-out in Finestar-stijl (Steve), de opbouw van de frontendpagina's en de stijl, het omzetten van de SQL-testdata naar TypeScript, het controlescript voor ERD en testdata, het opsporen van de problemen F1–F5 en het opstellen van deze documentatie.
 - **Hoe we controleren:** elke wijziging wordt lokaal gebouwd (`npm run build`) en in de browser getest, op desktop en op 375 px. De AI-code lezen we samen na tot elk van ons ze kan uitleggen en aanpassen (issue #37). Beide cursisten blijven verantwoordelijk voor alle ingediende code.

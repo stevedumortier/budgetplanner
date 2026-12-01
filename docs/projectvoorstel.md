@@ -309,4 +309,4 @@ Alle resultaten (geslaagd/mislukt, probleem, oplossing) komen in het [testrappor
 | 5 | Uitleg waarom stortingen niet aan transacties gekoppeld zijn | Een storting reserveert geld; een koppeling zou bedrag en datum dubbel bewaren (3NF) |
 | 5 | Extra frontend-regels (overboeking tussen eigen rekeningen, rekening van spaardoel, waarschuwing gereserveerd geld) | Regels over meerdere tabellen |
 | 5 | Testgegevens uitgebreid (6 rekeningen, 96 transacties, 25 budgetten, 5 spaardoelen, 12 stortingen) en query 9 toegevoegd | Elke demo-query toont alle mogelijke uitkomsten |
-| 6 | Mockups en de geplande mockuptest met klasgenoten weggelaten | Niet uitgevoerd; we ontwierpen rechtstreeks in de app volgens de negen regels, die je daar terugziet |
+| 6 | Geen losse mockupbestanden en geen mockuptest met klasgenoten | Steve maakte met AI een ontwerp van de lay-out in Finestar-stijl; de site is rechtstreeks in die stijl gebouwd, volgens de negen regels, die je in de app terugziet |
