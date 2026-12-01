@@ -31,6 +31,7 @@ export function startPagina(opties: LayoutOpties): Gebruiker {
   const gebruiker = vereisGebruiker()
   const shell = document.querySelector<HTMLElement>('.app-shell')!
 
+  shell.insertAdjacentHTML('afterbegin', mobielKop(gebruiker))
   shell.insertAdjacentHTML('afterbegin', zijbalk(opties.pagina, gebruiker))
   shell.insertAdjacentHTML('beforeend', onderbalk(opties.pagina))
   shell.insertAdjacentHTML('afterbegin', '<div class="scroll-voortgang" aria-hidden="true"></div>')
@@ -45,8 +46,9 @@ export function startPagina(opties: LayoutOpties): Gebruiker {
     shell.append(fab)
   }
 
-  document.querySelector('[data-afmelden]')?.addEventListener('click', meldAf)
-  document.querySelector('[data-reset]')?.addEventListener('click', async () => {
+  // Zowel in de zijbalk (tablet/desktop) als in de kopbalk op gsm
+  document.querySelectorAll('[data-afmelden]').forEach((knop) => knop.addEventListener('click', meldAf))
+  document.querySelectorAll('[data-reset]').forEach((knop) => knop.addEventListener('click', async () => {
     const ja = await bevestig({
       titel: 'Testdata herstellen?',
       tekst: 'Alle wijzigingen worden gewist en de originele testgegevens komen terug.',
@@ -57,7 +59,7 @@ export function startPagina(opties: LayoutOpties): Gebruiker {
       opslag.reset()
       location.reload()
     }
-  })
+  }))
 
   tekenIconen()
   koppelMarkering('.nav-lijst', '.nav-item', '.nav-markering', 'verticaal')
@@ -91,6 +93,19 @@ function zijbalk(actief: PaginaNaam, gebruiker: Gebruiker): string {
         <button type="button" class="knop-stil justify-start text-xs" data-reset>${icoon('rotate-ccw')}Testdata herstellen</button>
       </div>
     </aside>`
+}
+
+/** Kopbalk op gsm: de zijbalk is daar verborgen, dus afmelden en testdata herstellen staan hier. */
+function mobielKop(gebruiker: Gebruiker): string {
+  return `
+    <header class="mobiel-kop">
+      <a href="/dashboard.html" class="logo text-3xl">Cent<em>jes</em></a>
+      <div class="flex items-center gap-1">
+        <span class="grid size-9 place-items-center rounded-full bg-kaart-hoog font-display text-base text-amber" title="${esc(gebruiker.naam)}" aria-hidden="true">${esc(gebruiker.naam[0])}</span>
+        <button type="button" class="knop-stil size-10 !p-0" data-reset aria-label="Testdata herstellen" title="Testdata herstellen">${icoon('rotate-ccw')}</button>
+        <button type="button" class="knop-rand !px-4 !py-2" data-afmelden>${icoon('log-out')}Afmelden</button>
+      </div>
+    </header>`
 }
 
 function onderbalk(actief: PaginaNaam): string {

@@ -155,7 +155,8 @@ function teken(): void {
   }
   tekenIconen($('#lijst'))
   tekenIconen($('#actieve-filters'))
-  activeerAnimaties($('#lijst'))
+  // Hele pagina: anders blijven de kop en de filters (ook data-reveal) onzichtbaar
+  activeerAnimaties()
 }
 
 $('#lijst').addEventListener('click', async (e) => {

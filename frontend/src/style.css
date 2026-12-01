@@ -124,6 +124,9 @@
   /* Schuivende markering achter het actieve item */
   .nav-markering { @apply pointer-events-none absolute left-0 z-0 w-full rounded-xl bg-amber transition-all duration-500 ease-zacht; }
 
+  /* Kopbalk op gsm met afmelden (de zijbalk is daar verborgen) */
+  .mobiel-kop { @apply flex items-center justify-between gap-4 border-b border-rand px-4 py-3 sm:px-6 md:hidden; }
+
   .onderbalk { @apply fixed inset-x-0 bottom-0 z-30 border-t border-rand bg-achtergrond/95 backdrop-blur md:hidden; padding-bottom: env(safe-area-inset-bottom); }
   .onderbalk-lijst { @apply relative grid grid-cols-6; }
   .onder-item { @apply relative z-10 flex flex-col items-center gap-1 px-1 py-2.5 text-[10px] font-medium text-gedempt transition-colors; }
