@@ -35,7 +35,8 @@ export const balk = (procent: number, kleur: string, label: string): string => `
 /** Tegel met een groot getal dat oploopt. */
 export function tegel(label: string, bedrag: number, onder: string, icoonNaam: string, vertraging = 0): string {
   return `
-    <article class="kaart-klein flex flex-col justify-between gap-6 md:p-6" data-reveal style="--d: ${vertraging}">
+    <article class="kaart-klein tegel flex flex-col justify-between gap-6 md:p-6" data-reveal style="--d: ${vertraging}">
+      <span class="tegel-lijn" aria-hidden="true"></span>
       <div class="flex items-center justify-between gap-2">
         <span class="label">${esc(label)}</span>
         <span class="text-gedempt [&_svg]:size-5">${icoon(icoonNaam)}</span>

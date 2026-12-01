@@ -1,6 +1,7 @@
 // Aanmelden (gesimuleerd): naam Lotte of Jonas, wachtwoord "wachtwoord".
 import '../style.css'
 import { opslag } from '../opslag/opslag'
+import { functieLijst, hero, proces, splitLetters, vulWoorden } from '../ui/beweging'
 import { esc } from '../ui/format'
 import { icoon, tekenIconen } from '../ui/iconen'
 import { activeerAnimaties } from '../ui/layout'
@@ -51,6 +52,13 @@ form.addEventListener('submit', (e) => {
   meldAan(gebruiker.id)
   location.href = '/dashboard.html'
 })
+
+// Beweging: hero-letters, oplichtende tekst, lijst met voorbeelden, proceslijn en woordmerk
+hero(document.querySelector<HTMLElement>('#hero-titel')!)
+document.querySelectorAll<HTMLElement>('[data-vul]').forEach(vulWoorden)
+document.querySelectorAll<HTMLElement>('[data-functies]').forEach(functieLijst)
+document.querySelectorAll<HTMLElement>('[data-proces]').forEach(proces)
+document.querySelectorAll<HTMLElement>('[data-woordmerk]').forEach((el) => splitLetters(el))
 
 tekenIconen()
 activeerAnimaties()

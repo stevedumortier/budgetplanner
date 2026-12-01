@@ -173,6 +173,93 @@
   /* Gestapelde spaardoelkaarten die over elkaar schuiven */
   .stapel { @apply flex flex-col gap-6; }
   .stapel-kaart { @apply sticky; top: calc(1.5rem + var(--i, 0) * 1.25rem); }
+
+  /* Fijn kolommenraster op de achtergrond (Finestar's verticale lijnen), 4 kolommen op gsm, 6 vanaf tablet */
+  /* --rand = de zijmarge van de inhoud, zodat de lijnen op de inhoud uitlijnen */
+  .raster, .pagina {
+    --kolommen: 4;
+    --rand: 1.25rem;
+    background-image:
+      repeating-linear-gradient(to right, rgb(255 255 255 / 0.035) 0 1px, transparent 1px calc(100% / var(--kolommen))),
+      linear-gradient(to left, rgb(255 255 255 / 0.035) 0 1px, transparent 1px);
+    background-repeat: no-repeat;
+    background-position: var(--rand) 0;
+    background-size: calc(100% - 2 * var(--rand)) 100%;
+  }
+  .pagina { --rand: 1rem; }
+  @media (width >= 40rem) { .pagina { --rand: 1.5rem; } }
+  @media (width >= 48rem) { .raster, .pagina { --kolommen: 6; --rand: 2.5rem; } }
+
+  /* Dunne voortgangslijn bovenaan (scroll-driven, zonder JavaScript) */
+  .scroll-voortgang { @apply pointer-events-none fixed inset-x-0 top-0 z-40 h-0.5 origin-left bg-amber; transform: scaleX(0); }
+  .app-shell .scroll-voortgang { @apply md:left-64; }
+
+  /* Kerncijfertegels: amber lijn tekent zich bovenaan als de tegel verschijnt */
+  .tegel { @apply relative overflow-hidden; }
+  .tegel-lijn { @apply absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-amber/80; transition: scale 1.2s var(--ease-zacht) calc(200ms + var(--d, 0) * 110ms); }
+  .zichtbaar > .tegel-lijn { @apply scale-x-100; }
+
+  /* Pijlen in knoppen en links schuiven mee bij hover */
+  .lucide-arrow-right { transition: translate 0.35s var(--ease-zacht); }
+  :is(a, button):hover > .lucide-arrow-right { translate: 4px 0; }
+
+  /* ---------- Aanmeldpagina: verhaal in hoofdstukken ---------- */
+  /* Tekst die woord per woord oplicht */
+  .vul-woord { color: rgb(244 241 236 / 0.16); transition: color 0.45s var(--ease-zacht); }
+  .vul-woord.aan { @apply text-tekst; }
+  em > .vul-woord.aan { @apply text-amber; }
+
+  /* Grote typografische lijst met amber streep en voorbeeldvenster */
+  .functie { @apply relative flex w-full items-center gap-4 border-b border-rand py-5 pl-5 text-left text-gedempt transition-colors duration-500 ease-zacht md:gap-6 md:py-7 md:pl-8; }
+  .functie::before { content: ""; @apply absolute top-4 bottom-4 left-0 w-0.5 origin-top scale-y-0 bg-amber transition-transform duration-500 ease-zacht; }
+  .functie-nr { @apply w-6 shrink-0 text-xs font-semibold tracking-[0.2em] tabular-nums; }
+  .functie-naam { @apply font-display text-5xl leading-none uppercase transition-transform duration-500 ease-zacht sm:text-6xl lg:text-7xl; }
+  .functie:hover, .functie[aria-pressed="true"] { @apply text-tekst; }
+  .functie[aria-pressed="true"]::before { @apply scale-y-100; }
+  .functie[aria-pressed="true"] .functie-naam { @apply translate-x-2; }
+  .functie[aria-pressed="true"] .functie-nr { @apply text-amber; }
+
+  .voorbeelden { @apply relative grid min-h-[26rem] overflow-hidden rounded-3xl border border-rand bg-kaart; }
+  /* Alle voorbeelden op dezelfde plek; het actieve wordt van onder naar boven onthuld */
+  .voorbeeld { @apply flex flex-col gap-6 p-6 md:p-8; grid-area: 1 / 1; clip-path: inset(100% 0 0 0); transition: clip-path 0.8s var(--ease-zacht); }
+  .voorbeeld.actief { clip-path: inset(0); }
+  .voorbeeld > * { @apply translate-y-6 opacity-0 transition duration-700 ease-zacht; }
+  .voorbeeld.actief > * { @apply translate-y-0 opacity-100; transition-delay: calc(150ms + var(--d, 0) * 70ms); }
+
+  /* Proces: lijn tekent zich tijdens het scrollen, stappen lichten op */
+  .proces { @apply relative pl-12 md:pl-20; }
+  .proces-lijn { @apply absolute top-2 bottom-2 left-[7px] w-px bg-rand md:left-[11px]; }
+  .proces-vulling { @apply absolute inset-0 origin-top bg-amber; transform: scaleY(0); }
+  .proces-stap { @apply relative text-gedempt transition-colors duration-500; }
+  .proces-stap::before { content: ""; @apply absolute top-2 -left-12 size-[15px] rounded-full border border-rand-licht bg-achtergrond transition-all duration-500 ease-zacht md:-left-20 md:size-[23px]; }
+  .proces-stap.actief { @apply text-tekst; }
+  .proces-stap.actief::before { @apply border-amber bg-amber shadow-[0_0_0_6px] shadow-amber/15; }
+  .proces-stap h3 { @apply text-5xl md:text-7xl; }
+
+  /* Enorm woordmerk onderaan */
+  .woordmerk { @apply font-display leading-none whitespace-nowrap text-kaart-hoog uppercase select-none; font-size: 29vw; }
+
+  /* Voettekstlinks: lijn groeit van links bij hover */
+  .voet-link { @apply relative w-fit text-tekst/80 transition-colors hover:text-tekst; }
+  .voet-link::after { content: ""; @apply absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-amber transition-transform duration-500 ease-zacht; }
+  .voet-link:hover::after { @apply origin-left scale-x-100; }
+}
+
+/* ---------- Letters uit een masker (titels, hero, woordmerk) ---------- */
+/* Het masker krijgt wat ruimte boven (accenten zoals Ë) en onder (ronde letters), zonder de regelhoogte te veranderen */
+.woord { display: inline-block; overflow: clip; white-space: nowrap; vertical-align: top; padding-block: 0.14em 0.08em; margin-block: -0.14em -0.08em; }
+.letter { display: inline-block; }
+.titel .letter, .hero-letters .letter { animation: letter-in 0.85s var(--ease-zacht) both; animation-delay: calc(60ms + var(--t) * 24ms); }
+.hero-letters .letter { text-align: center; animation-duration: 1.1s; animation-delay: calc(250ms + var(--t) * 70ms); }
+.hero-letters.klaar .woord { overflow: visible; }
+.woordmerk .letter { transform: translateY(125%); transition: transform 1.1s var(--ease-zacht) calc(var(--t) * 60ms); }
+.woordmerk.zichtbaar .letter { transform: none; }
+
+@supports (animation-timeline: scroll()) {
+  .scroll-voortgang { animation: voortgang linear both; animation-timeline: scroll(root); }
+}
+@supports not (animation-timeline: scroll()) {
+  .scroll-voortgang { display: none; }
 }
 
 /* ---------- Scrollanimaties ---------- */
@@ -192,9 +279,13 @@
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
 @keyframes toast-uit { to { opacity: 0; transform: translateY(8px) scale(0.96); } }
 @keyframes ticker { to { transform: translateX(-50%); } }
+@keyframes letter-in { from { transform: translateY(125%); } }
+@keyframes voortgang { to { transform: scaleX(1); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   [data-reveal] { opacity: 1; transform: none; }
+  .woordmerk .letter, .tegel-lijn { transform: none; scale: 1; }
+  .voorbeeld > * { opacity: 1; translate: none; }
 }

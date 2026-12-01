@@ -1,6 +1,7 @@
 // Gedeelde lay-out: zijbalk (tablet/desktop), onderbalk + plusknop (gsm),
 // schuivende markering onder het actieve menu-item en scrollanimaties.
 import type { Gebruiker } from '../models/types'
+import { animeerTitels, geenBeweging } from './beweging'
 import { opslag } from '../opslag/opslag'
 import { esc } from './format'
 import { icoon, tekenIconen } from './iconen'
@@ -32,6 +33,7 @@ export function startPagina(opties: LayoutOpties): Gebruiker {
 
   shell.insertAdjacentHTML('afterbegin', zijbalk(opties.pagina, gebruiker))
   shell.insertAdjacentHTML('beforeend', onderbalk(opties.pagina))
+  shell.insertAdjacentHTML('afterbegin', '<div class="scroll-voortgang" aria-hidden="true"></div>')
 
   if (opties.hoofdactie) {
     const fab = document.createElement('button')
@@ -147,7 +149,7 @@ const observer = 'IntersectionObserver' in window
     for (const e of entries) {
       if (!e.isIntersecting) continue
       e.target.classList.add('zichtbaar')
-      if (e.target instanceof HTMLElement) startTellers(e.target)
+      if (e.target instanceof HTMLElement) { startTellers(e.target); vulBalken(e.target) }
       observer?.unobserve(e.target)
     }
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
@@ -159,23 +161,34 @@ requestAnimationFrame(() => { paginaGeladen = true })
 
 /** Elementen met data-reveal schuiven in beeld zodra ze zichtbaar worden. */
 export function activeerAnimaties(root: ParentNode = document): void {
+  animeerTitels()
   root.querySelectorAll<HTMLElement>('[data-reveal]:not(.zichtbaar)').forEach((el) => {
     // Tijdens het laden: wat al in beeld staat meteen tonen. De paginaovergang zorgt voor de fade, geen tweede fade erna.
     if (!paginaGeladen && el.getBoundingClientRect().top < innerHeight) {
       el.classList.add('direct', 'zichtbaar')
       startTellers(el)
+      vulBalken(el)
       return
     }
     if (observer) observer.observe(el)
-    else { el.classList.add('zichtbaar'); startTellers(el) }
+    else { el.classList.add('zichtbaar'); startTellers(el); vulBalken(el) }
   })
-  // Balken pas vullen als ze zichtbaar zijn
-  requestAnimationFrame(() => {
-    root.querySelectorAll<HTMLElement>('[data-breedte]').forEach((el) => { el.style.width = el.dataset.breedte! })
+  // Balken buiten een data-reveal-blok (of in een blok dat al zichtbaar is) meteen vullen
+  root.querySelectorAll<HTMLElement>('[data-breedte]').forEach((balk) => {
+    const blok = balk.closest('[data-reveal]')
+    if (!blok || blok.classList.contains('zichtbaar')) vulBalken(balk)
   })
 }
 
-const geenBeweging = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+/** Balken vullen pas als hun blok in beeld komt, kort na elkaar. */
+function vulBalken(root: HTMLElement): void {
+  const balken = root.matches('[data-breedte]') ? [root] : [...root.querySelectorAll<HTMLElement>('[data-breedte]')]
+  // Een frame wachten: zo start de overgang vanaf 0 en niet meteen op de eindbreedte
+  requestAnimationFrame(() => balken.forEach((balk, i) => {
+    balk.style.transitionDelay = `${150 + i * 90}ms`
+    balk.style.width = balk.dataset.breedte!
+  }))
+}
 
 /** Tellers lopen op naar hun waarde (data-teller="1234.5"). */
 function startTellers(root: HTMLElement): void {
