@@ -14,6 +14,13 @@ Niet van buiten leren: lees het een paar keer en zeg het daarna in je eigen woor
 
 ---
 
+## Slide 02 · Verloop (± 10 s)
+
+> Zo verdelen we het: elk van ons stelt een deel voor en toont een deel van de demo. Wie niet
+> spreekt, bedient de laptop. Ik begin met het probleem.
+
+---
+
 ## Slide 03 · Probleem en doelgroep (± 2 min)
 
 > Waar gaat mijn geld naartoe? Dat vragen veel jongeren zich op het einde van de maand af. Je hebt
