@@ -1,50 +1,45 @@
-<!doctype html>
-<html lang="nl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a0a0a" />
-    <meta name="color-scheme" content="dark" />
-    <!-- Donkere achtergrond meteen en vloeiende overgang tussen pagina's (view transitions) -->
-    <style>html { background: #0a0a0a; color-scheme: dark; } @view-transition { navigation: auto; }</style>
-    <!-- blocking="render": de browser tekent pas als het script (CSS, menu en inhoud) klaar is, dus geen halve pagina tussendoor -->
-    <script type="module" blocking="render" src="/src/paginas/categorieen.ts"></script>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Categorieën · Centjes</title>
-  </head>
-  <body>
-    <!-- Lay-out: layout.ts voegt hier de zijbalk, de kopbalk en onderbalk voor gsm en de plusknop toe -->
-    <div class="app-shell">
-      <main class="pagina" id="inhoud">
-        <!-- Paginakop: titel, korte uitleg en de hoofdknop (op gsm vervangen door de plusknop) -->
-        <header class="kop">
-          <div data-reveal>
-            <p class="eyebrow">05 — Categorieën</p>
-            <h1 class="titel">Catego<em>rieën</em></h1>
-            <p class="ondertitel">Standaardcategorieën zijn voor iedereen. Eigen categorieën zie alleen jij. Zet uit wat je niet gebruikt: het verdwijnt dan uit je keuzelijsten, je oude transacties blijven.</p>
-          </div>
-          <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuwe-categorie"><i data-lucide="plus"></i>Categorie toevoegen</button>
-        </header>
-        <div class="grid gap-5 lg:grid-cols-2">
-          <!-- Twee lijsten die categorieen.ts vult: eigen categorieën en standaardcategorieën -->
-          <section class="kaart" data-reveal aria-labelledby="kop-eigen">
-            <h2 class="kaart-titel" id="kop-eigen">Eigen categorieën</h2>
-            <p class="hint mt-1" id="telling-eigen"></p>
-            <ul class="mt-4" id="eigen"></ul>
-          </section>
-          <section class="kaart" data-reveal style="--d: 1" aria-labelledby="kop-standaard">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="kaart-titel" id="kop-standaard">Standaard</h2>
-              <span id="beheer-label"></span>
-            </div>
-            <p class="hint mt-1" id="telling-standaard"></p>
-            <ul class="mt-4" id="standaard"></ul>
-          </section>
-        </div>
-      </main>
-    </div>
-  </body>
-</html>
+<!doctype html> <!-- HTML5-document -->
+<html lang="nl"> <!-- begin van de pagina; taal Nederlands (voor schermlezers, uitspraak en vertalen) -->
+  <head> <!-- gegevens over de pagina (niet zichtbaar) -->
+    <meta charset="UTF-8" /> <!-- tekencodering UTF-8, zodat é, ë en € goed getoond worden -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- op gsm de breedte van het scherm gebruiken in plaats van een uitgezoomde desktoppagina -->
+    <meta name="theme-color" content="#0a0a0a" /> <!-- kleur van de adresbalk op gsm: zwart zoals de app -->
+    <meta name="color-scheme" content="dark" /> <!-- de pagina is donker: de browser tekent schuifbalken en formulierelementen donker -->
+    <style>html { background: #0a0a0a; color-scheme: dark; } @view-transition { navigation: auto; }</style> <!-- donkere achtergrond meteen (geen witte flits) en vloeiende overgang tussen pagina's (view transitions) -->
+    <script type="module" blocking="render" src="/src/paginas/categorieen.ts"></script> <!-- het script van deze pagina (categorieen.ts); blocking="render": de browser tekent pas als het script (CSS, menu en inhoud) klaar is, dus geen halve pagina tussendoor -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" /> <!-- icoon in het tabblad -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" /> <!-- alvast verbinding maken met Google Fonts (sneller laden) -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> <!-- idem voor de server met de lettertypebestanden -->
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" /> <!-- lettertypes Anton (titels) en Inter (tekst); display=swap toont de tekst al met een reservelettertype -->
+    <title>Categorieën · Centjes</title> <!-- titel in het tabblad -->
+  </head> <!-- einde head -->
+  <body> <!-- zichtbare inhoud van de pagina -->
+    <div class="app-shell"> <!-- lay-out: layout.ts voegt hier de zijbalk, de kopbalk en onderbalk voor gsm en de plusknop toe -->
+      <main class="pagina" id="inhoud"> <!-- de eigenlijke inhoud van de pagina -->
+        <header class="kop"> <!-- paginakop: titel, korte uitleg en de hoofdknop (op gsm vervangen door de plusknop) -->
+          <div data-reveal> <!-- tekstgedeelte; schuift in beeld bij het laden -->
+            <p class="eyebrow">05 — Categorieën</p> <!-- klein label met het nummer van de pagina -->
+            <h1 class="titel">Catego<em>rieën</em></h1> <!-- grote titel; het deel in <em> wordt amber -->
+            <p class="ondertitel">Standaardcategorieën zijn voor iedereen. Eigen categorieën zie alleen jij. Zet uit wat je niet gebruikt: het verdwijnt dan uit je keuzelijsten, je oude transacties blijven.</p> <!-- korte uitleg -->
+          </div> <!-- einde tekstgedeelte -->
+          <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuwe-categorie"><i data-lucide="plus"></i>Categorie toevoegen</button> <!-- hoofdknop, alleen vanaf tablet zichtbaar -->
+        </header> <!-- einde paginakop -->
+        <div class="grid gap-5 lg:grid-cols-2"> <!-- twee lijsten die categorieen.ts vult, naast elkaar op desktop -->
+          <section class="kaart" data-reveal aria-labelledby="kop-eigen"> <!-- kaart met de eigen categorieën; de titel hieronder is het label voor schermlezers -->
+            <h2 class="kaart-titel" id="kop-eigen">Eigen categorieën</h2> <!-- titel van de kaart -->
+            <p class="hint mt-1" id="telling-eigen"></p> <!-- 'x van y actief', ingevuld door categorieen.ts -->
+            <ul class="mt-4" id="eigen"></ul> <!-- lijst met de eigen categorieën -->
+          </section> <!-- einde kaart eigen categorieën -->
+          <section class="kaart" data-reveal style="--d: 1" aria-labelledby="kop-standaard"> <!-- kaart met de standaardcategorieën, verschijnt iets later -->
+            <div class="flex items-center justify-between gap-3"> <!-- titel links, label rechts -->
+              <h2 class="kaart-titel" id="kop-standaard">Standaard</h2> <!-- titel van de kaart -->
+              <span id="beheer-label"></span> <!-- label 'Jij beheert deze' of 'Alleen de beheerder kan ze wijzigen' -->
+            </div> <!-- einde titelrij -->
+            <p class="hint mt-1" id="telling-standaard"></p> <!-- 'x van y actief' -->
+            <ul class="mt-4" id="standaard"></ul> <!-- lijst met de standaardcategorieën -->
+          </section> <!-- einde kaart standaardcategorieën -->
+        </div> <!-- einde raster met twee lijsten -->
+      </main> <!-- einde inhoud -->
+    </div> <!-- einde app-shell -->
+  </body> <!-- einde body -->
+</html> <!-- einde van de pagina -->

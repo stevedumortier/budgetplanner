@@ -1,79 +1,71 @@
 // Gedeelde lay-out: zijbalk (tablet/desktop), onderbalk + plusknop (gsm),
 // schuivende markering onder het actieve menu-item en scrollanimaties.
-import type { Gebruiker } from '../models/types'
-import { animeerTitels, geenBeweging } from './beweging'
-import { opslag } from '../opslag/opslag'
-import { esc } from './format'
-import { icoon, tekenIconen } from './iconen'
-import { meldAf, vereisGebruiker } from './sessie'
-import { veilig } from './toast'
-import { bevestig } from './venster'
+// Regels binnen een HTML-sjabloon (tussen backticks) kunnen geen //-comment krijgen: die zou in de HTML terechtkomen.
+// Hun uitleg staat daarom achter de regel waar het sjabloon sluit.
+import type { Gebruiker } from '../models/types' // type van een gebruiker
+import { animeerTitels, geenBeweging } from './beweging' // titelanimatie en de controle 'wil de gebruiker minder beweging?'
+import { opslag } from '../opslag/opslag' // toegang tot de data (voor 'Testdata herstellen')
+import { esc } from './format' // maakt tekst veilig voor HTML
+import { icoon, tekenIconen } from './iconen' // iconen in HTML zetten en tekenen
+import { meldAf, vereisGebruiker } from './sessie' // afmelden en de aangemelde gebruiker opvragen
+import { veilig } from './toast' // voert een opslagactie uit met foutmelding bij mislukken
+import { bevestig } from './venster' // bevestigingsvenster
 
-/** Naam van elke pagina; is ook de bestandsnaam (bv. 'budgetten' -> /budgetten.html). */
-export type PaginaNaam = 'dashboard' | 'transacties' | 'budgetten' | 'rekeningen' | 'categorieen' | 'spaardoelen'
+export type PaginaNaam = 'dashboard' | 'transacties' | 'budgetten' | 'rekeningen' | 'categorieen' | 'spaardoelen' // naam van elke pagina; is ook de bestandsnaam (bv. 'budgetten' -> /budgetten.html)
 
-/** Menu-items: `label` in de zijbalk, `kort` in de smalle onderbalk op gsm. */
-const MENU: { naam: PaginaNaam; label: string; kort: string; icoon: string }[] = [
-  { naam: 'dashboard', label: 'Dashboard', kort: 'Overzicht', icoon: 'layout-dashboard' },
-  { naam: 'transacties', label: 'Transacties', kort: 'Transacties', icoon: 'arrow-left-right' },
-  { naam: 'budgetten', label: 'Budgetten', kort: 'Budgetten', icoon: 'wallet' },
-  { naam: 'spaardoelen', label: 'Spaardoelen', kort: 'Sparen', icoon: 'target' },
-  { naam: 'rekeningen', label: 'Rekeningen', kort: 'Rekeningen', icoon: 'landmark' },
-  { naam: 'categorieen', label: 'Categorieën', kort: 'Categorie', icoon: 'tags' },
-]
+const MENU: { naam: PaginaNaam; label: string; kort: string; icoon: string }[] = [ // menu-items: `label` in de zijbalk, `kort` in de smalle onderbalk op gsm
+  { naam: 'dashboard', label: 'Dashboard', kort: 'Overzicht', icoon: 'layout-dashboard' }, // dashboard
+  { naam: 'transacties', label: 'Transacties', kort: 'Transacties', icoon: 'arrow-left-right' }, // transacties
+  { naam: 'budgetten', label: 'Budgetten', kort: 'Budgetten', icoon: 'wallet' }, // budgetten
+  { naam: 'spaardoelen', label: 'Spaardoelen', kort: 'Sparen', icoon: 'target' }, // spaardoelen
+  { naam: 'rekeningen', label: 'Rekeningen', kort: 'Rekeningen', icoon: 'landmark' }, // rekeningen
+  { naam: 'categorieen', label: 'Categorieën', kort: 'Categorie', icoon: 'tags' }, // categorieën
+] // einde MENU
 
-interface LayoutOpties {
-  pagina: PaginaNaam
-  /** Hoofdactie van de pagina: de amber plusknop op gsm doet hetzelfde als de knop rechtsboven. */
-  hoofdactie?: { label: string; actie: () => void }
-}
+interface LayoutOpties { // instellingen voor startPagina
+  pagina: PaginaNaam // welke pagina dit is (om het juiste menu-item te markeren)
+  hoofdactie?: { label: string; actie: () => void } // hoofdactie van de pagina: de amber plusknop op gsm doet hetzelfde als de knop rechtsboven
+} // einde LayoutOpties
 
-/** Bouwt de lay-out rond de <main> van de pagina en geeft de aangemelde gebruiker terug. */
-export function startPagina(opties: LayoutOpties): Gebruiker {
-  const gebruiker = vereisGebruiker()
-  const shell = document.querySelector<HTMLElement>('.app-shell')!
+export function startPagina(opties: LayoutOpties): Gebruiker { // bouwt de lay-out rond de <main> van de pagina en geeft de aangemelde gebruiker terug
+  const gebruiker = vereisGebruiker() // de aangemelde gebruiker (zonder: terug naar het aanmeldscherm)
+  const shell = document.querySelector<HTMLElement>('.app-shell')! // de container van de hele app in de HTML
 
-  // Vaste onderdelen rond de inhoud van de pagina, plus de voortgangsbalk bovenaan
-  shell.insertAdjacentHTML('afterbegin', mobielKop(gebruiker))
-  shell.insertAdjacentHTML('afterbegin', zijbalk(opties.pagina, gebruiker))
-  shell.insertAdjacentHTML('beforeend', onderbalk(opties.pagina))
-  shell.insertAdjacentHTML('afterbegin', '<div class="scroll-voortgang" aria-hidden="true"></div>')
+  shell.insertAdjacentHTML('afterbegin', mobielKop(gebruiker)) // kopbalk voor gsm vooraan invoegen
+  shell.insertAdjacentHTML('afterbegin', zijbalk(opties.pagina, gebruiker)) // zijbalk daarvoor invoegen
+  shell.insertAdjacentHTML('beforeend', onderbalk(opties.pagina)) // onderbalk voor gsm achteraan invoegen
+  shell.insertAdjacentHTML('afterbegin', '<div class="scroll-voortgang" aria-hidden="true"></div>') // voortgangsbalk bovenaan die toont hoe ver je gescrold hebt
 
-  // Zwevende plusknop (fab) voor de hoofdactie, alleen zichtbaar op gsm
-  if (opties.hoofdactie) {
-    const fab = document.createElement('button')
-    fab.className = 'fab'
-    fab.type = 'button'
-    fab.setAttribute('aria-label', opties.hoofdactie.label)
-    fab.innerHTML = icoon('plus')
-    fab.addEventListener('click', opties.hoofdactie.actie)
-    shell.append(fab)
-  }
+  if (opties.hoofdactie) { // heeft de pagina een hoofdactie?
+    const fab = document.createElement('button') // dan een zwevende plusknop (fab) maken, alleen zichtbaar op gsm
+    fab.className = 'fab' // CSS-klasse voor de opmaak en de plaats
+    fab.type = 'button' // gewone knop (geen formulier verzenden)
+    fab.setAttribute('aria-label', opties.hoofdactie.label) // naam van de knop voor schermlezers (de knop toont alleen een icoon)
+    fab.innerHTML = icoon('plus') // plusicoon in de knop
+    fab.addEventListener('click', opties.hoofdactie.actie) // klik voert de hoofdactie uit
+    shell.append(fab) // knop aan de pagina toevoegen
+  } // einde if
 
-  // Zowel in de zijbalk (tablet/desktop) als in de kopbalk op gsm
-  document.querySelectorAll('[data-afmelden]').forEach((knop) => knop.addEventListener('click', meldAf))
-  // 'Testdata herstellen': na bevestiging alles terugzetten en de pagina herladen
-  document.querySelectorAll('[data-reset]').forEach((knop) => knop.addEventListener('click', async () => {
-    const ja = await bevestig({
-      titel: 'Testdata herstellen?',
-      tekst: 'Alle wijzigingen worden gewist en de originele testgegevens komen terug.',
-      knop: 'Herstellen',
-      gevaarlijk: true,
-    })
-    if (ja) {
-      if (await veilig(() => opslag.reset())) location.reload()
-    }
-  }))
+  document.querySelectorAll('[data-afmelden]').forEach((knop) => knop.addEventListener('click', meldAf)) // afmeldknoppen, zowel in de zijbalk (tablet/desktop) als in de kopbalk op gsm
+  document.querySelectorAll('[data-reset]').forEach((knop) => knop.addEventListener('click', async () => { // knoppen 'Testdata herstellen':
+    const ja = await bevestig({ // eerst om bevestiging vragen
+      titel: 'Testdata herstellen?', // titel van het venster
+      tekst: 'Alle wijzigingen worden gewist en de originele testgegevens komen terug.', // uitleg
+      knop: 'Herstellen', // tekst op de bevestigknop
+      gevaarlijk: true, // rode knop
+    }) // einde bevestig
+    if (ja) { // bevestigd?
+      if (await veilig(() => opslag.reset())) location.reload() // testdata terugzetten en, als dat lukt, de pagina herladen
+    } // einde if
+  })) // einde klik-handler en forEach
 
-  // Iconen tekenen en de markeringen onder het actieve menu-item plaatsen
-  tekenIconen()
-  koppelMarkering('.nav-lijst', '.nav-item', '.nav-markering', 'verticaal')
-  koppelMarkering('.onderbalk-lijst', '.onder-item', '.onder-markering', 'horizontaal')
-  return gebruiker
-}
+  tekenIconen() // alle iconen op de pagina tekenen
+  koppelMarkering('.nav-lijst', '.nav-item', '.nav-markering', 'verticaal') // markering onder het actieve item in de zijbalk plaatsen
+  koppelMarkering('.onderbalk-lijst', '.onder-item', '.onder-markering', 'horizontaal') // idem in de onderbalk op gsm
+  return gebruiker // de aangemelde gebruiker teruggeven aan de pagina
+} // einde startPagina
 
-/** Zijbalk (tablet/desktop): logo, menu, aangemelde gebruiker en knoppen. */
-function zijbalk(actief: PaginaNaam, gebruiker: Gebruiker): string {
+function zijbalk(actief: PaginaNaam, gebruiker: Gebruiker): string { // zijbalk (tablet/desktop): logo, menu, aangemelde gebruiker en knoppen
   return `
     <aside class="zijbalk" aria-label="Hoofdmenu">
       <a href="/dashboard.html" class="logo">Cent<em>jes</em></a>
@@ -96,11 +88,10 @@ function zijbalk(actief: PaginaNaam, gebruiker: Gebruiker): string {
         <button type="button" class="knop-stil justify-start" data-afmelden>${icoon('log-out')}Afmelden</button>
         <button type="button" class="knop-stil justify-start text-xs" data-reset>${icoon('rotate-ccw')}Testdata herstellen</button>
       </div>
-    </aside>`
-}
+    </aside>` // <aside> met het logo Centjes, het menu (één link per MENU-item; de actieve pagina krijgt aria-current="page" en een schuivende markering), onderaan de beginletter, naam en rol van de gebruiker, en de knoppen Afmelden en Testdata herstellen
+} // einde zijbalk
 
-/** Kopbalk op gsm: de zijbalk is daar verborgen, dus afmelden en testdata herstellen staan hier. */
-function mobielKop(gebruiker: Gebruiker): string {
+function mobielKop(gebruiker: Gebruiker): string { // kopbalk op gsm: de zijbalk is daar verborgen, dus afmelden en testdata herstellen staan hier
   return `
     <header class="mobiel-kop">
       <a href="/dashboard.html" class="logo text-3xl">Cent<em>jes</em></a>
@@ -109,11 +100,10 @@ function mobielKop(gebruiker: Gebruiker): string {
         <button type="button" class="knop-stil size-10 !p-0" data-reset aria-label="Testdata herstellen" title="Testdata herstellen">${icoon('rotate-ccw')}</button>
         <button type="button" class="knop-rand !px-4 !py-2" data-afmelden>${icoon('log-out')}Afmelden</button>
       </div>
-    </header>`
-}
+    </header>` // <header> met het logo, de beginletter van de gebruiker (volledige naam als tooltip), een icoonknop Testdata herstellen en de knop Afmelden
+} // einde mobielKop
 
-/** Onderbalk op gsm met dezelfde menu-items (korte labels). */
-function onderbalk(actief: PaginaNaam): string {
+function onderbalk(actief: PaginaNaam): string { // onderbalk op gsm met dezelfde menu-items (korte labels)
   return `
     <nav class="onderbalk" aria-label="Hoofdmenu">
       <div class="onderbalk-lijst">
@@ -123,121 +113,102 @@ function onderbalk(actief: PaginaNaam): string {
             ${icoon(m.icoon)}<span>${m.kort}</span>
           </a>`).join('')}
       </div>
-    </nav>`
-}
+    </nav>` // <nav> met een markering en één link per MENU-item (icoon + kort label); de actieve pagina krijgt aria-current="page"
+} // einde onderbalk
 
-/** Schuivende markering: staat onder het actieve item en volgt de muis. */
-function koppelMarkering(lijstSel: string, itemSel: string, markeringSel: string, richting: 'verticaal' | 'horizontaal'): void {
-  const lijst = document.querySelector<HTMLElement>(lijstSel)
-  const markering = document.querySelector<HTMLElement>(markeringSel)
-  if (!lijst || !markering) return
-  const items = [...lijst.querySelectorAll<HTMLElement>(itemSel)]
-  const actief = items.find((i) => i.getAttribute('aria-current') === 'page')
+function koppelMarkering(lijstSel: string, itemSel: string, markeringSel: string, richting: 'verticaal' | 'horizontaal'): void { // schuivende markering: staat onder het actieve item en volgt de muis
+  const lijst = document.querySelector<HTMLElement>(lijstSel) // de lijst met menu-items
+  const markering = document.querySelector<HTMLElement>(markeringSel) // het element dat als markering dient
+  if (!lijst || !markering) return // ontbreekt een van beide, dan niets doen
+  const items = [...lijst.querySelectorAll<HTMLElement>(itemSel)] // alle menu-items als array
+  const actief = items.find((i) => i.getAttribute('aria-current') === 'page') // het item van de huidige pagina
 
-  // Zet de markering op de plaats en grootte van een item (verbergen als er geen is)
-  const zet = (item: HTMLElement | undefined) => {
-    if (!item) { markering.style.opacity = '0'; return }
-    markering.style.opacity = '1'
-    if (richting === 'verticaal') {
-      markering.style.top = `${item.offsetTop}px`
-      markering.style.height = `${item.offsetHeight}px`
-    } else {
-      markering.style.left = `${item.offsetLeft + item.offsetWidth * 0.25}px`
-      markering.style.width = `${item.offsetWidth * 0.5}px`
-    }
-  }
-  zet(actief)
-  if (richting === 'verticaal') {
-    // Zijbalk: de markering volgt de muis en springt terug naar het actieve item
-    items.forEach((i) => {
-      i.addEventListener('mouseenter', () => {
-        zet(i)
-        items.forEach((x) => x.classList.toggle('!text-black', x === i))
-        actief?.classList.toggle('!text-gedempt', i !== actief)
-      })
-    })
-    lijst.addEventListener('mouseleave', () => {
-      zet(actief)
-      items.forEach((x) => x.classList.remove('!text-black', '!text-gedempt'))
-    })
-  }
-  // Na herschalen verschuiven de items: markering opnieuw plaatsen
-  window.addEventListener('resize', () => zet(actief))
-}
+  const zet = (item: HTMLElement | undefined) => { // zet de markering op de plaats en grootte van een item
+    if (!item) { markering.style.opacity = '0'; return } // geen item: markering verbergen
+    markering.style.opacity = '1' // markering tonen
+    if (richting === 'verticaal') { // zijbalk: items staan onder elkaar
+      markering.style.top = `${item.offsetTop}px` // zelfde hoogte als het item
+      markering.style.height = `${item.offsetHeight}px` // even hoog als het item
+    } else { // onderbalk: items staan naast elkaar
+      markering.style.left = `${item.offsetLeft + item.offsetWidth * 0.25}px` // een kwart van de breedte naar rechts ...
+      markering.style.width = `${item.offsetWidth * 0.5}px` // ... en half zo breed: gecentreerd onder het item
+    } // einde if/else
+  } // einde zet
+  zet(actief) // markering meteen onder het actieve item zetten
+  if (richting === 'verticaal') { // alleen in de zijbalk:
+    items.forEach((i) => { // voor elk menu-item:
+      i.addEventListener('mouseenter', () => { // muis over het item:
+        zet(i) // markering naar dit item schuiven
+        items.forEach((x) => x.classList.toggle('!text-black', x === i)) // tekst van dit item zwart (op de lichte markering), de rest niet
+        actief?.classList.toggle('!text-gedempt', i !== actief) // het actieve item gedempt zolang de muis op een ander item staat
+      }) // einde mouseenter
+    }) // einde forEach
+    lijst.addEventListener('mouseleave', () => { // muis verlaat de lijst:
+      zet(actief) // markering springt terug naar het actieve item
+      items.forEach((x) => x.classList.remove('!text-black', '!text-gedempt')) // tijdelijke kleuren weghalen
+    }) // einde mouseleave
+  } // einde if
+  window.addEventListener('resize', () => zet(actief)) // na herschalen verschuiven de items: markering opnieuw plaatsen
+} // einde koppelMarkering
 
 // ---------- Scrollanimaties ----------
 
-/**
- * Houdt bij wanneer elementen in beeld komen: dan worden ze getoond en starten
- * hun tellers en balken. Elk element wordt maar één keer geanimeerd (unobserve).
- * null in oude browsers zonder IntersectionObserver.
- */
-const observer = 'IntersectionObserver' in window
-  ? new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue
-      e.target.classList.add('zichtbaar')
-      if (e.target instanceof HTMLElement) { startTellers(e.target); vulBalken(e.target) }
-      observer?.unobserve(e.target)
-    }
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
-  : null
+const observer = 'IntersectionObserver' in window // houdt bij wanneer elementen in beeld komen (null in oude browsers zonder IntersectionObserver)
+  ? new IntersectionObserver((entries) => { // ondersteund: observer maken die deze functie oproept bij elke verandering
+    for (const e of entries) { // elk element waarvan de zichtbaarheid veranderde
+      if (!e.isIntersecting) continue // niet in beeld: overslaan
+      e.target.classList.add('zichtbaar') // in beeld: tonen (CSS-animatie)
+      if (e.target instanceof HTMLElement) { startTellers(e.target); vulBalken(e.target) } // en de tellers en balken erin starten
+      observer?.unobserve(e.target) // elk element maar één keer animeren
+    } // einde for
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }) // pas als 12 % zichtbaar is en minstens 40 px boven de onderrand
+  : null // niet ondersteund: geen observer
 
-/** false zolang de pagina nog opgebouwd wordt (het script van de pagina loopt nog). */
-let paginaGeladen = false
-requestAnimationFrame(() => { paginaGeladen = true })
+let paginaGeladen = false // false zolang de pagina nog opgebouwd wordt (het script van de pagina loopt nog)
+requestAnimationFrame(() => { paginaGeladen = true }) // bij het eerste getekende frame is de opbouw klaar
 
-/** Elementen met data-reveal schuiven in beeld zodra ze zichtbaar worden. */
-export function activeerAnimaties(root: ParentNode = document): void {
-  animeerTitels()
-  root.querySelectorAll<HTMLElement>('[data-reveal]:not(.zichtbaar)').forEach((el) => {
-    // Tijdens het laden: wat al in beeld staat meteen tonen. De paginaovergang zorgt voor de fade, geen tweede fade erna.
-    if (!paginaGeladen && el.getBoundingClientRect().top < innerHeight) {
-      el.classList.add('direct', 'zichtbaar')
-      startTellers(el)
-      vulBalken(el)
-      return
-    }
-    // Anders wachten tot het element in beeld komt (of meteen tonen zonder observer)
-    if (observer) observer.observe(el)
-    else { el.classList.add('zichtbaar'); startTellers(el); vulBalken(el) }
-  })
-  // Balken buiten een data-reveal-blok (of in een blok dat al zichtbaar is) meteen vullen
-  root.querySelectorAll<HTMLElement>('[data-breedte]').forEach((balk) => {
-    const blok = balk.closest('[data-reveal]')
-    if (!blok || blok.classList.contains('zichtbaar')) vulBalken(balk)
-  })
-}
+export function activeerAnimaties(root: ParentNode = document): void { // elementen met data-reveal schuiven in beeld zodra ze zichtbaar worden
+  animeerTitels() // titels letter per letter laten verschijnen
+  root.querySelectorAll<HTMLElement>('[data-reveal]:not(.zichtbaar)').forEach((el) => { // elk element met data-reveal dat nog niet zichtbaar is:
+    if (!paginaGeladen && el.getBoundingClientRect().top < innerHeight) { // tijdens het laden en al in beeld?
+      el.classList.add('direct', 'zichtbaar') // meteen tonen zonder fade (de paginaovergang zorgt al voor de fade)
+      startTellers(el) // tellers erin starten
+      vulBalken(el) // balken erin vullen
+      return // klaar met dit element
+    } // einde if
+    if (observer) observer.observe(el) // anders wachten tot het element in beeld komt
+    else { el.classList.add('zichtbaar'); startTellers(el); vulBalken(el) } // of zonder observer meteen tonen
+  }) // einde forEach
+  root.querySelectorAll<HTMLElement>('[data-breedte]').forEach((balk) => { // balken buiten een data-reveal-blok (of in een blok dat al zichtbaar is):
+    const blok = balk.closest('[data-reveal]') // het data-reveal-blok rond de balk, als dat er is
+    if (!blok || blok.classList.contains('zichtbaar')) vulBalken(balk) // meteen vullen
+  }) // einde forEach
+} // einde activeerAnimaties
 
-/** Balken vullen pas als hun blok in beeld komt, kort na elkaar. */
-function vulBalken(root: HTMLElement): void {
-  const balken = root.matches('[data-breedte]') ? [root] : [...root.querySelectorAll<HTMLElement>('[data-breedte]')]
-  // Een frame wachten: zo start de overgang vanaf 0 en niet meteen op de eindbreedte
-  requestAnimationFrame(() => balken.forEach((balk, i) => {
-    balk.style.transitionDelay = `${150 + i * 90}ms`
-    balk.style.width = balk.dataset.breedte!
-  }))
-}
+function vulBalken(root: HTMLElement): void { // balken vullen pas als hun blok in beeld komt, kort na elkaar
+  const balken = root.matches('[data-breedte]') ? [root] : [...root.querySelectorAll<HTMLElement>('[data-breedte]')] // root zelf als het een balk is, anders alle balken erin
+  requestAnimationFrame(() => balken.forEach((balk, i) => { // een frame wachten: zo start de overgang vanaf 0 en niet meteen op de eindbreedte
+    balk.style.transitionDelay = `${150 + i * 90}ms` // elke volgende balk start 90 ms later
+    balk.style.width = balk.dataset.breedte! // de eindbreedte instellen; CSS laat de breedte vloeiend groeien
+  })) // einde forEach en requestAnimationFrame
+} // einde vulBalken
 
-/** Tellers lopen op naar hun waarde (data-teller="1234.5"). */
-function startTellers(root: HTMLElement): void {
-  const tellers = root.matches('[data-teller]') ? [root] : [...root.querySelectorAll<HTMLElement>('[data-teller]')]
-  for (const el of tellers) {
-    // Elke teller maar één keer laten lopen
-    if (el.dataset.geteld) continue
-    el.dataset.geteld = '1'
-    const doel = Number(el.dataset.teller)
-    const formaat = new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
-    if (geenBeweging()) { el.textContent = formaat.format(doel); continue }
-    const start = performance.now()
-    // Animatie van 1,4 s met een ease-out (snel starten, zacht eindigen)
-    const duur = 1400
-    const stap = (nu: number) => {
-      const t = Math.min(1, (nu - start) / duur)
-      const zacht = 1 - Math.pow(1 - t, 4)
-      el.textContent = formaat.format(doel * zacht)
-      if (t < 1) requestAnimationFrame(stap)
-    }
-    requestAnimationFrame(stap)
-  }
-}
+function startTellers(root: HTMLElement): void { // tellers lopen op naar hun waarde (data-teller="1234.5")
+  const tellers = root.matches('[data-teller]') ? [root] : [...root.querySelectorAll<HTMLElement>('[data-teller]')] // root zelf als het een teller is, anders alle tellers erin
+  for (const el of tellers) { // elke teller:
+    if (el.dataset.geteld) continue // elke teller maar één keer laten lopen
+    el.dataset.geteld = '1' // onthouden dat deze teller gestart is
+    const doel = Number(el.dataset.teller) // het eindgetal
+    const formaat = new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }) // opmaak als euro zonder centen
+    if (geenBeweging()) { el.textContent = formaat.format(doel); continue } // gebruiker wil geen beweging: meteen het eindgetal tonen
+    const start = performance.now() // starttijd van de animatie
+    const duur = 1400 // animatie van 1,4 s
+    const stap = (nu: number) => { // wordt elk frame opgeroepen met de huidige tijd
+      const t = Math.min(1, (nu - start) / duur) // voortgang van 0 tot 1
+      const zacht = 1 - Math.pow(1 - t, 4) // ease-out: snel starten, zacht eindigen
+      el.textContent = formaat.format(doel * zacht) // het tussengetal tonen
+      if (t < 1) requestAnimationFrame(stap) // nog niet klaar: volgend frame opnieuw
+    } // einde stap
+    requestAnimationFrame(stap) // de animatie starten
+  } // einde for
+} // einde startTellers

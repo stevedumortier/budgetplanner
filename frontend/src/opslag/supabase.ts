@@ -8,35 +8,28 @@
 // De URL en de publieke sleutel komen uit omgevingsvariabelen (frontend/.env.local en de instellingen
 // van Netlify), niet uit de code. Zonder die variabelen toont de app de foutmelding "Database niet bereikbaar".
 
-const DATABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const PUBLIEKE_SLEUTEL = import.meta.env.VITE_SUPABASE_KEY as string | undefined
+const DATABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined // adres van het Supabase-project, of undefined als het niet ingesteld is
+const PUBLIEKE_SLEUTEL = import.meta.env.VITE_SUPABASE_KEY as string | undefined // publieke (anon) sleutel van het project, of undefined
 
-/** true als de app met de online database werkt. */
-export const online = Boolean(DATABASE_URL && PUBLIEKE_SLEUTEL)
+export const online = Boolean(DATABASE_URL && PUBLIEKE_SLEUTEL) // true als de app met de online database werkt (beide variabelen ingevuld)
 
-/**
- * Voert één verzoek uit op de REST-API van Supabase.
- * Geeft de rijen terug die de database terugstuurt, of gooit een Error met de foutmelding van de database.
- */
-export async function api<T = unknown>(pad: string, opties: { method?: string; body?: unknown; prefer?: string } = {}): Promise<T> {
-  const headers: Record<string, string> = {
-    apikey: PUBLIEKE_SLEUTEL!,
-    'Content-Type': 'application/json',
-    // Laat de database de toegevoegde of gewijzigde rijen terugsturen (bv. met het nieuwe id)
-    Prefer: opties.prefer ?? 'return=representation',
-  }
-  // De oudere "anon"-sleutel is een JWT (begint met "eyJ") en moet ook als Bearer-token mee
-  if (PUBLIEKE_SLEUTEL!.startsWith('eyJ')) headers.Authorization = `Bearer ${PUBLIEKE_SLEUTEL}`
+export async function api<T = unknown>(pad: string, opties: { method?: string; body?: unknown; prefer?: string } = {}): Promise<T> { // voert één verzoek uit op de REST-API; geeft de rijen terug of gooit een Error met de foutmelding van de database
+  const headers: Record<string, string> = { // HTTP-headers die met elk verzoek meegaan
+    apikey: PUBLIEKE_SLEUTEL!, // de publieke sleutel: zo weet Supabase over welk project het gaat
+    'Content-Type': 'application/json', // de body (indien aanwezig) is JSON
+    Prefer: opties.prefer ?? 'return=representation', // laat de database de toegevoegde of gewijzigde rijen terugsturen (bv. met het nieuwe id)
+  } // einde headers
+  if (PUBLIEKE_SLEUTEL!.startsWith('eyJ')) headers.Authorization = `Bearer ${PUBLIEKE_SLEUTEL}` // de oudere "anon"-sleutel is een JWT (begint met "eyJ") en moet ook als Bearer-token mee
 
-  const antwoord = await fetch(`${DATABASE_URL}/rest/v1/${pad}`, {
-    method: opties.method ?? 'GET',
-    headers,
-    body: opties.body === undefined ? undefined : JSON.stringify(opties.body),
-  })
-  if (!antwoord.ok) {
-    const fout = (await antwoord.json().catch(() => null)) as { message?: string } | null
-    throw new Error(fout?.message ?? `De database gaf fout ${antwoord.status}.`)
-  }
-  const tekst = await antwoord.text()
-  return (tekst ? JSON.parse(tekst) : null) as T
-}
+  const antwoord = await fetch(`${DATABASE_URL}/rest/v1/${pad}`, { // stuurt het verzoek naar de REST-API en wacht op het antwoord
+    method: opties.method ?? 'GET', // HTTP-methode: GET (lezen) tenzij anders gevraagd
+    headers, // de headers van hierboven
+    body: opties.body === undefined ? undefined : JSON.stringify(opties.body), // de data als JSON-tekst, of geen body
+  }) // einde fetch
+  if (!antwoord.ok) { // statuscode buiten 200-299: de database meldt een fout
+    const fout = (await antwoord.json().catch(() => null)) as { message?: string } | null // leest de foutmelding uit het antwoord (null als dat geen geldige JSON is)
+    throw new Error(fout?.message ?? `De database gaf fout ${antwoord.status}.`) // gooit een fout met de melding van de database, of met de statuscode
+  } // einde if
+  const tekst = await antwoord.text() // leest het antwoord als tekst
+  return (tekst ? JSON.parse(tekst) : null) as T // zet de tekst om naar objecten; een leeg antwoord wordt null
+} // einde api

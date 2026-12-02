@@ -1,37 +1,32 @@
-<!doctype html>
-<html lang="nl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a0a0a" />
-    <meta name="color-scheme" content="dark" />
-    <!-- Donkere achtergrond meteen en vloeiende overgang tussen pagina's (view transitions) -->
-    <style>html { background: #0a0a0a; color-scheme: dark; } @view-transition { navigation: auto; }</style>
-    <!-- blocking="render": de browser tekent pas als het script (CSS, menu en inhoud) klaar is, dus geen halve pagina tussendoor -->
-    <script type="module" blocking="render" src="/src/paginas/rekeningen.ts"></script>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Rekeningen · Centjes</title>
-  </head>
-  <body>
-    <!-- Lay-out: layout.ts voegt hier de zijbalk, de kopbalk en onderbalk voor gsm en de plusknop toe -->
-    <div class="app-shell">
-      <main class="pagina" id="inhoud">
-        <!-- Paginakop: titel, korte uitleg en de hoofdknop (op gsm vervangen door de plusknop) -->
-        <header class="kop">
-          <div data-reveal>
-            <p class="eyebrow">04 — Rekeningen</p>
-            <h1 class="titel">Reke<em>ningen</em></h1>
-            <p class="ondertitel">Je zicht-, spaar- en cashrekeningen, ook die je deelt. Gereserveerd geld staat vast voor je spaardoelen.</p>
-          </div>
-          <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuwe-rekening"><i data-lucide="plus"></i>Rekening toevoegen</button>
-        </header>
-        <!-- Totaal saldo bovenaan, daaronder één kaart per rekening (rekeningen.ts) -->
-        <section id="totaal" class="mb-5"></section>
-        <section id="lijst" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-live="polite"></section>
-      </main>
-    </div>
-  </body>
-</html>
+<!doctype html> <!-- HTML5-document -->
+<html lang="nl"> <!-- begin van de pagina; taal Nederlands (voor schermlezers, uitspraak en vertalen) -->
+  <head> <!-- gegevens over de pagina (niet zichtbaar) -->
+    <meta charset="UTF-8" /> <!-- tekencodering UTF-8, zodat é, ë en € goed getoond worden -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- op gsm de breedte van het scherm gebruiken in plaats van een uitgezoomde desktoppagina -->
+    <meta name="theme-color" content="#0a0a0a" /> <!-- kleur van de adresbalk op gsm: zwart zoals de app -->
+    <meta name="color-scheme" content="dark" /> <!-- de pagina is donker: de browser tekent schuifbalken en formulierelementen donker -->
+    <style>html { background: #0a0a0a; color-scheme: dark; } @view-transition { navigation: auto; }</style> <!-- donkere achtergrond meteen (geen witte flits) en vloeiende overgang tussen pagina's (view transitions) -->
+    <script type="module" blocking="render" src="/src/paginas/rekeningen.ts"></script> <!-- het script van deze pagina (rekeningen.ts); blocking="render": de browser tekent pas als het script (CSS, menu en inhoud) klaar is, dus geen halve pagina tussendoor -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" /> <!-- icoon in het tabblad -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" /> <!-- alvast verbinding maken met Google Fonts (sneller laden) -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> <!-- idem voor de server met de lettertypebestanden -->
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" /> <!-- lettertypes Anton (titels) en Inter (tekst); display=swap toont de tekst al met een reservelettertype -->
+    <title>Rekeningen · Centjes</title> <!-- titel in het tabblad -->
+  </head> <!-- einde head -->
+  <body> <!-- zichtbare inhoud van de pagina -->
+    <div class="app-shell"> <!-- lay-out: layout.ts voegt hier de zijbalk, de kopbalk en onderbalk voor gsm en de plusknop toe -->
+      <main class="pagina" id="inhoud"> <!-- de eigenlijke inhoud van de pagina -->
+        <header class="kop"> <!-- paginakop: titel, korte uitleg en de hoofdknop (op gsm vervangen door de plusknop) -->
+          <div data-reveal> <!-- tekstgedeelte; schuift in beeld bij het laden -->
+            <p class="eyebrow">04 — Rekeningen</p> <!-- klein label met het nummer van de pagina -->
+            <h1 class="titel">Reke<em>ningen</em></h1> <!-- grote titel; het deel in <em> wordt amber -->
+            <p class="ondertitel">Je zicht-, spaar- en cashrekeningen, ook die je deelt. Gereserveerd geld staat vast voor je spaardoelen.</p> <!-- korte uitleg -->
+          </div> <!-- einde tekstgedeelte -->
+          <button type="button" class="knop-hoofd hidden md:inline-flex" id="nieuwe-rekening"><i data-lucide="plus"></i>Rekening toevoegen</button> <!-- hoofdknop, alleen vanaf tablet zichtbaar -->
+        </header> <!-- einde paginakop -->
+        <section id="totaal" class="mb-5"></section> <!-- totaal saldo bovenaan, getekend door rekeningen.ts -->
+        <section id="lijst" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-live="polite"></section> <!-- één kaart per rekening; aria-live: schermlezers melden wijzigingen -->
+      </main> <!-- einde inhoud -->
+    </div> <!-- einde app-shell -->
+  </body> <!-- einde body -->
+</html> <!-- einde van de pagina -->

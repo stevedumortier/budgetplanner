@@ -17,62 +17,62 @@
 -- startdata van de frontend (frontend/src/opslag/startdata.ts).
 -- =====================================================================
 
-TRUNCATE gebruikers, rekeningen, rekening_leden, categorieen, inactieve_categorieen,
-         transacties, budgetten, spaardoelen, spaardoel_stortingen
-RESTART IDENTITY CASCADE;
+TRUNCATE gebruikers, rekeningen, rekening_leden, categorieen, inactieve_categorieen, -- alle tabellen leegmaken ...
+         transacties, budgetten, spaardoelen, spaardoel_stortingen -- ... ook deze ...
+RESTART IDENTITY CASCADE; -- ... de id-tellers terug op 1 zetten; CASCADE leegt ook tabellen die ernaar verwijzen
 
 
 -- ---------------------------------------------------------------------
 -- 2 gebruikers (een koppel)
 -- ---------------------------------------------------------------------
-INSERT INTO gebruikers (naam, email, rol, aangemaakt_op) VALUES
-    ('Lotte Peeters', 'lotte@voorbeeld.be', 'beheerder', '2026-08-01 09:00:00+00'),   -- id 1
-    ('Jonas Maes',    'jonas@voorbeeld.be', 'gebruiker', '2026-08-01 09:00:00+00');   -- id 2
+INSERT INTO gebruikers (naam, email, rol, aangemaakt_op) VALUES -- gebruikers toevoegen: naam, e-mail, rol en vast aanmaaktijdstip
+    ('Lotte Peeters', 'lotte@voorbeeld.be', 'beheerder', '2026-08-01 09:00:00+00'), -- id 1: Lotte Peeters, rol beheerder
+    ('Jonas Maes',    'jonas@voorbeeld.be', 'gebruiker', '2026-08-01 09:00:00+00'); -- id 2: Jonas Maes, rol gebruiker (laatste rij: ; sluit de INSERT af)
 
 
 -- ---------------------------------------------------------------------
 -- 6 rekeningen: per persoon een zicht- en spaarrekening, 1 gedeelde
 -- zichtrekening en 1 cash-"rekening" (portemonnee)
 -- ---------------------------------------------------------------------
-INSERT INTO rekeningen (naam, type, beginsaldo, aangemaakt_op) VALUES
-    ('Zichtrekening Lotte',   'zicht',  850.00, '2026-08-01 09:00:00+00'),   -- id 1
-    ('Spaarrekening Lotte',   'spaar', 2500.00, '2026-08-01 09:00:00+00'),   -- id 2
-    ('Zichtrekening Jonas',   'zicht',  620.00, '2026-08-01 09:00:00+00'),   -- id 3
-    ('Spaarrekening Jonas',   'spaar', 1200.00, '2026-08-01 09:00:00+00'),   -- id 4
-    ('Gezamenlijke rekening', 'zicht',  400.00, '2026-08-01 09:00:00+00'),   -- id 5
-    ('Portemonnee Jonas',     'cash',    60.00, '2026-08-01 09:00:00+00');   -- id 6
+INSERT INTO rekeningen (naam, type, beginsaldo, aangemaakt_op) VALUES -- rekeningen toevoegen: naam, soort, beginsaldo en vast aanmaaktijdstip
+    ('Zichtrekening Lotte',   'zicht',  850.00, '2026-08-01 09:00:00+00'), -- id 1: zichtrekening met beginsaldo € 850,00
+    ('Spaarrekening Lotte',   'spaar', 2500.00, '2026-08-01 09:00:00+00'), -- id 2: spaarrekening met beginsaldo € 2.500,00
+    ('Zichtrekening Jonas',   'zicht',  620.00, '2026-08-01 09:00:00+00'), -- id 3: zichtrekening met beginsaldo € 620,00
+    ('Spaarrekening Jonas',   'spaar', 1200.00, '2026-08-01 09:00:00+00'), -- id 4: spaarrekening met beginsaldo € 1.200,00
+    ('Gezamenlijke rekening', 'zicht',  400.00, '2026-08-01 09:00:00+00'), -- id 5: zichtrekening met beginsaldo € 400,00
+    ('Portemonnee Jonas',     'cash',    60.00, '2026-08-01 09:00:00+00'); -- id 6: cashrekening met beginsaldo € 60,00 (laatste rij: ; sluit de INSERT af)
 
 
 -- ---------------------------------------------------------------------
 -- Wie heeft toegang tot welke rekening, met welke rol
 -- ---------------------------------------------------------------------
-INSERT INTO rekening_leden (rekening_id, gebruiker_id, rol) VALUES
-    (1, 1, 'eigenaar'),
-    (2, 1, 'eigenaar'),
-    (2, 2, 'lezer'),      -- Jonas mag de spaarrekening van Lotte alleen bekijken
-    (3, 2, 'eigenaar'),
-    (4, 2, 'eigenaar'),
-    (5, 1, 'eigenaar'),
-    (5, 2, 'bewerker'),   -- Jonas mag transacties op de gedeelde rekening beheren
-    (6, 2, 'eigenaar');
+INSERT INTO rekening_leden (rekening_id, gebruiker_id, rol) VALUES -- toegangsrechten toevoegen: rekening, gebruiker en rol
+    (1, 1, 'eigenaar'), -- Lotte is eigenaar van Zichtrekening Lotte
+    (2, 1, 'eigenaar'), -- Lotte is eigenaar van Spaarrekening Lotte
+    (2, 2, 'lezer'), -- Jonas is lezer van Spaarrekening Lotte (mag de spaarrekening van Lotte alleen bekijken)
+    (3, 2, 'eigenaar'), -- Jonas is eigenaar van Zichtrekening Jonas
+    (4, 2, 'eigenaar'), -- Jonas is eigenaar van Spaarrekening Jonas
+    (5, 1, 'eigenaar'), -- Lotte is eigenaar van Gezamenlijke rekening
+    (5, 2, 'bewerker'), -- Jonas is bewerker van Gezamenlijke rekening (mag transacties op de gedeelde rekening beheren)
+    (6, 2, 'eigenaar'); -- Jonas is eigenaar van Portemonnee Jonas (laatste rij: ; sluit de INSERT af)
 
 
 -- ---------------------------------------------------------------------
 -- 12 categorieën: 8 standaard (gebruiker_id NULL) en 4 eigen
 -- ---------------------------------------------------------------------
-INSERT INTO categorieen (gebruiker_id, naam, type, kleur) VALUES
-    (NULL, 'Loon',          'inkomst', '#22C55E'),   -- id 1
-    (NULL, 'Boodschappen',  'uitgave', '#F59E0B'),   -- id 2
-    (NULL, 'Wonen',         'uitgave', '#3B82F6'),   -- id 3
-    (NULL, 'Vervoer',       'uitgave', '#8B5CF6'),   -- id 4
-    (NULL, 'Uitgaan',       'uitgave', '#EC4899'),   -- id 5
-    (NULL, 'Abonnementen',  'uitgave', '#14B8A6'),   -- id 6
-    (NULL, 'Gezondheid',    'uitgave', '#EF4444'),   -- id 7
-    (NULL, 'Kleding',       'uitgave', '#F97316'),   -- id 8
-    (1,    'Studentenjob',  'inkomst', '#84CC16'),   -- id 9  (eigen, Lotte)
-    (1,    'Fitness',       'uitgave', '#06B6D4'),   -- id 10 (eigen, Lotte)
-    (2,    'Gaming',        'uitgave', '#A855F7'),   -- id 11 (eigen, Jonas)
-    (2,    'Huisdier',      'uitgave', '#EAB308');   -- id 12 (eigen, Jonas)
+INSERT INTO categorieen (gebruiker_id, naam, type, kleur) VALUES -- categorieën toevoegen: eigenaar (NULL = standaard), naam, soort en kleur
+    (NULL, 'Loon',          'inkomst', '#22C55E'), -- id 1: inkomst 'Loon', standaard
+    (NULL, 'Boodschappen',  'uitgave', '#F59E0B'), -- id 2: uitgave 'Boodschappen', standaard
+    (NULL, 'Wonen',         'uitgave', '#3B82F6'), -- id 3: uitgave 'Wonen', standaard
+    (NULL, 'Vervoer',       'uitgave', '#8B5CF6'), -- id 4: uitgave 'Vervoer', standaard
+    (NULL, 'Uitgaan',       'uitgave', '#EC4899'), -- id 5: uitgave 'Uitgaan', standaard
+    (NULL, 'Abonnementen',  'uitgave', '#14B8A6'), -- id 6: uitgave 'Abonnementen', standaard
+    (NULL, 'Gezondheid',    'uitgave', '#EF4444'), -- id 7: uitgave 'Gezondheid', standaard
+    (NULL, 'Kleding',       'uitgave', '#F97316'), -- id 8: uitgave 'Kleding', standaard
+    (1,    'Studentenjob',  'inkomst', '#84CC16'), -- id 9: inkomst 'Studentenjob', eigen categorie van Lotte
+    (1,    'Fitness',       'uitgave', '#06B6D4'), -- id 10: uitgave 'Fitness', eigen categorie van Lotte
+    (2,    'Gaming',        'uitgave', '#A855F7'), -- id 11: uitgave 'Gaming', eigen categorie van Jonas
+    (2,    'Huisdier',      'uitgave', '#EAB308'); -- id 12: uitgave 'Huisdier', eigen categorie van Jonas (laatste rij: ; sluit de INSERT af)
 
 
 -- ---------------------------------------------------------------------
@@ -80,9 +80,9 @@ INSERT INTO categorieen (gebruiker_id, naam, type, kleur) VALUES
 -- keuzelijsten. Wonen gebruikt hij nooit; Kleding heeft nog 1 oude
 -- transactie, die gewoon zichtbaar blijft.
 -- ---------------------------------------------------------------------
-INSERT INTO inactieve_categorieen (gebruiker_id, categorie_id) VALUES
-    (2, 3),   -- Jonas: Wonen
-    (2, 8);   -- Jonas: Kleding
+INSERT INTO inactieve_categorieen (gebruiker_id, categorie_id) VALUES -- uitgezette categorieën toevoegen: gebruiker en categorie
+    (2, 3), -- Jonas zette 'Wonen' uit
+    (2, 8); -- Jonas zette 'Kleding' uit (laatste rij: ; sluit de INSERT af)
 
 
 -- ---------------------------------------------------------------------
@@ -91,110 +91,110 @@ INSERT INTO inactieve_categorieen (gebruiker_id, categorie_id) VALUES
 --              5 gedeeld · 6 portemonnee Jonas (cash)
 -- Overboeking: categorie_id NULL + naar_rekening_id ingevuld
 -- ---------------------------------------------------------------------
-INSERT INTO transacties (rekening_id, betaald_door, categorie_id, naar_rekening_id, bedrag, datum, omschrijving) VALUES
+INSERT INTO transacties (rekening_id, betaald_door, categorie_id, naar_rekening_id, bedrag, datum, omschrijving) VALUES -- transacties toevoegen: rekening, wie betaalde, categorie of doelrekening, bedrag, datum en omschrijving
     -- ===== Augustus =====
-    (1, 1, 1,    NULL, 1650.00, '2026-08-01', 'Loon augustus'),
-    (3, 2, 1,    NULL, 1480.00, '2026-08-01', 'Loon augustus'),
-    (1, 1, 4,    NULL,   49.00, '2026-08-01', 'NMBS-abonnement'),
-    (1, 1, NULL, 2,     200.00, '2026-08-02', 'Maandelijks sparen'),
-    (3, 2, NULL, 4,     150.00, '2026-08-02', 'Maandelijks sparen'),
-    (1, 1, NULL, 5,     450.00, '2026-08-02', 'Bijdrage gezamenlijke rekening'),
-    (3, 2, NULL, 5,     450.00, '2026-08-02', 'Bijdrage gezamenlijke rekening'),
-    (5, 1, 3,    NULL,  650.00, '2026-08-03', 'Huur appartement'),
-    (1, 1, 6,    NULL,   15.99, '2026-08-05', 'Netflix'),
-    (1, 1, 10,   NULL,   29.90, '2026-08-05', 'Basic-Fit'),
-    (3, 2, NULL, 6,      50.00, '2026-08-06', 'Cash afhalen'),
-    (5, 1, 2,    NULL,   79.60, '2026-08-08', 'Colruyt weekboodschappen'),
-    (5, 2, 12,   NULL,   32.50, '2026-08-10', 'Kattenvoer'),
-    (3, 2, 4,    NULL,   44.30, '2026-08-11', 'Tanken'),
-    (6, 2, 5,    NULL,   22.00, '2026-08-14', 'Frietjes en drankje'),
-    (1, 1, 9,    NULL,  310.00, '2026-08-15', 'Studentenjob zomer'),
-    (5, 2, 2,    NULL,   64.90, '2026-08-16', 'Delhaize'),
-    (1, 1, 5,    NULL,   85.00, '2026-08-22', 'Festivalticket'),
-    (5, 1, 2,    NULL,   93.75, '2026-08-23', 'Colruyt weekboodschappen'),
-    (3, 2, 8,    NULL,   49.99, '2026-08-25', 'Zomerjas'),
-    (5, 2, 7,    NULL,   18.60, '2026-08-28', 'Apotheek'),
+    (1, 1, 1,    NULL, 1650.00, '2026-08-01', 'Loon augustus'), -- inkomst van Lotte: € 1.650,00 in 'Loon' op Zichtrekening Lotte
+    (3, 2, 1,    NULL, 1480.00, '2026-08-01', 'Loon augustus'), -- inkomst van Jonas: € 1.480,00 in 'Loon' op Zichtrekening Jonas
+    (1, 1, 4,    NULL,   49.00, '2026-08-01', 'NMBS-abonnement'), -- uitgave van Lotte: € 49,00 in 'Vervoer' op Zichtrekening Lotte
+    (1, 1, NULL, 2,     200.00, '2026-08-02', 'Maandelijks sparen'), -- overboeking door Lotte: € 200,00 van Zichtrekening Lotte naar Spaarrekening Lotte
+    (3, 2, NULL, 4,     150.00, '2026-08-02', 'Maandelijks sparen'), -- overboeking door Jonas: € 150,00 van Zichtrekening Jonas naar Spaarrekening Jonas
+    (1, 1, NULL, 5,     450.00, '2026-08-02', 'Bijdrage gezamenlijke rekening'), -- overboeking door Lotte: € 450,00 van Zichtrekening Lotte naar Gezamenlijke rekening
+    (3, 2, NULL, 5,     450.00, '2026-08-02', 'Bijdrage gezamenlijke rekening'), -- overboeking door Jonas: € 450,00 van Zichtrekening Jonas naar Gezamenlijke rekening
+    (5, 1, 3,    NULL,  650.00, '2026-08-03', 'Huur appartement'), -- uitgave van Lotte: € 650,00 in 'Wonen' op Gezamenlijke rekening
+    (1, 1, 6,    NULL,   15.99, '2026-08-05', 'Netflix'), -- uitgave van Lotte: € 15,99 in 'Abonnementen' op Zichtrekening Lotte
+    (1, 1, 10,   NULL,   29.90, '2026-08-05', 'Basic-Fit'), -- uitgave van Lotte: € 29,90 in 'Fitness' op Zichtrekening Lotte
+    (3, 2, NULL, 6,      50.00, '2026-08-06', 'Cash afhalen'), -- overboeking door Jonas: € 50,00 van Zichtrekening Jonas naar Portemonnee Jonas
+    (5, 1, 2,    NULL,   79.60, '2026-08-08', 'Colruyt weekboodschappen'), -- uitgave van Lotte: € 79,60 in 'Boodschappen' op Gezamenlijke rekening
+    (5, 2, 12,   NULL,   32.50, '2026-08-10', 'Kattenvoer'), -- uitgave van Jonas: € 32,50 in 'Huisdier' op Gezamenlijke rekening
+    (3, 2, 4,    NULL,   44.30, '2026-08-11', 'Tanken'), -- uitgave van Jonas: € 44,30 in 'Vervoer' op Zichtrekening Jonas
+    (6, 2, 5,    NULL,   22.00, '2026-08-14', 'Frietjes en drankje'), -- uitgave van Jonas: € 22,00 in 'Uitgaan' op Portemonnee Jonas
+    (1, 1, 9,    NULL,  310.00, '2026-08-15', 'Studentenjob zomer'), -- inkomst van Lotte: € 310,00 in 'Studentenjob' op Zichtrekening Lotte
+    (5, 2, 2,    NULL,   64.90, '2026-08-16', 'Delhaize'), -- uitgave van Jonas: € 64,90 in 'Boodschappen' op Gezamenlijke rekening
+    (1, 1, 5,    NULL,   85.00, '2026-08-22', 'Festivalticket'), -- uitgave van Lotte: € 85,00 in 'Uitgaan' op Zichtrekening Lotte
+    (5, 1, 2,    NULL,   93.75, '2026-08-23', 'Colruyt weekboodschappen'), -- uitgave van Lotte: € 93,75 in 'Boodschappen' op Gezamenlijke rekening
+    (3, 2, 8,    NULL,   49.99, '2026-08-25', 'Zomerjas'), -- uitgave van Jonas: € 49,99 in 'Kleding' op Zichtrekening Jonas
+    (5, 2, 7,    NULL,   18.60, '2026-08-28', 'Apotheek'), -- uitgave van Jonas: € 18,60 in 'Gezondheid' op Gezamenlijke rekening
 
     -- ===== September =====
-    (1, 1, 1,    NULL, 1650.00, '2026-09-01', 'Loon september'),
-    (3, 2, 1,    NULL, 1480.00, '2026-09-01', 'Loon september'),
-    (1, 1, 4,    NULL,   49.00, '2026-09-01', 'NMBS-abonnement'),
-    (1, 1, NULL, 2,     200.00, '2026-09-02', 'Maandelijks sparen'),
-    (3, 2, NULL, 4,     150.00, '2026-09-02', 'Maandelijks sparen'),
-    (1, 1, NULL, 5,     450.00, '2026-09-02', 'Bijdrage gezamenlijke rekening'),
-    (3, 2, NULL, 5,     450.00, '2026-09-02', 'Bijdrage gezamenlijke rekening'),
-    (5, 1, 3,    NULL,  650.00, '2026-09-03', 'Huur appartement'),
-    (1, 1, 6,    NULL,   15.99, '2026-09-05', 'Netflix'),
-    (1, 1, 10,   NULL,   29.90, '2026-09-05', 'Basic-Fit'),
-    (5, 1, 2,    NULL,   84.35, '2026-09-06', 'Colruyt weekboodschappen'),
-    (3, 2, NULL, 6,      50.00, '2026-09-06', 'Cash afhalen'),
-    (3, 2, 4,    NULL,   42.10, '2026-09-08', 'Tanken'),
-    (5, 2, 12,   NULL,   32.50, '2026-09-10', 'Kattenvoer'),
-    (1, 1, 5,    NULL,   38.50, '2026-09-12', 'Etentje met vrienden'),
-    (5, 2, 2,    NULL,   67.80, '2026-09-13', 'Delhaize'),
-    (1, 1, 9,    NULL,  220.00, '2026-09-15', 'Studentenjob weekend'),
-    (3, 2, 11,   NULL,   59.99, '2026-09-18', 'Nieuwe game'),
-    (3, 2, 5,    NULL,   27.00, '2026-09-19', 'Cinema'),
-    (5, 1, 2,    NULL,   91.20, '2026-09-20', 'Colruyt weekboodschappen'),
-    (1, 1, 7,    NULL,   12.40, '2026-09-24', 'Apotheek'),
-    (6, 2, 5,    NULL,   18.50, '2026-09-26', 'Bowling'),
-    (1, 1, 8,    NULL,   39.95, '2026-09-27', 'T-shirts'),
-    (5, 2, 7,    NULL,    9.80, '2026-09-29', 'Pleisters en paracetamol'),
+    (1, 1, 1,    NULL, 1650.00, '2026-09-01', 'Loon september'), -- inkomst van Lotte: € 1.650,00 in 'Loon' op Zichtrekening Lotte
+    (3, 2, 1,    NULL, 1480.00, '2026-09-01', 'Loon september'), -- inkomst van Jonas: € 1.480,00 in 'Loon' op Zichtrekening Jonas
+    (1, 1, 4,    NULL,   49.00, '2026-09-01', 'NMBS-abonnement'), -- uitgave van Lotte: € 49,00 in 'Vervoer' op Zichtrekening Lotte
+    (1, 1, NULL, 2,     200.00, '2026-09-02', 'Maandelijks sparen'), -- overboeking door Lotte: € 200,00 van Zichtrekening Lotte naar Spaarrekening Lotte
+    (3, 2, NULL, 4,     150.00, '2026-09-02', 'Maandelijks sparen'), -- overboeking door Jonas: € 150,00 van Zichtrekening Jonas naar Spaarrekening Jonas
+    (1, 1, NULL, 5,     450.00, '2026-09-02', 'Bijdrage gezamenlijke rekening'), -- overboeking door Lotte: € 450,00 van Zichtrekening Lotte naar Gezamenlijke rekening
+    (3, 2, NULL, 5,     450.00, '2026-09-02', 'Bijdrage gezamenlijke rekening'), -- overboeking door Jonas: € 450,00 van Zichtrekening Jonas naar Gezamenlijke rekening
+    (5, 1, 3,    NULL,  650.00, '2026-09-03', 'Huur appartement'), -- uitgave van Lotte: € 650,00 in 'Wonen' op Gezamenlijke rekening
+    (1, 1, 6,    NULL,   15.99, '2026-09-05', 'Netflix'), -- uitgave van Lotte: € 15,99 in 'Abonnementen' op Zichtrekening Lotte
+    (1, 1, 10,   NULL,   29.90, '2026-09-05', 'Basic-Fit'), -- uitgave van Lotte: € 29,90 in 'Fitness' op Zichtrekening Lotte
+    (5, 1, 2,    NULL,   84.35, '2026-09-06', 'Colruyt weekboodschappen'), -- uitgave van Lotte: € 84,35 in 'Boodschappen' op Gezamenlijke rekening
+    (3, 2, NULL, 6,      50.00, '2026-09-06', 'Cash afhalen'), -- overboeking door Jonas: € 50,00 van Zichtrekening Jonas naar Portemonnee Jonas
+    (3, 2, 4,    NULL,   42.10, '2026-09-08', 'Tanken'), -- uitgave van Jonas: € 42,10 in 'Vervoer' op Zichtrekening Jonas
+    (5, 2, 12,   NULL,   32.50, '2026-09-10', 'Kattenvoer'), -- uitgave van Jonas: € 32,50 in 'Huisdier' op Gezamenlijke rekening
+    (1, 1, 5,    NULL,   38.50, '2026-09-12', 'Etentje met vrienden'), -- uitgave van Lotte: € 38,50 in 'Uitgaan' op Zichtrekening Lotte
+    (5, 2, 2,    NULL,   67.80, '2026-09-13', 'Delhaize'), -- uitgave van Jonas: € 67,80 in 'Boodschappen' op Gezamenlijke rekening
+    (1, 1, 9,    NULL,  220.00, '2026-09-15', 'Studentenjob weekend'), -- inkomst van Lotte: € 220,00 in 'Studentenjob' op Zichtrekening Lotte
+    (3, 2, 11,   NULL,   59.99, '2026-09-18', 'Nieuwe game'), -- uitgave van Jonas: € 59,99 in 'Gaming' op Zichtrekening Jonas
+    (3, 2, 5,    NULL,   27.00, '2026-09-19', 'Cinema'), -- uitgave van Jonas: € 27,00 in 'Uitgaan' op Zichtrekening Jonas
+    (5, 1, 2,    NULL,   91.20, '2026-09-20', 'Colruyt weekboodschappen'), -- uitgave van Lotte: € 91,20 in 'Boodschappen' op Gezamenlijke rekening
+    (1, 1, 7,    NULL,   12.40, '2026-09-24', 'Apotheek'), -- uitgave van Lotte: € 12,40 in 'Gezondheid' op Zichtrekening Lotte
+    (6, 2, 5,    NULL,   18.50, '2026-09-26', 'Bowling'), -- uitgave van Jonas: € 18,50 in 'Uitgaan' op Portemonnee Jonas
+    (1, 1, 8,    NULL,   39.95, '2026-09-27', 'T-shirts'), -- uitgave van Lotte: € 39,95 in 'Kleding' op Zichtrekening Lotte
+    (5, 2, 7,    NULL,    9.80, '2026-09-29', 'Pleisters en paracetamol'), -- uitgave van Jonas: € 9,80 in 'Gezondheid' op Gezamenlijke rekening
 
     -- ===== Oktober =====
-    (1, 1, 1,    NULL, 1650.00, '2026-10-01', 'Loon oktober'),
-    (3, 2, 1,    NULL, 1480.00, '2026-10-01', 'Loon oktober'),
-    (1, 1, 4,    NULL,   49.00, '2026-10-01', 'NMBS-abonnement'),
-    (1, 1, NULL, 2,     200.00, '2026-10-02', 'Maandelijks sparen'),
-    (3, 2, NULL, 4,     150.00, '2026-10-02', 'Maandelijks sparen'),
-    (1, 1, NULL, 5,     450.00, '2026-10-02', 'Bijdrage gezamenlijke rekening'),
-    (3, 2, NULL, 5,     450.00, '2026-10-02', 'Bijdrage gezamenlijke rekening'),
-    (5, 1, 3,    NULL,  650.00, '2026-10-03', 'Huur appartement'),
-    (5, 2, 2,    NULL,   78.65, '2026-10-04', 'Aldi'),
-    (1, 1, 6,    NULL,   15.99, '2026-10-05', 'Netflix'),
-    (1, 1, 10,   NULL,   29.90, '2026-10-05', 'Basic-Fit'),
-    (3, 2, NULL, 6,      50.00, '2026-10-06', 'Cash afhalen'),
-    (3, 2, 4,    NULL,   39.80, '2026-10-07', 'Tanken'),
-    (5, 2, 12,   NULL,   32.50, '2026-10-10', 'Kattenvoer'),
-    (5, 1, 2,    NULL,   88.10, '2026-10-11', 'Colruyt weekboodschappen'),
-    (6, 2, 5,    NULL,   24.00, '2026-10-12', 'Café met vrienden'),
-    (1, 1, 7,    NULL,   35.00, '2026-10-14', 'Tandarts (remgeld)'),
-    (1, 1, 9,    NULL,  180.00, '2026-10-15', 'Studentenjob weekend'),
-    (1, 1, 5,    NULL,   54.00, '2026-10-17', 'Verjaardagsfeestje'),
-    (5, 2, 2,    NULL,   59.40, '2026-10-18', 'Delhaize'),
-    (3, 2, 6,    NULL,   10.99, '2026-10-20', 'Spotify'),
-    (1, 1, 8,    NULL,   69.95, '2026-10-21', 'Winterjas'),
-    (3, 2, 5,    NULL,   45.00, '2026-10-24', 'Concert'),
-    (5, 1, 2,    NULL,   73.25, '2026-10-25', 'Colruyt weekboodschappen'),
+    (1, 1, 1,    NULL, 1650.00, '2026-10-01', 'Loon oktober'), -- inkomst van Lotte: € 1.650,00 in 'Loon' op Zichtrekening Lotte
+    (3, 2, 1,    NULL, 1480.00, '2026-10-01', 'Loon oktober'), -- inkomst van Jonas: € 1.480,00 in 'Loon' op Zichtrekening Jonas
+    (1, 1, 4,    NULL,   49.00, '2026-10-01', 'NMBS-abonnement'), -- uitgave van Lotte: € 49,00 in 'Vervoer' op Zichtrekening Lotte
+    (1, 1, NULL, 2,     200.00, '2026-10-02', 'Maandelijks sparen'), -- overboeking door Lotte: € 200,00 van Zichtrekening Lotte naar Spaarrekening Lotte
+    (3, 2, NULL, 4,     150.00, '2026-10-02', 'Maandelijks sparen'), -- overboeking door Jonas: € 150,00 van Zichtrekening Jonas naar Spaarrekening Jonas
+    (1, 1, NULL, 5,     450.00, '2026-10-02', 'Bijdrage gezamenlijke rekening'), -- overboeking door Lotte: € 450,00 van Zichtrekening Lotte naar Gezamenlijke rekening
+    (3, 2, NULL, 5,     450.00, '2026-10-02', 'Bijdrage gezamenlijke rekening'), -- overboeking door Jonas: € 450,00 van Zichtrekening Jonas naar Gezamenlijke rekening
+    (5, 1, 3,    NULL,  650.00, '2026-10-03', 'Huur appartement'), -- uitgave van Lotte: € 650,00 in 'Wonen' op Gezamenlijke rekening
+    (5, 2, 2,    NULL,   78.65, '2026-10-04', 'Aldi'), -- uitgave van Jonas: € 78,65 in 'Boodschappen' op Gezamenlijke rekening
+    (1, 1, 6,    NULL,   15.99, '2026-10-05', 'Netflix'), -- uitgave van Lotte: € 15,99 in 'Abonnementen' op Zichtrekening Lotte
+    (1, 1, 10,   NULL,   29.90, '2026-10-05', 'Basic-Fit'), -- uitgave van Lotte: € 29,90 in 'Fitness' op Zichtrekening Lotte
+    (3, 2, NULL, 6,      50.00, '2026-10-06', 'Cash afhalen'), -- overboeking door Jonas: € 50,00 van Zichtrekening Jonas naar Portemonnee Jonas
+    (3, 2, 4,    NULL,   39.80, '2026-10-07', 'Tanken'), -- uitgave van Jonas: € 39,80 in 'Vervoer' op Zichtrekening Jonas
+    (5, 2, 12,   NULL,   32.50, '2026-10-10', 'Kattenvoer'), -- uitgave van Jonas: € 32,50 in 'Huisdier' op Gezamenlijke rekening
+    (5, 1, 2,    NULL,   88.10, '2026-10-11', 'Colruyt weekboodschappen'), -- uitgave van Lotte: € 88,10 in 'Boodschappen' op Gezamenlijke rekening
+    (6, 2, 5,    NULL,   24.00, '2026-10-12', 'Café met vrienden'), -- uitgave van Jonas: € 24,00 in 'Uitgaan' op Portemonnee Jonas
+    (1, 1, 7,    NULL,   35.00, '2026-10-14', 'Tandarts (remgeld)'), -- uitgave van Lotte: € 35,00 in 'Gezondheid' op Zichtrekening Lotte
+    (1, 1, 9,    NULL,  180.00, '2026-10-15', 'Studentenjob weekend'), -- inkomst van Lotte: € 180,00 in 'Studentenjob' op Zichtrekening Lotte
+    (1, 1, 5,    NULL,   54.00, '2026-10-17', 'Verjaardagsfeestje'), -- uitgave van Lotte: € 54,00 in 'Uitgaan' op Zichtrekening Lotte
+    (5, 2, 2,    NULL,   59.40, '2026-10-18', 'Delhaize'), -- uitgave van Jonas: € 59,40 in 'Boodschappen' op Gezamenlijke rekening
+    (3, 2, 6,    NULL,   10.99, '2026-10-20', 'Spotify'), -- uitgave van Jonas: € 10,99 in 'Abonnementen' op Zichtrekening Jonas
+    (1, 1, 8,    NULL,   69.95, '2026-10-21', 'Winterjas'), -- uitgave van Lotte: € 69,95 in 'Kleding' op Zichtrekening Lotte
+    (3, 2, 5,    NULL,   45.00, '2026-10-24', 'Concert'), -- uitgave van Jonas: € 45,00 in 'Uitgaan' op Zichtrekening Jonas
+    (5, 1, 2,    NULL,   73.25, '2026-10-25', 'Colruyt weekboodschappen'), -- uitgave van Lotte: € 73,25 in 'Boodschappen' op Gezamenlijke rekening
 
     -- ===== November =====
-    (1, 1, 1,    NULL, 1650.00, '2026-11-01', 'Loon november'),
-    (3, 2, 1,    NULL, 1480.00, '2026-11-01', 'Loon november'),
-    (1, 1, 4,    NULL,   49.00, '2026-11-01', 'NMBS-abonnement'),
-    (1, 1, NULL, 2,     200.00, '2026-11-02', 'Maandelijks sparen'),
-    (3, 2, NULL, 4,     150.00, '2026-11-02', 'Maandelijks sparen'),
-    (1, 1, NULL, 5,     450.00, '2026-11-02', 'Bijdrage gezamenlijke rekening'),
-    (3, 2, NULL, 5,     450.00, '2026-11-02', 'Bijdrage gezamenlijke rekening'),
-    (5, 1, 3,    NULL,  650.00, '2026-11-03', 'Huur appartement'),
-    (1, 1, 6,    NULL,   15.99, '2026-11-05', 'Netflix'),
-    (1, 1, 10,   NULL,   29.90, '2026-11-05', 'Basic-Fit'),
-    (3, 2, 4,    NULL,   38.50, '2026-11-06', 'Tanken'),
-    (3, 2, NULL, 6,      50.00, '2026-11-06', 'Cash afhalen'),
-    (5, 1, 2,    NULL,   82.40, '2026-11-07', 'Colruyt weekboodschappen'),
-    (3, 2, 5,    NULL,   35.00, '2026-11-07', 'Quizavond'),
-    (1, 1, 5,    NULL,   42.00, '2026-11-08', 'Bowling'),
-    (6, 2, 2,    NULL,   12.40, '2026-11-09', 'Bakker'),
-    (5, 2, 12,   NULL,   32.50, '2026-11-10', 'Kattenvoer'),
-    (5, 2, 2,    NULL,   76.30, '2026-11-14', 'Delhaize'),
-    (1, 1, 9,    NULL,  240.00, '2026-11-15', 'Studentenjob weekend'),
-    (3, 2, 4,    NULL,   41.20, '2026-11-20', 'Tanken'),
-    (3, 2, 6,    NULL,   10.99, '2026-11-20', 'Spotify'),
-    (5, 1, 2,    NULL,   47.15, '2026-11-21', 'Colruyt'),
-    (3, 2, 5,    NULL,   32.50, '2026-11-21', 'Cinema en snacks'),
-    (1, 1, 5,    NULL,   18.50, '2026-11-22', 'Café'),
-    (5, 2, 7,    NULL,   14.20, '2026-11-24', 'Apotheek'),
-    (1, 1, 8,    NULL,   94.99, '2026-11-27', 'Sneakers'),
-    (3, 2, 11,   NULL,   59.99, '2026-11-28', 'Nieuwe game');
+    (1, 1, 1,    NULL, 1650.00, '2026-11-01', 'Loon november'), -- inkomst van Lotte: € 1.650,00 in 'Loon' op Zichtrekening Lotte
+    (3, 2, 1,    NULL, 1480.00, '2026-11-01', 'Loon november'), -- inkomst van Jonas: € 1.480,00 in 'Loon' op Zichtrekening Jonas
+    (1, 1, 4,    NULL,   49.00, '2026-11-01', 'NMBS-abonnement'), -- uitgave van Lotte: € 49,00 in 'Vervoer' op Zichtrekening Lotte
+    (1, 1, NULL, 2,     200.00, '2026-11-02', 'Maandelijks sparen'), -- overboeking door Lotte: € 200,00 van Zichtrekening Lotte naar Spaarrekening Lotte
+    (3, 2, NULL, 4,     150.00, '2026-11-02', 'Maandelijks sparen'), -- overboeking door Jonas: € 150,00 van Zichtrekening Jonas naar Spaarrekening Jonas
+    (1, 1, NULL, 5,     450.00, '2026-11-02', 'Bijdrage gezamenlijke rekening'), -- overboeking door Lotte: € 450,00 van Zichtrekening Lotte naar Gezamenlijke rekening
+    (3, 2, NULL, 5,     450.00, '2026-11-02', 'Bijdrage gezamenlijke rekening'), -- overboeking door Jonas: € 450,00 van Zichtrekening Jonas naar Gezamenlijke rekening
+    (5, 1, 3,    NULL,  650.00, '2026-11-03', 'Huur appartement'), -- uitgave van Lotte: € 650,00 in 'Wonen' op Gezamenlijke rekening
+    (1, 1, 6,    NULL,   15.99, '2026-11-05', 'Netflix'), -- uitgave van Lotte: € 15,99 in 'Abonnementen' op Zichtrekening Lotte
+    (1, 1, 10,   NULL,   29.90, '2026-11-05', 'Basic-Fit'), -- uitgave van Lotte: € 29,90 in 'Fitness' op Zichtrekening Lotte
+    (3, 2, 4,    NULL,   38.50, '2026-11-06', 'Tanken'), -- uitgave van Jonas: € 38,50 in 'Vervoer' op Zichtrekening Jonas
+    (3, 2, NULL, 6,      50.00, '2026-11-06', 'Cash afhalen'), -- overboeking door Jonas: € 50,00 van Zichtrekening Jonas naar Portemonnee Jonas
+    (5, 1, 2,    NULL,   82.40, '2026-11-07', 'Colruyt weekboodschappen'), -- uitgave van Lotte: € 82,40 in 'Boodschappen' op Gezamenlijke rekening
+    (3, 2, 5,    NULL,   35.00, '2026-11-07', 'Quizavond'), -- uitgave van Jonas: € 35,00 in 'Uitgaan' op Zichtrekening Jonas
+    (1, 1, 5,    NULL,   42.00, '2026-11-08', 'Bowling'), -- uitgave van Lotte: € 42,00 in 'Uitgaan' op Zichtrekening Lotte
+    (6, 2, 2,    NULL,   12.40, '2026-11-09', 'Bakker'), -- uitgave van Jonas: € 12,40 in 'Boodschappen' op Portemonnee Jonas
+    (5, 2, 12,   NULL,   32.50, '2026-11-10', 'Kattenvoer'), -- uitgave van Jonas: € 32,50 in 'Huisdier' op Gezamenlijke rekening
+    (5, 2, 2,    NULL,   76.30, '2026-11-14', 'Delhaize'), -- uitgave van Jonas: € 76,30 in 'Boodschappen' op Gezamenlijke rekening
+    (1, 1, 9,    NULL,  240.00, '2026-11-15', 'Studentenjob weekend'), -- inkomst van Lotte: € 240,00 in 'Studentenjob' op Zichtrekening Lotte
+    (3, 2, 4,    NULL,   41.20, '2026-11-20', 'Tanken'), -- uitgave van Jonas: € 41,20 in 'Vervoer' op Zichtrekening Jonas
+    (3, 2, 6,    NULL,   10.99, '2026-11-20', 'Spotify'), -- uitgave van Jonas: € 10,99 in 'Abonnementen' op Zichtrekening Jonas
+    (5, 1, 2,    NULL,   47.15, '2026-11-21', 'Colruyt'), -- uitgave van Lotte: € 47,15 in 'Boodschappen' op Gezamenlijke rekening
+    (3, 2, 5,    NULL,   32.50, '2026-11-21', 'Cinema en snacks'), -- uitgave van Jonas: € 32,50 in 'Uitgaan' op Zichtrekening Jonas
+    (1, 1, 5,    NULL,   18.50, '2026-11-22', 'Café'), -- uitgave van Lotte: € 18,50 in 'Uitgaan' op Zichtrekening Lotte
+    (5, 2, 7,    NULL,   14.20, '2026-11-24', 'Apotheek'), -- uitgave van Jonas: € 14,20 in 'Gezondheid' op Gezamenlijke rekening
+    (1, 1, 8,    NULL,   94.99, '2026-11-27', 'Sneakers'), -- uitgave van Lotte: € 94,99 in 'Kleding' op Zichtrekening Lotte
+    (3, 2, 11,   NULL,   59.99, '2026-11-28', 'Nieuwe game'); -- uitgave van Jonas: € 59,99 in 'Gaming' op Zichtrekening Jonas (laatste rij: ; sluit de INSERT af)
 
 
 -- ---------------------------------------------------------------------
@@ -232,63 +232,63 @@ INSERT INTO transacties (rekening_id, betaald_door, categorie_id, naar_rekening_
 --   Jonas  Gaming        59.99 /  65 =  92 % -> opgelet
 --   Jonas  Vervoer       79.70 / 120 =  66 % -> ok
 -- ---------------------------------------------------------------------
-INSERT INTO budgetten (gebruiker_id, categorie_id, maand, limiet) VALUES
+INSERT INTO budgetten (gebruiker_id, categorie_id, maand, limiet) VALUES -- budgetten toevoegen: gebruiker, categorie, maand (eerste dag) en limiet
     -- september
-    (1, 2,  '2026-09-01', 150.00),
-    (1, 5,  '2026-09-01', 100.00),
-    (1, 10, '2026-09-01',  30.00),
-    (1, 8,  '2026-09-01',  80.00),
-    (2, 2,  '2026-09-01', 120.00),
-    (2, 5,  '2026-09-01',  60.00),
-    (2, 11, '2026-09-01',  65.00),
-    (2, 4,  '2026-09-01', 120.00),
+    (1, 2,  '2026-09-01', 150.00), -- budget van Lotte voor 'Boodschappen' in september 2026: € 150,00
+    (1, 5,  '2026-09-01', 100.00), -- budget van Lotte voor 'Uitgaan' in september 2026: € 100,00
+    (1, 10, '2026-09-01',  30.00), -- budget van Lotte voor 'Fitness' in september 2026: € 30,00
+    (1, 8,  '2026-09-01',  80.00), -- budget van Lotte voor 'Kleding' in september 2026: € 80,00
+    (2, 2,  '2026-09-01', 120.00), -- budget van Jonas voor 'Boodschappen' in september 2026: € 120,00
+    (2, 5,  '2026-09-01',  60.00), -- budget van Jonas voor 'Uitgaan' in september 2026: € 60,00
+    (2, 11, '2026-09-01',  65.00), -- budget van Jonas voor 'Gaming' in september 2026: € 65,00
+    (2, 4,  '2026-09-01', 120.00), -- budget van Jonas voor 'Vervoer' in september 2026: € 120,00
     -- oktober
-    (1, 2,  '2026-10-01', 150.00),
-    (1, 5,  '2026-10-01', 100.00),
-    (1, 10, '2026-10-01',  30.00),
-    (1, 8,  '2026-10-01',  80.00),
-    (2, 2,  '2026-10-01', 120.00),
-    (2, 5,  '2026-10-01',  60.00),
-    (2, 11, '2026-10-01',  65.00),
-    (2, 4,  '2026-10-01', 120.00),
+    (1, 2,  '2026-10-01', 150.00), -- budget van Lotte voor 'Boodschappen' in oktober 2026: € 150,00
+    (1, 5,  '2026-10-01', 100.00), -- budget van Lotte voor 'Uitgaan' in oktober 2026: € 100,00
+    (1, 10, '2026-10-01',  30.00), -- budget van Lotte voor 'Fitness' in oktober 2026: € 30,00
+    (1, 8,  '2026-10-01',  80.00), -- budget van Lotte voor 'Kleding' in oktober 2026: € 80,00
+    (2, 2,  '2026-10-01', 120.00), -- budget van Jonas voor 'Boodschappen' in oktober 2026: € 120,00
+    (2, 5,  '2026-10-01',  60.00), -- budget van Jonas voor 'Uitgaan' in oktober 2026: € 60,00
+    (2, 11, '2026-10-01',  65.00), -- budget van Jonas voor 'Gaming' in oktober 2026: € 65,00
+    (2, 4,  '2026-10-01', 120.00), -- budget van Jonas voor 'Vervoer' in oktober 2026: € 120,00
     -- november
-    (1, 2,  '2026-11-01', 150.00),
-    (1, 5,  '2026-11-01', 100.00),
-    (1, 10, '2026-11-01',  30.00),
-    (1, 8,  '2026-11-01',  80.00),
-    (1, 7,  '2026-11-01',  40.00),
-    (2, 2,  '2026-11-01', 120.00),
-    (2, 5,  '2026-11-01',  60.00),
-    (2, 11, '2026-11-01',  65.00),
-    (2, 4,  '2026-11-01', 120.00);
+    (1, 2,  '2026-11-01', 150.00), -- budget van Lotte voor 'Boodschappen' in november 2026: € 150,00
+    (1, 5,  '2026-11-01', 100.00), -- budget van Lotte voor 'Uitgaan' in november 2026: € 100,00
+    (1, 10, '2026-11-01',  30.00), -- budget van Lotte voor 'Fitness' in november 2026: € 30,00
+    (1, 8,  '2026-11-01',  80.00), -- budget van Lotte voor 'Kleding' in november 2026: € 80,00
+    (1, 7,  '2026-11-01',  40.00), -- budget van Lotte voor 'Gezondheid' in november 2026: € 40,00
+    (2, 2,  '2026-11-01', 120.00), -- budget van Jonas voor 'Boodschappen' in november 2026: € 120,00
+    (2, 5,  '2026-11-01',  60.00), -- budget van Jonas voor 'Uitgaan' in november 2026: € 60,00
+    (2, 11, '2026-11-01',  65.00), -- budget van Jonas voor 'Gaming' in november 2026: € 65,00
+    (2, 4,  '2026-11-01', 120.00); -- budget van Jonas voor 'Vervoer' in november 2026: € 120,00 (laatste rij: ; sluit de INSERT af)
 
 
 -- ---------------------------------------------------------------------
 -- 5 spaardoelen, elk gekoppeld aan de spaarrekening waarop het geld staat
 -- Verwachte status in query 7: op schema, achterstand en gehaald
 -- ---------------------------------------------------------------------
-INSERT INTO spaardoelen (gebruiker_id, rekening_id, naam, doelbedrag, deadline, aangemaakt_op) VALUES
-    (1, 2, 'Citytrip Barcelona', 900.00,  '2027-04-30', '2026-08-01 09:00:00+00'),   -- id 1 spaar Lotte  -> op schema
-    (1, 2, 'Nieuwe laptop',      1200.00, '2027-08-31', '2026-08-01 09:00:00+00'),   -- id 2 spaar Lotte  -> op schema
-    (2, 4, 'Rijbewijs',          1500.00, '2026-10-31', '2026-08-01 09:00:00+00'),   -- id 3 spaar Jonas  -> achterstand (deadline voorbij)
-    (2, 4, 'Nieuwe fiets',        400.00, '2026-12-31', '2026-08-01 09:00:00+00'),   -- id 4 spaar Jonas  -> gehaald
-    (1, 2, 'Noodfonds',          2000.00, '2027-12-31', '2026-08-01 09:00:00+00');   -- id 5 spaar Lotte  -> nog geen stortingen (LEFT JOIN)
+INSERT INTO spaardoelen (gebruiker_id, rekening_id, naam, doelbedrag, deadline, aangemaakt_op) VALUES -- spaardoelen toevoegen: gebruiker, rekening, naam, doelbedrag, deadline en vast aanmaaktijdstip
+    (1, 2, 'Citytrip Barcelona', 900.00,  '2027-04-30', '2026-08-01 09:00:00+00'), -- id 1: 'Citytrip Barcelona' van Lotte, € 900,00 tegen 2027-04-30 op Spaarrekening Lotte -> op schema
+    (1, 2, 'Nieuwe laptop',      1200.00, '2027-08-31', '2026-08-01 09:00:00+00'), -- id 2: 'Nieuwe laptop' van Lotte, € 1.200,00 tegen 2027-08-31 op Spaarrekening Lotte -> op schema
+    (2, 4, 'Rijbewijs',          1500.00, '2026-10-31', '2026-08-01 09:00:00+00'), -- id 3: 'Rijbewijs' van Jonas, € 1.500,00 tegen 2026-10-31 op Spaarrekening Jonas -> achterstand (deadline voorbij)
+    (2, 4, 'Nieuwe fiets',        400.00, '2026-12-31', '2026-08-01 09:00:00+00'), -- id 4: 'Nieuwe fiets' van Jonas, € 400,00 tegen 2026-12-31 op Spaarrekening Jonas -> gehaald
+    (1, 2, 'Noodfonds',          2000.00, '2027-12-31', '2026-08-01 09:00:00+00'); -- id 5: 'Noodfonds' van Lotte, € 2.000,00 tegen 2027-12-31 op Spaarrekening Lotte -> nog geen stortingen (LEFT JOIN) (laatste rij: ; sluit de INSERT af)
 
 
 -- ---------------------------------------------------------------------
 -- 12 stortingen: reserveren een deel van het saldo van de spaarrekening
 -- Gereserveerd: spaar Lotte 350 + 400 = 750 · spaar Jonas 750 + 400 = 1150
 -- ---------------------------------------------------------------------
-INSERT INTO spaardoel_stortingen (spaardoel_id, bedrag, datum) VALUES
-    (1, 100.00, '2026-09-05'),
-    (1, 100.00, '2026-10-05'),
-    (1, 100.00, '2026-11-05'),
-    (1,  50.00, '2026-11-20'),
-    (2, 150.00, '2026-09-10'),
-    (2, 150.00, '2026-10-10'),
-    (2, 100.00, '2026-11-10'),
-    (3, 300.00, '2026-08-15'),
-    (3, 250.00, '2026-09-15'),
-    (3, 200.00, '2026-10-15'),
-    (4, 200.00, '2026-08-20'),
-    (4, 200.00, '2026-10-20');
+INSERT INTO spaardoel_stortingen (spaardoel_id, bedrag, datum) VALUES -- stortingen toevoegen: spaardoel, bedrag en datum
+    (1, 100.00, '2026-09-05'), -- storting van € 100,00 voor 'Citytrip Barcelona' op 2026-09-05
+    (1, 100.00, '2026-10-05'), -- storting van € 100,00 voor 'Citytrip Barcelona' op 2026-10-05
+    (1, 100.00, '2026-11-05'), -- storting van € 100,00 voor 'Citytrip Barcelona' op 2026-11-05
+    (1,  50.00, '2026-11-20'), -- storting van € 50,00 voor 'Citytrip Barcelona' op 2026-11-20
+    (2, 150.00, '2026-09-10'), -- storting van € 150,00 voor 'Nieuwe laptop' op 2026-09-10
+    (2, 150.00, '2026-10-10'), -- storting van € 150,00 voor 'Nieuwe laptop' op 2026-10-10
+    (2, 100.00, '2026-11-10'), -- storting van € 100,00 voor 'Nieuwe laptop' op 2026-11-10
+    (3, 300.00, '2026-08-15'), -- storting van € 300,00 voor 'Rijbewijs' op 2026-08-15
+    (3, 250.00, '2026-09-15'), -- storting van € 250,00 voor 'Rijbewijs' op 2026-09-15
+    (3, 200.00, '2026-10-15'), -- storting van € 200,00 voor 'Rijbewijs' op 2026-10-15
+    (4, 200.00, '2026-08-20'), -- storting van € 200,00 voor 'Nieuwe fiets' op 2026-08-20
+    (4, 200.00, '2026-10-20'); -- storting van € 200,00 voor 'Nieuwe fiets' op 2026-10-20 (laatste rij: ; sluit de INSERT af)

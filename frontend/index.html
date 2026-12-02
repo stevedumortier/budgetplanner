@@ -1,216 +1,207 @@
-<!doctype html>
-<html lang="nl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a0a0a" />
-    <meta name="color-scheme" content="dark" />
-    <!-- Donkere achtergrond meteen en vloeiende overgang tussen pagina's (view transitions) -->
-    <style>html { background: #0a0a0a; color-scheme: dark; } @view-transition { navigation: auto; }</style>
-    <!-- blocking="render": de browser tekent pas als het script (CSS, menu en inhoud) klaar is, dus geen halve pagina tussendoor -->
-    <script type="module" blocking="render" src="/src/paginas/index.ts"></script>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Aanmelden · Centjes</title>
-  </head>
-  <body class="min-h-screen overflow-x-hidden">
-    <!-- Balk bovenaan die toont hoe ver je gescrold hebt -->
-    <div class="scroll-voortgang" aria-hidden="true"></div>
-    <main class="raster flex min-h-screen flex-col">
-      <header class="flex items-center justify-between px-5 py-6 md:px-10">
-        <span class="logo text-3xl">Cent<em>jes</em></span>
-        <span class="text-xs tracking-[0.25em] text-gedempt uppercase">Budgetplanner</span>
-      </header>
+<!doctype html> <!-- HTML5-document -->
+<html lang="nl"> <!-- begin van de pagina; taal Nederlands (voor schermlezers, uitspraak en vertalen) -->
+  <head> <!-- gegevens over de pagina (niet zichtbaar) -->
+    <meta charset="UTF-8" /> <!-- tekencodering UTF-8, zodat é, ë en € goed getoond worden -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- op gsm de breedte van het scherm gebruiken in plaats van een uitgezoomde desktoppagina -->
+    <meta name="theme-color" content="#0a0a0a" /> <!-- kleur van de adresbalk op gsm: zwart zoals de app -->
+    <meta name="color-scheme" content="dark" /> <!-- de pagina is donker: de browser tekent schuifbalken en formulierelementen donker -->
+    <style>html { background: #0a0a0a; color-scheme: dark; } @view-transition { navigation: auto; }</style> <!-- donkere achtergrond meteen (geen witte flits) en vloeiende overgang tussen pagina's (view transitions) -->
+    <script type="module" blocking="render" src="/src/paginas/index.ts"></script> <!-- het script van deze pagina (index.ts); blocking="render": de browser tekent pas als het script (CSS, menu en inhoud) klaar is, dus geen halve pagina tussendoor -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" /> <!-- icoon in het tabblad -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" /> <!-- alvast verbinding maken met Google Fonts (sneller laden) -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> <!-- idem voor de server met de lettertypebestanden -->
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" /> <!-- lettertypes Anton (titels) en Inter (tekst); display=swap toont de tekst al met een reservelettertype -->
+    <title>Aanmelden · Centjes</title> <!-- titel in het tabblad -->
+  </head> <!-- einde head -->
+  <!-- Elementen waarvan beweging.ts de tekst letter per letter of woord per woord splitst (de hero-titel en de tekst met data-vul)
+       krijgen binnenin geen comment: die tekst zou mee gesplitst worden. Hun uitleg staat vóór de openende en achter de sluitende tag. -->
+  <body class="min-h-screen overflow-x-hidden"> <!-- zichtbare inhoud; minstens schermhoog, nooit horizontaal scrollen (het woordmerk is breder dan het scherm) -->
+    <div class="scroll-voortgang" aria-hidden="true"></div> <!-- balk bovenaan die toont hoe ver je gescrold hebt -->
+    <main class="raster flex min-h-screen flex-col"> <!-- hoofdinhoud met het fijne kolommenraster op de achtergrond -->
+      <header class="flex items-center justify-between px-5 py-6 md:px-10"> <!-- bovenbalk: logo links, label rechts -->
+        <span class="logo text-3xl">Cent<em>jes</em></span> <!-- logo; 'jes' in amber -->
+        <span class="text-xs tracking-[0.25em] text-gedempt uppercase">Budgetplanner</span> <!-- klein label -->
+      </header> <!-- einde bovenbalk -->
 
-      <!-- 01: hero met het grote woord dat letter per letter opkomt (hero() in beweging.ts) -->
-      <section class="px-5 md:px-10" aria-labelledby="hero-titel">
-        <h1 id="hero-titel" class="font-display text-[22vw] leading-[0.82] uppercase md:text-[17vw]">
+      <section class="px-5 md:px-10" aria-labelledby="hero-titel"> <!-- 01: hero met het grote woord dat letter per letter opkomt (hero() in beweging.ts) -->
+        <!-- het enorme woord Centjes (22 % van de schermbreedte, 17 % vanaf tablet); hero() splitst het in letters --><h1 id="hero-titel" class="font-display text-[22vw] leading-[0.82] uppercase md:text-[17vw]">
           Cent<span class="text-amber">jes</span>
-        </h1>
-      </section>
+        </h1> <!-- einde hero-titel; 'jes' staat in een amber span -->
+      </section> <!-- einde hero -->
 
-      <div class="ticker my-8" aria-hidden="true">
-        <div class="ticker-band">
-          <span>Plan je geld</span><span>Bewaak je budget</span><span>Haal je spaardoel</span><span>Zonder bankkoppeling</span>
-          <span>Plan je geld</span><span>Bewaak je budget</span><span>Haal je spaardoel</span><span>Zonder bankkoppeling</span>
-        </div>
-      </div>
+      <div class="ticker my-8" aria-hidden="true"> <!-- lopende tekstband; aria-hidden: schermlezers slaan de herhaalde tekst over -->
+        <div class="ticker-band"> <!-- de band die eindeloos naar links schuift -->
+          <span>Plan je geld</span><span>Bewaak je budget</span><span>Haal je spaardoel</span><span>Zonder bankkoppeling</span> <!-- de vier woordgroepen -->
+          <span>Plan je geld</span><span>Bewaak je budget</span><span>Haal je spaardoel</span><span>Zonder bankkoppeling</span> <!-- dezelfde nog eens: zo sluit de band naadloos aan als hij half doorgeschoven is -->
+        </div> <!-- einde band -->
+      </div> <!-- einde ticker -->
 
-      <!-- Welkomsttekst en het aanmeldformulier -->
-      <section class="grid flex-1 gap-10 px-5 pb-12 md:grid-cols-2 md:px-10 lg:gap-20" aria-labelledby="aanmelden-titel">
-        <div data-reveal style="--d: 1">
-          <p class="eyebrow">01 — Welkom</p>
-          <h2 class="mt-4 text-5xl md:text-6xl">Weet waar je <span class="text-amber">geld</span> naartoe gaat</h2>
-          <p class="mt-5 max-w-md text-gedempt">
-            Al je rekeningen op één plek, budgetten die waarschuwen voor je erover gaat, en een plan voor elk spaardoel.
-            Gratis en in het Nederlands.
-          </p>
-        </div>
+      <section class="grid flex-1 gap-10 px-5 pb-12 md:grid-cols-2 md:px-10 lg:gap-20" aria-labelledby="aanmelden-titel"> <!-- welkomsttekst en het aanmeldformulier, naast elkaar vanaf tablet -->
+        <div data-reveal style="--d: 1"> <!-- welkomsttekst -->
+          <p class="eyebrow">01 — Welkom</p> <!-- klein label -->
+          <h2 class="mt-4 text-5xl md:text-6xl">Weet waar je <span class="text-amber">geld</span> naartoe gaat</h2> <!-- titel; 'geld' in amber -->
+          <p class="mt-5 max-w-md text-gedempt"> <!-- korte uitleg over de app -->
+            Al je rekeningen op één plek, budgetten die waarschuwen voor je erover gaat, en een plan voor elk spaardoel. <!-- eerste zin -->
+            Gratis en in het Nederlands. <!-- tweede zin -->
+          </p> <!-- einde uitleg -->
+        </div> <!-- einde welkomsttekst -->
 
-        <div class="kaart" data-reveal style="--d: 2">
-          <h2 id="aanmelden-titel" class="kaart-titel">Aanmelden</h2>
-          <p class="mt-2 text-sm text-gedempt">Kies een testaccount of vul je gegevens in.</p>
+        <div class="kaart" data-reveal style="--d: 2"> <!-- kaart met het aanmelden -->
+          <h2 id="aanmelden-titel" class="kaart-titel">Aanmelden</h2> <!-- titel; de links 'Naar aanmelden' springen hierheen -->
+          <p class="mt-2 text-sm text-gedempt">Kies een testaccount of vul je gegevens in.</p> <!-- uitleg -->
 
-          <!-- Knoppen per testaccount: index.ts vult ze in; klikken vult de naam in -->
-          <div class="mt-6 grid gap-3 sm:grid-cols-2" id="accounts"></div>
+          <div class="mt-6 grid gap-3 sm:grid-cols-2" id="accounts"></div> <!-- knoppen per testaccount: index.ts vult ze in; klikken vult de naam in -->
 
-          <!-- novalidate: index.ts controleert zelf en toont duidelijke foutmeldingen -->
-          <form id="aanmeldformulier" class="mt-6 flex flex-col gap-5" novalidate>
-            <label class="veld">
-              <span>Naam</span>
-              <input class="invoer" name="naam" autocomplete="username" placeholder="Lotte of Jonas" />
-              <span class="veldfout" id="fout-naam" role="alert"></span>
-            </label>
-            <label class="veld">
-              <span>Wachtwoord</span>
-              <input class="invoer" name="wachtwoord" type="password" autocomplete="current-password" />
-              <span class="veldfout" id="fout-wachtwoord" role="alert"></span>
-            </label>
-            <button type="submit" class="knop-hoofd w-full py-4">Aanmelden<i data-lucide="arrow-right"></i></button>
-          </form>
+          <form id="aanmeldformulier" class="mt-6 flex flex-col gap-5" novalidate> <!-- het aanmeldformulier; novalidate: index.ts controleert zelf en toont duidelijke foutmeldingen -->
+            <label class="veld"> <!-- veld naam -->
+              <span>Naam</span> <!-- labeltekst -->
+              <input class="invoer" name="naam" autocomplete="username" placeholder="Lotte of Jonas" /> <!-- invoer; autocomplete laat de browser de naam onthouden -->
+              <span class="veldfout" id="fout-naam" role="alert"></span> <!-- plek voor de foutmelding; role="alert": schermlezers lezen ze meteen voor -->
+            </label> <!-- einde veld naam -->
+            <label class="veld"> <!-- veld wachtwoord -->
+              <span>Wachtwoord</span> <!-- labeltekst -->
+              <input class="invoer" name="wachtwoord" type="password" autocomplete="current-password" /> <!-- invoer met verborgen tekens -->
+              <span class="veldfout" id="fout-wachtwoord" role="alert"></span> <!-- plek voor de foutmelding -->
+            </label> <!-- einde veld wachtwoord -->
+            <button type="submit" class="knop-hoofd w-full py-4">Aanmelden<i data-lucide="arrow-right"></i></button> <!-- verzendknop over de volle breedte, met pijl -->
+          </form> <!-- einde formulier -->
 
-          <p class="mt-6 flex items-start gap-2 text-xs text-gedempt">
-            <i data-lucide="info" class="size-4 shrink-0"></i>
-            <span>Gesimuleerde aanmelding met fictieve testaccounts: wachtwoord <strong class="text-tekst">wachtwoord</strong>.
-            Dit is geen echte beveiliging.</span>
-          </p>
-        </div>
-      </section>
+          <p class="mt-6 flex items-start gap-2 text-xs text-gedempt"> <!-- uitleg over de gesimuleerde aanmelding -->
+            <i data-lucide="info" class="size-4 shrink-0"></i> <!-- info-icoon -->
+            <span>Gesimuleerde aanmelding met fictieve testaccounts: wachtwoord <strong class="text-tekst">wachtwoord</strong>. <!-- het testwachtwoord -->
+            Dit is geen echte beveiliging.</span> <!-- waarschuwing: geen echte beveiliging -->
+          </p> <!-- einde uitleg -->
+        </div> <!-- einde kaart aanmelden -->
+      </section> <!-- einde welkom en aanmelden -->
 
-      <!-- 02: statement dat woord per woord oplicht tijdens het scrollen -->
-      <section class="border-t border-rand px-5 py-24 md:px-10 md:py-40" aria-labelledby="waarom-titel">
-        <p class="eyebrow" id="waarom-titel">02 — Waarom Centjes</p>
-        <p class="mt-10 max-w-6xl font-display text-4xl leading-[1.02] uppercase sm:text-5xl lg:text-7xl" data-vul>
+      <section class="border-t border-rand px-5 py-24 md:px-10 md:py-40" aria-labelledby="waarom-titel"> <!-- 02: statement dat woord per woord oplicht tijdens het scrollen -->
+        <p class="eyebrow" id="waarom-titel">02 — Waarom Centjes</p> <!-- klein label; de voettekstlink 'Waarom' springt hierheen -->
+        <!-- grote tekst die woord per woord oplicht (vulWoorden in beweging.ts); het deel in <em> licht amber op --><p class="mt-10 max-w-6xl font-display text-4xl leading-[1.02] uppercase sm:text-5xl lg:text-7xl" data-vul>
           Je voert zelf in wat binnenkomt en buitengaat. Centjes rekent mee, waarschuwt <em class="not-italic">voor je budget op is</em>
           en zegt hoeveel je per maand opzij zet voor je spaardoel. Geen bankkoppeling, geen reclame.
-        </p>
-      </section>
+        </p> <!-- einde tekst die oplicht -->
+      </section> <!-- einde 02 -->
 
-      <!-- 03: grote typografische lijst met voorbeeldvenster -->
-      <section class="border-t border-rand px-5 py-24 md:px-10 md:py-32" aria-labelledby="functies-titel" data-functies>
-        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between" data-reveal>
-          <div>
-            <p class="eyebrow">03 — Wat je kan</p>
-            <h2 id="functies-titel" class="mt-4 text-5xl md:text-6xl">Alles over je geld, op <span class="text-amber">één plek</span></h2>
-          </div>
-          <p class="max-w-sm text-gedempt">Vier onderdelen die samenwerken. Wijs er een aan om een voorbeeld te zien.</p>
-        </div>
+      <section class="border-t border-rand px-5 py-24 md:px-10 md:py-32" aria-labelledby="functies-titel" data-functies> <!-- 03: grote typografische lijst met voorbeeldvenster (functieLijst in beweging.ts) -->
+        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between" data-reveal> <!-- kop van de sectie: titel links, uitleg rechts -->
+          <div> <!-- label en titel -->
+            <p class="eyebrow">03 — Wat je kan</p> <!-- klein label -->
+            <h2 id="functies-titel" class="mt-4 text-5xl md:text-6xl">Alles over je geld, op <span class="text-amber">één plek</span></h2> <!-- titel -->
+          </div> <!-- einde label en titel -->
+          <p class="max-w-sm text-gedempt">Vier onderdelen die samenwerken. Wijs er een aan om een voorbeeld te zien.</p> <!-- uitleg -->
+        </div> <!-- einde kop van de sectie -->
 
-        <div class="mt-12 grid gap-8 lg:mt-16 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <ul class="border-t border-rand" data-reveal>
-            <li><button type="button" class="functie" aria-controls="voorbeelden"><span class="functie-nr">01</span><span class="functie-naam">Transacties</span></button></li>
-            <li><button type="button" class="functie" aria-controls="voorbeelden"><span class="functie-nr">02</span><span class="functie-naam">Budgetten</span></button></li>
-            <li><button type="button" class="functie" aria-controls="voorbeelden"><span class="functie-nr">03</span><span class="functie-naam">Spaardoelen</span></button></li>
-            <li><button type="button" class="functie" aria-controls="voorbeelden"><span class="functie-nr">04</span><span class="functie-naam">Rekeningen</span></button></li>
-          </ul>
+        <div class="mt-12 grid gap-8 lg:mt-16 lg:grid-cols-[1.15fr_1fr] lg:gap-16"> <!-- lijst links, voorbeeldvenster rechts (op desktop) -->
+          <ul class="border-t border-rand" data-reveal> <!-- de lijst met vier onderdelen -->
+            <li><button type="button" class="functie" aria-controls="voorbeelden"><span class="functie-nr">01</span><span class="functie-naam">Transacties</span></button></li> <!-- knop 01 Transacties; aria-controls: deze knop bestuurt het voorbeeldvenster -->
+            <li><button type="button" class="functie" aria-controls="voorbeelden"><span class="functie-nr">02</span><span class="functie-naam">Budgetten</span></button></li> <!-- knop 02 Budgetten -->
+            <li><button type="button" class="functie" aria-controls="voorbeelden"><span class="functie-nr">03</span><span class="functie-naam">Spaardoelen</span></button></li> <!-- knop 03 Spaardoelen -->
+            <li><button type="button" class="functie" aria-controls="voorbeelden"><span class="functie-nr">04</span><span class="functie-naam">Rekeningen</span></button></li> <!-- knop 04 Rekeningen -->
+          </ul> <!-- einde lijst -->
 
-          <div class="voorbeelden lg:sticky lg:top-10 lg:self-start" id="voorbeelden" data-reveal style="--d: 1">
-            <article class="voorbeeld">
-              <p class="label" style="--d: 0">Voorbeeld · Transacties</p>
-              <ul class="flex flex-col divide-y divide-rand" style="--d: 1">
-                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-ok/12 text-ok [&_svg]:size-4"><i data-lucide="arrow-down-left"></i></span><span class="flex-1">Loon</span><span class="font-display text-2xl text-ok">+ € 1.890</span></li>
-                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-kaart-hoog text-gedempt [&_svg]:size-4"><i data-lucide="arrow-up-right"></i></span><span class="flex-1">Huur</span><span class="font-display text-2xl">− € 650</span></li>
-                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-kaart-hoog text-gedempt [&_svg]:size-4"><i data-lucide="arrow-up-right"></i></span><span class="flex-1">Boodschappen</span><span class="font-display text-2xl">− € 42</span></li>
-                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-amber/12 text-amber [&_svg]:size-4"><i data-lucide="arrow-left-right"></i></span><span class="flex-1">Naar spaarrekening</span><span class="font-display text-2xl text-amber">€ 150</span></li>
-              </ul>
-              <p class="mt-auto text-sm text-gedempt" style="--d: 2">Uitgaven, inkomsten en overboekingen, met zoeken en filters.</p>
-            </article>
-            <article class="voorbeeld">
-              <p class="label" style="--d: 0">Voorbeeld · Budgetten</p>
-              <div style="--d: 1">
-                <p class="groot-getal">86 %</p>
-                <p class="mt-2 text-sm text-gedempt">Boodschappen · € 129 van € 150</p>
-                <div class="balk mt-4"><span class="bg-opgelet" style="width: 86%"></span></div>
-              </div>
-              <div style="--d: 2">
-                <div class="mb-2 flex items-center justify-between text-sm"><span>Kleding</span><span class="badge-fout">Over budget</span></div>
-                <div class="balk"><span class="bg-fout" style="width: 100%"></span></div>
-              </div>
-              <p class="mt-auto text-sm text-gedempt" style="--d: 3">Een limiet per categorie per maand. Vanaf 80 % krijg je een waarschuwing.</p>
-            </article>
-            <article class="voorbeeld">
-              <p class="label" style="--d: 0">Voorbeeld · Spaardoelen</p>
-              <div style="--d: 1">
-                <p class="font-display text-3xl uppercase">Rijbewijs</p>
-                <p class="groot-getal mt-4">€ 750 <span class="text-2xl text-gedempt">/ € 4.100</span></p>
-                <div class="balk mt-4"><span class="bg-amber" style="width: 18%"></span></div>
-              </div>
-              <p class="text-sm" style="--d: 2">Spaar <strong class="text-amber">€ 280 per maand</strong> om op tijd te zijn.</p>
-              <p class="mt-auto text-sm text-gedempt" style="--d: 3">Per doel zie je hoeveel je nog per maand moet sparen.</p>
-            </article>
-            <article class="voorbeeld">
-              <p class="label" style="--d: 0">Voorbeeld · Rekeningen</p>
-              <ul class="flex flex-col divide-y divide-rand" style="--d: 1">
-                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-kaart-hoog text-amber [&_svg]:size-4"><i data-lucide="landmark"></i></span><span class="flex-1">Zichtrekening</span><span class="font-display text-2xl">€ 4.930</span></li>
-                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-kaart-hoog text-amber [&_svg]:size-4"><i data-lucide="piggy-bank"></i></span><span class="flex-1">Spaarrekening</span><span class="font-display text-2xl">€ 3.300</span></li>
-                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-kaart-hoog text-amber [&_svg]:size-4"><i data-lucide="banknote"></i></span><span class="flex-1">Cash</span><span class="font-display text-2xl">€ 85</span></li>
-              </ul>
-              <p class="mt-auto text-sm text-gedempt" style="--d: 2">Zicht-, spaar- en cashrekeningen, ook die je deelt met iemand anders.</p>
-            </article>
-          </div>
-        </div>
-      </section>
+          <div class="voorbeelden lg:sticky lg:top-10 lg:self-start" id="voorbeelden" data-reveal style="--d: 1"> <!-- het voorbeeldvenster; blijft op desktop plakken tijdens het scrollen -->
+            <article class="voorbeeld"> <!-- voorbeeld 1: transacties -->
+              <p class="label" style="--d: 0">Voorbeeld · Transacties</p> <!-- label; --d = volgorde van verschijnen -->
+              <ul class="flex flex-col divide-y divide-rand" style="--d: 1"> <!-- lijstje met vier voorbeeldtransacties, met lijnen ertussen -->
+                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-ok/12 text-ok [&_svg]:size-4"><i data-lucide="arrow-down-left"></i></span><span class="flex-1">Loon</span><span class="font-display text-2xl text-ok">+ € 1.890</span></li> <!-- inkomst (groen) -->
+                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-kaart-hoog text-gedempt [&_svg]:size-4"><i data-lucide="arrow-up-right"></i></span><span class="flex-1">Huur</span><span class="font-display text-2xl">− € 650</span></li> <!-- uitgave -->
+                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-kaart-hoog text-gedempt [&_svg]:size-4"><i data-lucide="arrow-up-right"></i></span><span class="flex-1">Boodschappen</span><span class="font-display text-2xl">− € 42</span></li> <!-- uitgave -->
+                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-amber/12 text-amber [&_svg]:size-4"><i data-lucide="arrow-left-right"></i></span><span class="flex-1">Naar spaarrekening</span><span class="font-display text-2xl text-amber">€ 150</span></li> <!-- overboeking (amber) -->
+              </ul> <!-- einde lijstje -->
+              <p class="mt-auto text-sm text-gedempt" style="--d: 2">Uitgaven, inkomsten en overboekingen, met zoeken en filters.</p> <!-- uitleg onderaan -->
+            </article> <!-- einde voorbeeld 1 -->
+            <article class="voorbeeld"> <!-- voorbeeld 2: budgetten -->
+              <p class="label" style="--d: 0">Voorbeeld · Budgetten</p> <!-- label -->
+              <div style="--d: 1"> <!-- budget dat bijna op is -->
+                <p class="groot-getal">86 %</p> <!-- groot percentage -->
+                <p class="mt-2 text-sm text-gedempt">Boodschappen · € 129 van € 150</p> <!-- categorie en bedragen -->
+                <div class="balk mt-4"><span class="bg-opgelet" style="width: 86%"></span></div> <!-- oranje balk tot 86 % -->
+              </div> <!-- einde budget bijna op -->
+              <div style="--d: 2"> <!-- budget dat overschreden is -->
+                <div class="mb-2 flex items-center justify-between text-sm"><span>Kleding</span><span class="badge-fout">Over budget</span></div> <!-- categorie en rood label -->
+                <div class="balk"><span class="bg-fout" style="width: 100%"></span></div> <!-- volle rode balk -->
+              </div> <!-- einde budget overschreden -->
+              <p class="mt-auto text-sm text-gedempt" style="--d: 3">Een limiet per categorie per maand. Vanaf 80 % krijg je een waarschuwing.</p> <!-- uitleg onderaan -->
+            </article> <!-- einde voorbeeld 2 -->
+            <article class="voorbeeld"> <!-- voorbeeld 3: spaardoelen -->
+              <p class="label" style="--d: 0">Voorbeeld · Spaardoelen</p> <!-- label -->
+              <div style="--d: 1"> <!-- het voorbeelddoel -->
+                <p class="font-display text-3xl uppercase">Rijbewijs</p> <!-- naam van het doel -->
+                <p class="groot-getal mt-4">€ 750 <span class="text-2xl text-gedempt">/ € 4.100</span></p> <!-- gespaard / doelbedrag -->
+                <div class="balk mt-4"><span class="bg-amber" style="width: 18%"></span></div> <!-- amber balk tot 18 % -->
+              </div> <!-- einde voorbeelddoel -->
+              <p class="text-sm" style="--d: 2">Spaar <strong class="text-amber">€ 280 per maand</strong> om op tijd te zijn.</p> <!-- maandbedrag -->
+              <p class="mt-auto text-sm text-gedempt" style="--d: 3">Per doel zie je hoeveel je nog per maand moet sparen.</p> <!-- uitleg onderaan -->
+            </article> <!-- einde voorbeeld 3 -->
+            <article class="voorbeeld"> <!-- voorbeeld 4: rekeningen -->
+              <p class="label" style="--d: 0">Voorbeeld · Rekeningen</p> <!-- label -->
+              <ul class="flex flex-col divide-y divide-rand" style="--d: 1"> <!-- lijstje met drie voorbeeldrekeningen -->
+                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-kaart-hoog text-amber [&_svg]:size-4"><i data-lucide="landmark"></i></span><span class="flex-1">Zichtrekening</span><span class="font-display text-2xl">€ 4.930</span></li> <!-- zichtrekening (bankgebouw-icoon) -->
+                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-kaart-hoog text-amber [&_svg]:size-4"><i data-lucide="piggy-bank"></i></span><span class="flex-1">Spaarrekening</span><span class="font-display text-2xl">€ 3.300</span></li> <!-- spaarrekening (spaarvarken-icoon) -->
+                <li class="flex items-center gap-4 py-3.5"><span class="grid size-10 place-items-center rounded-full bg-kaart-hoog text-amber [&_svg]:size-4"><i data-lucide="banknote"></i></span><span class="flex-1">Cash</span><span class="font-display text-2xl">€ 85</span></li> <!-- cash (bankbiljet-icoon) -->
+              </ul> <!-- einde lijstje -->
+              <p class="mt-auto text-sm text-gedempt" style="--d: 2">Zicht-, spaar- en cashrekeningen, ook die je deelt met iemand anders.</p> <!-- uitleg onderaan -->
+            </article> <!-- einde voorbeeld 4 -->
+          </div> <!-- einde voorbeeldvenster -->
+        </div> <!-- einde lijst en venster -->
+      </section> <!-- einde 03 -->
 
-      <!-- 04: proces met een lijn die zich tekent -->
-      <section class="border-t border-rand px-5 py-24 md:px-10 md:py-32" aria-labelledby="stappen-titel">
-        <div class="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-          <div class="lg:sticky lg:top-10 lg:self-start" data-reveal>
-            <p class="eyebrow">04 — Zo werkt het</p>
-            <h2 id="stappen-titel" class="mt-4 text-5xl md:text-6xl">Drie stappen, <span class="text-amber">geen gedoe</span></h2>
-            <p class="mt-5 max-w-sm text-gedempt">Van aanmelden tot je eerste spaardoel in een paar minuten.</p>
-            <a href="#aanmelden-titel" class="knop-hoofd mt-8">Naar aanmelden<i data-lucide="arrow-right"></i></a>
-          </div>
-          <div class="proces" data-proces>
-            <span class="proces-lijn" aria-hidden="true"><span class="proces-vulling"></span></span>
-            <ol class="flex flex-col gap-16 md:gap-24">
-            <li class="proces-stap">
-              <p class="label text-amber">Stap 1</p>
-              <h3 class="mt-3">Meld je aan</h3>
-              <p class="mt-4 max-w-md">Kies Lotte of Jonas: twee testaccounts met fictieve gegevens. Je hoeft niets te installeren.</p>
-            </li>
-            <li class="proces-stap">
-              <p class="label text-amber">Stap 2</p>
-              <h3 class="mt-3">Stel budgetten in</h3>
-              <p class="mt-4 max-w-md">Geef elke categorie een limiet per maand. Centjes houdt bij hoeveel er nog over is.</p>
-            </li>
-            <li class="proces-stap">
-              <p class="label text-amber">Stap 3</p>
-              <h3 class="mt-3">Haal je spaardoel</h3>
-              <p class="mt-4 max-w-md">Kies een bedrag en een datum. Je ziet meteen wat je elke maand opzij moet zetten.</p>
-            </li>
-            </ol>
-          </div>
-        </div>
-      </section>
-    </main>
+      <section class="border-t border-rand px-5 py-24 md:px-10 md:py-32" aria-labelledby="stappen-titel"> <!-- 04: proces met een lijn die zich tekent -->
+        <div class="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16"> <!-- tekst links, proces rechts (op desktop) -->
+          <div class="lg:sticky lg:top-10 lg:self-start" data-reveal> <!-- tekst; blijft op desktop plakken tijdens het scrollen -->
+            <p class="eyebrow">04 — Zo werkt het</p> <!-- klein label -->
+            <h2 id="stappen-titel" class="mt-4 text-5xl md:text-6xl">Drie stappen, <span class="text-amber">geen gedoe</span></h2> <!-- titel -->
+            <p class="mt-5 max-w-sm text-gedempt">Van aanmelden tot je eerste spaardoel in een paar minuten.</p> <!-- uitleg -->
+            <a href="#aanmelden-titel" class="knop-hoofd mt-8">Naar aanmelden<i data-lucide="arrow-right"></i></a> <!-- springt terug naar het aanmeldformulier -->
+          </div> <!-- einde tekst -->
+          <div class="proces" data-proces> <!-- het proces (proces() in beweging.ts) -->
+            <span class="proces-lijn" aria-hidden="true"><span class="proces-vulling"></span></span> <!-- de verticale lijn met de amber vulling -->
+            <ol class="flex flex-col gap-16 md:gap-24"> <!-- genummerde lijst met de stappen -->
+            <li class="proces-stap"> <!-- stap 1 -->
+              <p class="label text-amber">Stap 1</p> <!-- nummer -->
+              <h3 class="mt-3">Meld je aan</h3> <!-- titel -->
+              <p class="mt-4 max-w-md">Kies Lotte of Jonas: twee testaccounts met fictieve gegevens. Je hoeft niets te installeren.</p> <!-- uitleg -->
+            </li> <!-- einde stap 1 -->
+            <li class="proces-stap"> <!-- stap 2 -->
+              <p class="label text-amber">Stap 2</p> <!-- nummer -->
+              <h3 class="mt-3">Stel budgetten in</h3> <!-- titel -->
+              <p class="mt-4 max-w-md">Geef elke categorie een limiet per maand. Centjes houdt bij hoeveel er nog over is.</p> <!-- uitleg -->
+            </li> <!-- einde stap 2 -->
+            <li class="proces-stap"> <!-- stap 3 -->
+              <p class="label text-amber">Stap 3</p> <!-- nummer -->
+              <h3 class="mt-3">Haal je spaardoel</h3> <!-- titel -->
+              <p class="mt-4 max-w-md">Kies een bedrag en een datum. Je ziet meteen wat je elke maand opzij moet zetten.</p> <!-- uitleg -->
+            </li> <!-- einde stap 3 -->
+            </ol> <!-- einde stappen -->
+          </div> <!-- einde proces -->
+        </div> <!-- einde tekst en proces -->
+      </section> <!-- einde 04 -->
+    </main> <!-- einde hoofdinhoud -->
 
-    <!-- Voettekst met links naar de secties en een groot woordmerk -->
-    <footer class="raster overflow-hidden border-t border-rand px-5 pt-12 md:px-10">
-      <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
-        <div>
-          <span class="logo text-3xl">Cent<em>jes</em></span>
-          <p class="mt-3 max-w-xs text-sm text-gedempt">Duo-project Syntra West – Full Stack Development.</p>
-        </div>
-        <nav class="flex gap-10 text-sm" aria-label="Voettekst">
-          <div class="flex flex-col gap-2">
-            <span class="label mb-1">Pagina</span>
-            <a href="#waarom-titel" class="voet-link">Waarom</a>
-            <a href="#functies-titel" class="voet-link">Wat je kan</a>
-            <a href="#stappen-titel" class="voet-link">Zo werkt het</a>
-          </div>
-          <div class="flex flex-col gap-2">
-            <span class="label mb-1">Account</span>
-            <a href="#aanmelden-titel" class="voet-link">Aanmelden</a>
-          </div>
-        </nav>
-      </div>
-      <p class="woordmerk mt-6" data-reveal data-woordmerk>Centjes</p>
-      <p class="flex flex-col gap-1 border-t border-rand py-5 text-xs text-gedempt sm:flex-row sm:justify-between">
-        <span>© 2026 Centjes · alle gegevens zijn fictief</span>
-        <span>Geen echte bankgegevens, geen echte aanmelding</span>
-      </p>
-    </footer>
-  </body>
-</html>
+    <footer class="raster overflow-hidden border-t border-rand px-5 pt-12 md:px-10"> <!-- voettekst met links naar de secties en een groot woordmerk -->
+      <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between"> <!-- logo links, links rechts -->
+        <div> <!-- logo en tekst -->
+          <span class="logo text-3xl">Cent<em>jes</em></span> <!-- logo -->
+          <p class="mt-3 max-w-xs text-sm text-gedempt">Duo-project Syntra West – Full Stack Development.</p> <!-- over het project -->
+        </div> <!-- einde logo en tekst -->
+        <nav class="flex gap-10 text-sm" aria-label="Voettekst"> <!-- navigatie in de voettekst -->
+          <div class="flex flex-col gap-2"> <!-- kolom 'Pagina' -->
+            <span class="label mb-1">Pagina</span> <!-- kop van de kolom -->
+            <a href="#waarom-titel" class="voet-link">Waarom</a> <!-- springt naar sectie 02 -->
+            <a href="#functies-titel" class="voet-link">Wat je kan</a> <!-- springt naar sectie 03 -->
+            <a href="#stappen-titel" class="voet-link">Zo werkt het</a> <!-- springt naar sectie 04 -->
+          </div> <!-- einde kolom 'Pagina' -->
+          <div class="flex flex-col gap-2"> <!-- kolom 'Account' -->
+            <span class="label mb-1">Account</span> <!-- kop van de kolom -->
+            <a href="#aanmelden-titel" class="voet-link">Aanmelden</a> <!-- springt naar het aanmeldformulier -->
+          </div> <!-- einde kolom 'Account' -->
+        </nav> <!-- einde navigatie -->
+      </div> <!-- einde bovenste rij -->
+      <p class="woordmerk mt-6" data-reveal data-woordmerk>Centjes</p> <!-- enorm woordmerk; de letters schuiven omhoog als het in beeld komt -->
+      <p class="flex flex-col gap-1 border-t border-rand py-5 text-xs text-gedempt sm:flex-row sm:justify-between"> <!-- onderste regel -->
+        <span>© 2026 Centjes · alle gegevens zijn fictief</span> <!-- copyright en vermelding fictieve gegevens -->
+        <span>Geen echte bankgegevens, geen echte aanmelding</span> <!-- waarschuwing -->
+      </p> <!-- einde onderste regel -->
+    </footer> <!-- einde voettekst -->
+  </body> <!-- einde body -->
+</html> <!-- einde van de pagina -->

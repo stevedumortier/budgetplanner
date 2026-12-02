@@ -1,302 +1,269 @@
-@import "tailwindcss";
+@import "tailwindcss"; /* Tailwind laden: alle utility-klassen zoals flex, p-4, text-sm */
 
 /* =====================================================================
    Thema in Finestar-stijl: zwart, hoog contrast, warm amber/goud accent,
    grote Anton-titels in hoofdletters, Inter voor tekst.
    ===================================================================== */
-/* Kleuren, lettertypes en easing als Tailwind-thema: zo worden ze klassen zoals bg-kaart en text-amber */
-@theme {
-  --color-achtergrond: #0a0a0a;
-  --color-kaart: #131313;
-  --color-kaart-hoog: #1b1b1b;
-  --color-rand: #262626;
-  --color-rand-licht: #383838;
-  --color-tekst: #f4f1ec;
-  --color-gedempt: #9a958d;
-  --color-amber: #e8a54b;
-  --color-amber-donker: #c98a33;
-  /* Statuskleuren: in orde, opgelet (vanaf 80 %) en fout */
-  --color-ok: #4ade80;
-  --color-opgelet: #fb923c;
-  --color-fout: #f87171;
+@theme { /* kleuren, lettertypes en easing als Tailwind-thema: zo worden ze klassen zoals bg-kaart en text-amber */
+  --color-achtergrond: #0a0a0a; /* bijna zwarte achtergrond van de pagina */
+  --color-kaart: #131313; /* achtergrond van kaarten */
+  --color-kaart-hoog: #1b1b1b; /* iets lichter, voor elementen bovenop een kaart */
+  --color-rand: #262626; /* gewone randkleur */
+  --color-rand-licht: #383838; /* lichtere rand (knoppen, hover) */
+  --color-tekst: #f4f1ec; /* gebroken wit voor tekst */
+  --color-gedempt: #9a958d; /* grijze tekst voor bijzaken */
+  --color-amber: #e8a54b; /* accentkleur (hoofdknoppen, markeringen) */
+  --color-amber-donker: #c98a33; /* donkerdere variant van het accent */
+  --color-ok: #4ade80; /* statuskleur: in orde (groen) */
+  --color-opgelet: #fb923c; /* statuskleur: opgelet, vanaf 80 % (oranje) */
+  --color-fout: #f87171; /* statuskleur: fout (rood) */
 
-  --font-display: "Anton", "Impact", sans-serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Anton", "Impact", sans-serif; /* smal, vet lettertype voor titels */
+  --font-sans: "Inter", system-ui, sans-serif; /* lettertype voor gewone tekst */
 
-  --ease-zacht: cubic-bezier(0.22, 1, 0.36, 1);
-}
+  --ease-zacht: cubic-bezier(0.22, 1, 0.36, 1); /* snelheidscurve: snel starten, zacht eindigen (klasse ease-zacht) */
+} /* einde @theme */
 
-/* Basisstijlen voor HTML-elementen */
-@layer base {
-  html { scroll-behavior: smooth; }
-  body {
-    @apply bg-achtergrond text-tekst font-sans antialiased;
-    -webkit-tap-highlight-color: transparent;
-  }
-  h1, h2, h3 { @apply font-display uppercase; letter-spacing: 0.01em; line-height: 0.95; }
-  ::selection { background: var(--color-amber); color: #0a0a0a; }
-  /* Duidelijke amber focusrand voor wie met het toetsenbord navigeert */
-  :focus-visible { outline: 2px solid var(--color-amber); outline-offset: 3px; border-radius: 6px; }
-  input, select, textarea, button { font: inherit; color: inherit; }
-  input[type="date"], input[type="month"] { color-scheme: dark; }
-}
+@layer base { /* basisstijlen voor HTML-elementen */
+  html { scroll-behavior: smooth; } /* vloeiend scrollen naar ankers */
+  body { /* de hele pagina: */
+    @apply bg-achtergrond text-tekst font-sans antialiased; /* donkere achtergrond, lichte tekst, Inter, scherpere letters */
+    -webkit-tap-highlight-color: transparent; /* geen blauwe flits bij tikken op gsm */
+  } /* einde body */
+  h1, h2, h3 { @apply font-display uppercase; letter-spacing: 0.01em; line-height: 0.95; } /* titels: Anton in hoofdletters, compacte regelhoogte */
+  ::selection { background: var(--color-amber); color: #0a0a0a; } /* geselecteerde tekst: amber met zwarte letters */
+  :focus-visible { outline: 2px solid var(--color-amber); outline-offset: 3px; border-radius: 6px; } /* duidelijke amber focusrand voor wie met het toetsenbord navigeert */
+  input, select, textarea, button { font: inherit; color: inherit; } /* formulierelementen nemen het lettertype en de kleur van de pagina over */
+  input[type="date"], input[type="month"] { color-scheme: dark; } /* datumkiezer van de browser in donkere modus */
+} /* einde @layer base */
 
-/* Herbruikbare klassen (kaart, knop, invoer, ...), opgebouwd met Tailwind-utilities */
-@layer components {
+@layer components { /* herbruikbare klassen (kaart, knop, invoer, ...), opgebouwd met Tailwind-utilities */
   /* ---------- Lay-out ---------- */
-  .app-shell { @apply min-h-screen md:pl-64; }
-  .pagina { @apply mx-auto max-w-7xl px-4 pt-6 pb-32 sm:px-6 md:px-10 md:pt-10 md:pb-16; }
+  .app-shell { @apply min-h-screen md:pl-64; } /* container van de app; vanaf tablet ruimte links voor de zijbalk */
+  .pagina { @apply mx-auto max-w-7xl px-4 pt-6 pb-32 sm:px-6 md:px-10 md:pt-10 md:pb-16; } /* inhoud van een pagina: gecentreerd, maximale breedte; onderaan ruimte voor de onderbalk op gsm */
 
-  /* Paginakop: klein genummerd label + enorme titel (zoals Finestar's sectie-index) */
-  .kop { @apply mb-8 flex flex-col gap-5 md:mb-12 lg:flex-row lg:items-end lg:justify-between; }
-  .kop > :first-child { @apply min-w-0; }
-  .eyebrow { @apply flex items-center gap-3 text-xs font-semibold tracking-[0.25em] text-gedempt uppercase; }
-  .eyebrow::before { content: ""; @apply h-px w-8 bg-amber; }
-  .titel { @apply mt-3 text-6xl sm:text-7xl lg:text-8xl; }
-  .titel em { @apply not-italic text-amber; }
-  .ondertitel { @apply mt-3 max-w-xl text-base text-gedempt; }
+  .kop { @apply mb-8 flex flex-col gap-5 md:mb-12 lg:flex-row lg:items-end lg:justify-between; } /* paginakop: klein genummerd label + enorme titel (zoals Finestar's sectie-index); op desktop titel links, knoppen rechts */
+  .kop > :first-child { @apply min-w-0; } /* het titelgedeelte mag smaller worden dan zijn inhoud (geen overloop) */
+  .eyebrow { @apply flex items-center gap-3 text-xs font-semibold tracking-[0.25em] text-gedempt uppercase; } /* klein label boven de titel */
+  .eyebrow::before { content: ""; @apply h-px w-8 bg-amber; } /* kort amber lijntje voor het label */
+  .titel { @apply mt-3 text-6xl sm:text-7xl lg:text-8xl; } /* enorme paginatitel, groter op grotere schermen */
+  .titel em { @apply not-italic text-amber; } /* <em> in een titel: niet schuin maar amber */
+  .ondertitel { @apply mt-3 max-w-xl text-base text-gedempt; } /* uitleg onder de titel */
 
   /* ---------- Kaarten ---------- */
-  .kaart { @apply min-w-0 rounded-3xl border border-rand bg-kaart p-6 md:p-8; }
-  .kaart-klein { @apply min-w-0 rounded-2xl border border-rand bg-kaart p-5; }
-  .kaart-titel { @apply font-display text-2xl uppercase md:text-3xl; }
-  .label { @apply text-xs font-semibold tracking-[0.18em] text-gedempt uppercase; }
-  .groot-getal { @apply font-display text-5xl leading-none md:text-6xl; }
+  .kaart { @apply min-w-0 rounded-3xl border border-rand bg-kaart p-6 md:p-8; } /* grote kaart met afgeronde hoeken */
+  .kaart-klein { @apply min-w-0 rounded-2xl border border-rand bg-kaart p-5; } /* kleinere kaart (tegels) */
+  .kaart-titel { @apply font-display text-2xl uppercase md:text-3xl; } /* titel in een kaart */
+  .label { @apply text-xs font-semibold tracking-[0.18em] text-gedempt uppercase; } /* klein label in hoofdletters met ruime letterafstand */
+  .groot-getal { @apply font-display text-5xl leading-none md:text-6xl; } /* groot bedrag */
 
   /* ---------- Knoppen ---------- */
-  .knop, .knop-hoofd, .knop-rand, .knop-stil, .knop-gevaar { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap transition duration-300 ease-zacht disabled:cursor-not-allowed disabled:opacity-40; }
-  :is(.knop, .knop-hoofd, .knop-rand, .knop-stil, .knop-gevaar) svg { @apply size-4 shrink-0; }
-  /* Hoofdactie: altijd amber, en amber wordt voor niets anders als knop gebruikt */
-  .knop-hoofd { @apply bg-amber text-black hover:bg-tekst; }
-  .knop-rand { @apply border border-rand-licht hover:border-tekst hover:bg-tekst hover:text-black; }
-  .knop-stil { @apply px-3 py-2 text-gedempt hover:bg-kaart-hoog hover:text-tekst; }
-  .knop-gevaar { @apply border border-fout/40 text-fout hover:bg-fout hover:text-black; }
+  .knop, .knop-hoofd, .knop-rand, .knop-stil, .knop-gevaar { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap transition duration-300 ease-zacht disabled:cursor-not-allowed disabled:opacity-40; } /* gemeenschappelijke basis van alle knoppen: pilvorm, icoon + tekst, vloeiende overgang; uitgeschakeld = half doorzichtig */
+  :is(.knop, .knop-hoofd, .knop-rand, .knop-stil, .knop-gevaar) svg { @apply size-4 shrink-0; } /* iconen in knoppen: 16 px, krimpen niet */
+  .knop-hoofd { @apply bg-amber text-black hover:bg-tekst; } /* hoofdactie: altijd amber, en amber wordt voor niets anders als knop gebruikt */
+  .knop-rand { @apply border border-rand-licht hover:border-tekst hover:bg-tekst hover:text-black; } /* knop met alleen een rand; wordt wit bij hover */
+  .knop-stil { @apply px-3 py-2 text-gedempt hover:bg-kaart-hoog hover:text-tekst; } /* onopvallende knop zonder rand */
+  .knop-gevaar { @apply border border-fout/40 text-fout hover:bg-fout hover:text-black; } /* rode knop voor verwijderen */
 
   /* ---------- Formulieren ---------- */
-  .veld { @apply flex flex-col gap-2; }
-  .veld > span { @apply text-sm font-medium; }
-  .invoer { @apply w-full rounded-xl border border-rand bg-achtergrond px-4 py-3 text-base transition placeholder:text-gedempt/60 hover:border-rand-licht focus:border-amber focus:outline-none; }
-  select.invoer { @apply appearance-none bg-no-repeat pr-10; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239a958d' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 1rem center; }
-  .invoer[aria-invalid="true"] { @apply border-fout; }
-  .veldfout { @apply flex items-start gap-1.5 text-sm text-fout; }
-  .veldfout:empty { @apply hidden; }
-  .hint { @apply text-sm text-gedempt; }
+  .veld { @apply flex flex-col gap-2; } /* label, invoer en foutmelding onder elkaar */
+  .veld > span { @apply text-sm font-medium; } /* de labeltekst */
+  .invoer { @apply w-full rounded-xl border border-rand bg-achtergrond px-4 py-3 text-base transition placeholder:text-gedempt/60 hover:border-rand-licht focus:border-amber focus:outline-none; } /* invoerveld: volle breedte, amber rand bij focus */
+  select.invoer { @apply appearance-none bg-no-repeat pr-10; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239a958d' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 1rem center; } /* keuzelijst: eigen pijltje (SVG) rechts in plaats van dat van de browser */
+  .invoer[aria-invalid="true"] { @apply border-fout; } /* ongeldig veld: rode rand */
+  .veldfout { @apply flex items-start gap-1.5 text-sm text-fout; } /* foutmelding onder een veld, in rood */
+  .veldfout:empty { @apply hidden; } /* geen fout: de lege plek neemt geen ruimte in */
+  .hint { @apply text-sm text-gedempt; } /* extra uitleg onder een veld */
 
-  /* Keuzeknoppen (bv. uitgave / inkomst / overboeking) */
-  .segment { @apply grid auto-cols-fr grid-flow-col gap-1 rounded-full border border-rand bg-achtergrond p-1; }
-  .segment label { @apply cursor-pointer rounded-full px-3 py-2 text-center text-sm font-medium text-gedempt transition; }
-  .segment input { @apply sr-only; }
-  .segment label:has(input:checked) { @apply bg-tekst text-black; }
-  .segment label:has(input:focus-visible) { @apply outline-2 outline-amber; }
+  .segment { @apply grid auto-cols-fr grid-flow-col gap-1 rounded-full border border-rand bg-achtergrond p-1; } /* keuzeknoppen (bv. uitgave / inkomst / overboeking): even brede vakjes naast elkaar in een pil */
+  .segment label { @apply cursor-pointer rounded-full px-3 py-2 text-center text-sm font-medium text-gedempt transition; } /* één keuze */
+  .segment input { @apply sr-only; } /* het echte keuzerondje is onzichtbaar maar blijft bruikbaar voor toetsenbord en schermlezer */
+  .segment label:has(input:checked) { @apply bg-tekst text-black; } /* de gekozen optie wordt wit */
+  .segment label:has(input:focus-visible) { @apply outline-2 outline-amber; } /* focusrand bij toetsenbordgebruik */
 
-  /* Aan/uit-schakelaar (role="switch"): amber = aan */
-  .schakelaar { @apply relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-rand-licht bg-kaart-hoog transition-colors duration-300 ease-zacht; }
-  .schakelaar::after { content: ""; @apply absolute left-1 size-5 rounded-full bg-gedempt transition-all duration-300 ease-zacht; }
-  .schakelaar[aria-checked="true"] { @apply border-amber bg-amber; }
-  .schakelaar[aria-checked="true"]::after { @apply translate-x-5 bg-black; }
-  .schakelaar:hover { @apply border-tekst; }
+  .schakelaar { @apply relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-rand-licht bg-kaart-hoog transition-colors duration-300 ease-zacht; } /* aan/uit-schakelaar (role="switch"): de baan */
+  .schakelaar::after { content: ""; @apply absolute left-1 size-5 rounded-full bg-gedempt transition-all duration-300 ease-zacht; } /* het bolletje */
+  .schakelaar[aria-checked="true"] { @apply border-amber bg-amber; } /* aan: amber baan */
+  .schakelaar[aria-checked="true"]::after { @apply translate-x-5 bg-black; } /* aan: bolletje schuift naar rechts en wordt zwart */
+  .schakelaar:hover { @apply border-tekst; } /* hover: lichte rand */
 
   /* ---------- Status (kleur + altijd tekst) ---------- */
-  .badge, .badge-ok, .badge-opgelet, .badge-fout, .badge-neutraal { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap; }
-  :is(.badge, .badge-ok, .badge-opgelet, .badge-fout, .badge-neutraal) svg { @apply size-3.5; }
-  .badge-ok { @apply bg-ok/12 text-ok; }
-  .badge-opgelet { @apply bg-opgelet/12 text-opgelet; }
-  .badge-fout { @apply bg-fout/12 text-fout; }
-  .badge-neutraal { @apply bg-kaart-hoog text-gedempt; }
+  .badge, .badge-ok, .badge-opgelet, .badge-fout, .badge-neutraal { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap; } /* gemeenschappelijke basis van statuslabels */
+  :is(.badge, .badge-ok, .badge-opgelet, .badge-fout, .badge-neutraal) svg { @apply size-3.5; } /* iconen in een label */
+  .badge-ok { @apply bg-ok/12 text-ok; } /* groen label (12 % doorzichtige achtergrond) */
+  .badge-opgelet { @apply bg-opgelet/12 text-opgelet; } /* oranje label */
+  .badge-fout { @apply bg-fout/12 text-fout; } /* rood label */
+  .badge-neutraal { @apply bg-kaart-hoog text-gedempt; } /* grijs label */
 
-  .balk { @apply h-2.5 w-full overflow-hidden rounded-full bg-kaart-hoog; }
-  .balk > span { @apply block h-full origin-left rounded-full transition-[width] duration-1000 ease-zacht; }
+  .balk { @apply h-2.5 w-full overflow-hidden rounded-full bg-kaart-hoog; } /* voortgangsbalk: de lege baan */
+  .balk > span { @apply block h-full origin-left rounded-full transition-[width] duration-1000 ease-zacht; } /* de vulling; de breedte groeit in 1 seconde */
 
-  /* Filterlabels met kruisje */
-  .chip { @apply inline-flex items-center gap-2 rounded-full border border-rand-licht bg-kaart-hoog py-1.5 pr-2 pl-3.5 text-sm; }
-  .chip button { @apply grid size-6 place-items-center rounded-full text-gedempt hover:bg-tekst hover:text-black; }
-  .chip svg { @apply size-3.5; }
+  .chip { @apply inline-flex items-center gap-2 rounded-full border border-rand-licht bg-kaart-hoog py-1.5 pr-2 pl-3.5 text-sm; } /* filterlabel met kruisje */
+  .chip button { @apply grid size-6 place-items-center rounded-full text-gedempt hover:bg-tekst hover:text-black; } /* het kruisje */
+  .chip svg { @apply size-3.5; } /* icoon in het kruisje */
 
-  /* Melding bovenaan een pagina */
-  .melding, .melding-fout, .melding-opgelet, .melding-info { @apply flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center; }
-  .melding-fout { @apply border-fout/30 bg-fout/8; }
-  .melding-opgelet { @apply border-opgelet/30 bg-opgelet/8; }
-  .melding-info { @apply border-rand bg-kaart; }
+  .melding, .melding-fout, .melding-opgelet, .melding-info { @apply flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center; } /* melding bovenaan een pagina: op gsm onder elkaar, groter naast elkaar */
+  .melding-fout { @apply border-fout/30 bg-fout/8; } /* rode melding */
+  .melding-opgelet { @apply border-opgelet/30 bg-opgelet/8; } /* oranje melding */
+  .melding-info { @apply border-rand bg-kaart; } /* neutrale melding */
 
   /* ---------- Navigatie ---------- */
-  .zijbalk { @apply fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-rand bg-achtergrond px-5 py-8 md:flex; }
-  .logo { @apply font-display text-4xl leading-none tracking-wide uppercase; }
-  .logo em { @apply not-italic text-amber; }
-  .nav-lijst { @apply relative mt-12 flex flex-col gap-1; }
-  .nav-item { @apply relative z-10 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-gedempt transition-colors duration-300 hover:text-tekst; }
-  .nav-item svg { @apply size-[18px]; }
-  .nav-item[aria-current="page"] { @apply text-black; }
-  /* Schuivende markering achter het actieve item */
-  .nav-markering { @apply pointer-events-none absolute left-0 z-0 w-full rounded-xl bg-amber transition-all duration-500 ease-zacht; }
+  .zijbalk { @apply fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-rand bg-achtergrond px-5 py-8 md:flex; } /* zijbalk links, 256 px breed; pas zichtbaar vanaf tablet */
+  .logo { @apply font-display text-4xl leading-none tracking-wide uppercase; } /* logo Centjes */
+  .logo em { @apply not-italic text-amber; } /* 'jes' in amber */
+  .nav-lijst { @apply relative mt-12 flex flex-col gap-1; } /* menu onder elkaar; relative voor de markering */
+  .nav-item { @apply relative z-10 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-gedempt transition-colors duration-300 hover:text-tekst; } /* één menu-item, boven de markering (z-10) */
+  .nav-item svg { @apply size-[18px]; } /* icoon in een menu-item */
+  .nav-item[aria-current="page"] { @apply text-black; } /* actieve pagina: zwarte tekst op de amber markering */
+  .nav-markering { @apply pointer-events-none absolute left-0 z-0 w-full rounded-xl bg-amber transition-all duration-500 ease-zacht; } /* schuivende markering achter het actieve item */
 
-  /* Kopbalk op gsm met afmelden (de zijbalk is daar verborgen) */
-  .mobiel-kop { @apply flex items-center justify-between gap-4 border-b border-rand px-4 py-3 sm:px-6 md:hidden; }
+  .mobiel-kop { @apply flex items-center justify-between gap-4 border-b border-rand px-4 py-3 sm:px-6 md:hidden; } /* kopbalk op gsm met afmelden (de zijbalk is daar verborgen) */
 
-  .onderbalk { @apply fixed inset-x-0 bottom-0 z-30 border-t border-rand bg-achtergrond/95 backdrop-blur md:hidden; padding-bottom: env(safe-area-inset-bottom); }
-  .onderbalk-lijst { @apply relative grid grid-cols-6; }
-  .onder-item { @apply relative z-10 flex flex-col items-center gap-1 px-1 py-2.5 text-[10px] font-medium text-gedempt transition-colors; }
-  .onder-item svg { @apply size-5; }
-  .onder-item[aria-current="page"] { @apply text-amber; }
-  .onder-markering { @apply pointer-events-none absolute top-0 z-0 h-0.5 bg-amber transition-all duration-500 ease-zacht; }
+  .onderbalk { @apply fixed inset-x-0 bottom-0 z-30 border-t border-rand bg-achtergrond/95 backdrop-blur md:hidden; padding-bottom: env(safe-area-inset-bottom); } /* menubalk onderaan op gsm, half doorzichtig met vervaging; ruimte voor de veegbalk van de telefoon */
+  .onderbalk-lijst { @apply relative grid grid-cols-6; } /* zes even brede items */
+  .onder-item { @apply relative z-10 flex flex-col items-center gap-1 px-1 py-2.5 text-[10px] font-medium text-gedempt transition-colors; } /* één item: icoon boven, klein label eronder */
+  .onder-item svg { @apply size-5; } /* icoon van een item */
+  .onder-item[aria-current="page"] { @apply text-amber; } /* actieve pagina in amber */
+  .onder-markering { @apply pointer-events-none absolute top-0 z-0 h-0.5 bg-amber transition-all duration-500 ease-zacht; } /* dun amber streepje boven het actieve item */
 
-  /* Plusknop onderaan op gsm (de hoofdactie) */
-  .fab { @apply fixed right-4 bottom-20 z-30 grid size-14 place-items-center rounded-full bg-amber text-black shadow-[0_10px_30px_-5px] shadow-amber/40 transition active:scale-95 md:hidden; }
-  .fab svg { @apply size-6; }
+  .fab { @apply fixed right-4 bottom-20 z-30 grid size-14 place-items-center rounded-full bg-amber text-black shadow-[0_10px_30px_-5px] shadow-amber/40 transition active:scale-95 md:hidden; } /* ronde plusknop onderaan op gsm (de hoofdactie), met amber gloed; krimpt even bij indrukken */
+  .fab svg { @apply size-6; } /* het plusicoon */
 
   /* ---------- Venster (dialog) ---------- */
-  .venster { @apply m-auto w-[min(100%-2rem,34rem)] rounded-3xl border border-rand bg-kaart p-0 text-tekst shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm; max-height: calc(100dvh - 2rem); }
-  .venster[open] { animation: venster-in 0.4s var(--ease-zacht); }
-  /* Kop en voet blijven staan, alleen de velden scrollen (belangrijk op gsm) */
-  .venster[open], .venster > form { @apply flex min-h-0 flex-col; }
-  .venster-kop, .venster-voet { @apply shrink-0; }
-  .venster-kop { @apply flex items-start justify-between gap-4 border-b border-rand px-6 pt-6 pb-5; }
-  .venster-inhoud { @apply flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-6; }
-  .venster-voet { @apply flex flex-col-reverse gap-3 border-t border-rand px-6 py-5 sm:flex-row sm:justify-end; }
+  .venster { @apply m-auto w-[min(100%-2rem,34rem)] rounded-3xl border border-rand bg-kaart p-0 text-tekst shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm; max-height: calc(100dvh - 2rem); } /* venster in het midden, maximaal 34rem breed; achtergrond donker en vervaagd; nooit hoger dan het scherm */
+  .venster[open] { animation: venster-in 0.4s var(--ease-zacht); } /* bij openen schuift het venster in */
+  .venster[open], .venster > form { @apply flex min-h-0 flex-col; } /* kop en voet blijven staan, alleen de velden scrollen (belangrijk op gsm) */
+  .venster-kop, .venster-voet { @apply shrink-0; } /* kop en voet krimpen niet */
+  .venster-kop { @apply flex items-start justify-between gap-4 border-b border-rand px-6 pt-6 pb-5; } /* kop: titel links, sluitknop rechts */
+  .venster-inhoud { @apply flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-6; } /* de velden; scrollt als het niet past */
+  .venster-voet { @apply flex flex-col-reverse gap-3 border-t border-rand px-6 py-5 sm:flex-row sm:justify-end; } /* knoppen onderaan; op gsm onder elkaar met de hoofdknop bovenaan */
 
   /* ---------- Toast ---------- */
-  .toasts { @apply pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col items-center gap-2 md:inset-x-auto md:right-8 md:bottom-8 md:items-end; }
-  .toast { @apply pointer-events-auto flex max-w-sm items-center gap-3 rounded-2xl border border-rand-licht bg-kaart-hoog px-4 py-3 text-sm shadow-2xl; animation: toast-in 0.45s var(--ease-zacht); }
-  .toast svg { @apply size-5 shrink-0; }
-  .toast.weg { animation: toast-uit 0.3s ease-in forwards; }
+  .toasts { @apply pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col items-center gap-2 md:inset-x-auto md:right-8 md:bottom-8 md:items-end; } /* container van de meldingen: boven de onderbalk op gsm, rechtsonder op desktop; klikken gaan erdoor */
+  .toast { @apply pointer-events-auto flex max-w-sm items-center gap-3 rounded-2xl border border-rand-licht bg-kaart-hoog px-4 py-3 text-sm shadow-2xl; animation: toast-in 0.45s var(--ease-zacht); } /* één melding, schuift in */
+  .toast svg { @apply size-5 shrink-0; } /* icoon in een melding */
+  .toast.weg { animation: toast-uit 0.3s ease-in forwards; } /* uitfaden; 'forwards' houdt de eindtoestand vast */
 
   /* ---------- Lijsten / tabellen ---------- */
-  .rij { @apply border-b border-rand last:border-0; }
-  .rij > summary { @apply flex cursor-pointer list-none items-center gap-4 px-2 py-4 transition hover:bg-kaart-hoog/60 sm:px-4; }
-  .rij > summary::-webkit-details-marker { display: none; }
-  .rij .pijl { @apply size-4 shrink-0 text-gedempt transition-transform duration-300; }
-  .rij[open] .pijl { @apply rotate-180; }
-  .rij-detail { @apply grid gap-4 px-2 pb-5 sm:px-4; }
-  .stip { @apply size-2.5 shrink-0 rounded-full; }
+  .rij { @apply border-b border-rand last:border-0; } /* uitklapbare transactierij met lijn eronder (niet bij de laatste) */
+  .rij > summary { @apply flex cursor-pointer list-none items-center gap-4 px-2 py-4 transition hover:bg-kaart-hoog/60 sm:px-4; } /* de altijd zichtbare regel van de rij */
+  .rij > summary::-webkit-details-marker { display: none; } /* het standaard driehoekje van Safari verbergen */
+  .rij .pijl { @apply size-4 shrink-0 text-gedempt transition-transform duration-300; } /* pijltje rechts */
+  .rij[open] .pijl { @apply rotate-180; } /* uitgeklapt: pijltje draait om */
+  .rij-detail { @apply grid gap-4 px-2 pb-5 sm:px-4; } /* de details die verschijnen bij uitklappen */
+  .stip { @apply size-2.5 shrink-0 rounded-full; } /* klein gekleurd bolletje (categoriekleur) */
 
-  /* Leeg scherm = stappenplan */
-  .stap { @apply flex items-center gap-4 rounded-2xl border border-rand p-4; }
-  .stap-nr { @apply grid size-10 shrink-0 place-items-center rounded-full border border-rand-licht font-display text-lg; }
+  .stap { @apply flex items-center gap-4 rounded-2xl border border-rand p-4; } /* leeg scherm = stappenplan: één stap */
+  .stap-nr { @apply grid size-10 shrink-0 place-items-center rounded-full border border-rand-licht font-display text-lg; } /* rond nummer van een stap */
 
-  /* Lopende tekstband (Finestar-ticker) */
-  .ticker { @apply overflow-hidden border-y border-rand py-4; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-  .ticker-band { @apply flex w-max gap-10 font-display text-3xl whitespace-nowrap text-gedempt uppercase md:text-4xl; animation: ticker 30s linear infinite; }
-  .ticker-band span { @apply flex items-center gap-10; }
-  .ticker-band span::after { content: "✦"; @apply text-amber; }
+  .ticker { @apply overflow-hidden border-y border-rand py-4; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); } /* lopende tekstband (Finestar-ticker); de randen vervagen links en rechts */
+  .ticker-band { @apply flex w-max gap-10 font-display text-3xl whitespace-nowrap text-gedempt uppercase md:text-4xl; animation: ticker 30s linear infinite; } /* de band die eindeloos naar links schuift */
+  .ticker-band span { @apply flex items-center gap-10; } /* één woord in de band */
+  .ticker-band span::after { content: "✦"; @apply text-amber; } /* amber sterretje na elk woord */
 
-  /* Gestapelde spaardoelkaarten die over elkaar schuiven */
-  .stapel { @apply flex flex-col gap-6; }
-  .stapel-kaart { @apply sticky; top: calc(1.5rem + var(--i, 0) * 1.25rem); }
+  .stapel { @apply flex flex-col gap-6; } /* gestapelde spaardoelkaarten die over elkaar schuiven */
+  .stapel-kaart { @apply sticky; top: calc(1.5rem + var(--i, 0) * 1.25rem); } /* elke kaart blijft plakken, telkens 1,25rem lager dan de vorige */
 
   /* Fijn kolommenraster op de achtergrond (Finestar's verticale lijnen), 4 kolommen op gsm, 6 vanaf tablet */
   /* --rand = de zijmarge van de inhoud, zodat de lijnen op de inhoud uitlijnen */
-  .raster, .pagina {
-    --kolommen: 4;
-    --rand: 1.25rem;
-    background-image:
-      repeating-linear-gradient(to right, rgb(255 255 255 / 0.035) 0 1px, transparent 1px calc(100% / var(--kolommen))),
-      linear-gradient(to left, rgb(255 255 255 / 0.035) 0 1px, transparent 1px);
-    background-repeat: no-repeat;
-    background-position: var(--rand) 0;
-    background-size: calc(100% - 2 * var(--rand)) 100%;
-  }
-  .pagina { --rand: 1rem; }
-  @media (width >= 40rem) { .pagina { --rand: 1.5rem; } }
-  @media (width >= 48rem) { .raster, .pagina { --kolommen: 6; --rand: 2.5rem; } }
+  .raster, .pagina { /* elementen met het raster: */
+    --kolommen: 4; /* aantal kolommen op gsm */
+    --rand: 1.25rem; /* zijmarge */
+    background-image: /* twee achtergronden over elkaar: */
+      repeating-linear-gradient(to right, rgb(255 255 255 / 0.035) 0 1px, transparent 1px calc(100% / var(--kolommen))), /* een dunne lijn aan het begin van elke kolom */
+      linear-gradient(to left, rgb(255 255 255 / 0.035) 0 1px, transparent 1px); /* en één lijn helemaal rechts */
+    background-repeat: no-repeat; /* niet herhalen */
+    background-position: var(--rand) 0; /* starten na de zijmarge */
+    background-size: calc(100% - 2 * var(--rand)) 100%; /* breedte zonder beide zijmarges, volle hoogte */
+  } /* einde .raster, .pagina */
+  .pagina { --rand: 1rem; } /* op gsm: zijmarge van .pagina (px-4) */
+  @media (width >= 40rem) { .pagina { --rand: 1.5rem; } } /* vanaf 640 px: zijmarge sm:px-6 */
+  @media (width >= 48rem) { .raster, .pagina { --kolommen: 6; --rand: 2.5rem; } } /* vanaf 768 px: 6 kolommen en zijmarge md:px-10 */
 
-  /* Dunne voortgangslijn bovenaan (scroll-driven, zonder JavaScript) */
-  .scroll-voortgang { @apply pointer-events-none fixed inset-x-0 top-0 z-40 h-0.5 origin-left bg-amber; transform: scaleX(0); }
-  .app-shell .scroll-voortgang { @apply md:left-64; }
+  .scroll-voortgang { @apply pointer-events-none fixed inset-x-0 top-0 z-40 h-0.5 origin-left bg-amber; transform: scaleX(0); } /* dunne voortgangslijn bovenaan (scroll-driven, zonder JavaScript); begint op breedte 0 */
+  .app-shell .scroll-voortgang { @apply md:left-64; } /* vanaf tablet start de lijn na de zijbalk */
 
-  /* Kerncijfertegels: amber lijn tekent zich bovenaan als de tegel verschijnt */
-  .tegel { @apply relative overflow-hidden; }
-  .tegel-lijn { @apply absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-amber/80; transition: scale 1.2s var(--ease-zacht) calc(200ms + var(--d, 0) * 110ms); }
-  .zichtbaar > .tegel-lijn { @apply scale-x-100; }
+  .tegel { @apply relative overflow-hidden; } /* kerncijfertegel; relative voor de lijn bovenaan */
+  .tegel-lijn { @apply absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-amber/80; transition: scale 1.2s var(--ease-zacht) calc(200ms + var(--d, 0) * 110ms); } /* amber lijn bovenaan die zich van links tekent als de tegel verschijnt, met vertraging per tegel */
+  .zichtbaar > .tegel-lijn { @apply scale-x-100; } /* tegel zichtbaar: lijn op volle breedte */
 
-  /* Pijlen in knoppen en links schuiven mee bij hover */
-  .lucide-arrow-right { transition: translate 0.35s var(--ease-zacht); }
-  :is(a, button):hover > .lucide-arrow-right { translate: 4px 0; }
+  .lucide-arrow-right { transition: translate 0.35s var(--ease-zacht); } /* pijlen in knoppen en links schuiven vloeiend ... */
+  :is(a, button):hover > .lucide-arrow-right { translate: 4px 0; } /* ... 4 px naar rechts bij hover */
 
   /* ---------- Aanmeldpagina: verhaal in hoofdstukken ---------- */
-  /* Tekst die woord per woord oplicht */
-  .vul-woord { color: rgb(244 241 236 / 0.16); transition: color 0.45s var(--ease-zacht); }
-  .vul-woord.aan { @apply text-tekst; }
-  em > .vul-woord.aan { @apply text-amber; }
+  .vul-woord { color: rgb(244 241 236 / 0.16); transition: color 0.45s var(--ease-zacht); } /* tekst die woord per woord oplicht: eerst bijna onzichtbaar */
+  .vul-woord.aan { @apply text-tekst; } /* opgelicht woord: gewone tekstkleur */
+  em > .vul-woord.aan { @apply text-amber; } /* opgelicht woord binnen <em>: amber */
 
-  /* Grote typografische lijst met amber streep en voorbeeldvenster */
-  .functie { @apply relative flex w-full items-center gap-4 border-b border-rand py-5 pl-5 text-left text-gedempt transition-colors duration-500 ease-zacht md:gap-6 md:py-7 md:pl-8; }
-  .functie::before { content: ""; @apply absolute top-4 bottom-4 left-0 w-0.5 origin-top scale-y-0 bg-amber transition-transform duration-500 ease-zacht; }
-  .functie-nr { @apply w-6 shrink-0 text-xs font-semibold tracking-[0.2em] tabular-nums; }
-  .functie-naam { @apply font-display text-5xl leading-none uppercase transition-transform duration-500 ease-zacht sm:text-6xl lg:text-7xl; }
-  .functie:hover, .functie[aria-pressed="true"] { @apply text-tekst; }
-  .functie[aria-pressed="true"]::before { @apply scale-y-100; }
-  .functie[aria-pressed="true"] .functie-naam { @apply translate-x-2; }
-  .functie[aria-pressed="true"] .functie-nr { @apply text-amber; }
+  .functie { @apply relative flex w-full items-center gap-4 border-b border-rand py-5 pl-5 text-left text-gedempt transition-colors duration-500 ease-zacht md:gap-6 md:py-7 md:pl-8; } /* grote typografische lijst: één item (knop) */
+  .functie::before { content: ""; @apply absolute top-4 bottom-4 left-0 w-0.5 origin-top scale-y-0 bg-amber transition-transform duration-500 ease-zacht; } /* amber streep links, eerst ingeklapt */
+  .functie-nr { @apply w-6 shrink-0 text-xs font-semibold tracking-[0.2em] tabular-nums; } /* klein nummer voor het item */
+  .functie-naam { @apply font-display text-5xl leading-none uppercase transition-transform duration-500 ease-zacht sm:text-6xl lg:text-7xl; } /* de grote naam */
+  .functie:hover, .functie[aria-pressed="true"] { @apply text-tekst; } /* hover of actief: lichte tekst */
+  .functie[aria-pressed="true"]::before { @apply scale-y-100; } /* actief: de streep klapt open */
+  .functie[aria-pressed="true"] .functie-naam { @apply translate-x-2; } /* actief: de naam schuift iets naar rechts */
+  .functie[aria-pressed="true"] .functie-nr { @apply text-amber; } /* actief: nummer in amber */
 
-  .voorbeelden { @apply relative grid min-h-[26rem] overflow-hidden rounded-3xl border border-rand bg-kaart; }
-  /* Alle voorbeelden op dezelfde plek; het actieve wordt van onder naar boven onthuld */
-  .voorbeeld { @apply flex flex-col gap-6 p-6 md:p-8; grid-area: 1 / 1; clip-path: inset(100% 0 0 0); transition: clip-path 0.8s var(--ease-zacht); }
-  .voorbeeld.actief { clip-path: inset(0); }
-  .voorbeeld > * { @apply translate-y-6 opacity-0 transition duration-700 ease-zacht; }
-  .voorbeeld.actief > * { @apply translate-y-0 opacity-100; transition-delay: calc(150ms + var(--d, 0) * 70ms); }
+  .voorbeelden { @apply relative grid min-h-[26rem] overflow-hidden rounded-3xl border border-rand bg-kaart; } /* kader met de voorbeeldvensters */
+  .voorbeeld { @apply flex flex-col gap-6 p-6 md:p-8; grid-area: 1 / 1; clip-path: inset(100% 0 0 0); transition: clip-path 0.8s var(--ease-zacht); } /* alle voorbeelden op dezelfde plek (zelfde rastercel); verborgen door een masker dat van onder naar boven opengaat */
+  .voorbeeld.actief { clip-path: inset(0); } /* het actieve voorbeeld is volledig onthuld */
+  .voorbeeld > * { @apply translate-y-6 opacity-0 transition duration-700 ease-zacht; } /* inhoud van een voorbeeld: eerst iets lager en onzichtbaar */
+  .voorbeeld.actief > * { @apply translate-y-0 opacity-100; transition-delay: calc(150ms + var(--d, 0) * 70ms); } /* actief: inhoud schuift op zijn plaats, elk stukje 70 ms later */
 
-  /* Proces: lijn tekent zich tijdens het scrollen, stappen lichten op */
-  .proces { @apply relative pl-12 md:pl-20; }
-  .proces-lijn { @apply absolute top-2 bottom-2 left-[7px] w-px bg-rand md:left-[11px]; }
-  .proces-vulling { @apply absolute inset-0 origin-top bg-amber; transform: scaleY(0); }
-  .proces-stap { @apply relative text-gedempt transition-colors duration-500; }
-  .proces-stap::before { content: ""; @apply absolute top-2 -left-12 size-[15px] rounded-full border border-rand-licht bg-achtergrond transition-all duration-500 ease-zacht md:-left-20 md:size-[23px]; }
-  .proces-stap.actief { @apply text-tekst; }
-  .proces-stap.actief::before { @apply border-amber bg-amber shadow-[0_0_0_6px] shadow-amber/15; }
-  .proces-stap h3 { @apply text-5xl md:text-7xl; }
+  .proces { @apply relative pl-12 md:pl-20; } /* proces: links ruimte voor de lijn */
+  .proces-lijn { @apply absolute top-2 bottom-2 left-[7px] w-px bg-rand md:left-[11px]; } /* de grijze verticale lijn */
+  .proces-vulling { @apply absolute inset-0 origin-top bg-amber; transform: scaleY(0); } /* de amber vulling die zich tijdens het scrollen tekent (JavaScript zet scaleY) */
+  .proces-stap { @apply relative text-gedempt transition-colors duration-500; } /* één stap, eerst gedempt */
+  .proces-stap::before { content: ""; @apply absolute top-2 -left-12 size-[15px] rounded-full border border-rand-licht bg-achtergrond transition-all duration-500 ease-zacht md:-left-20 md:size-[23px]; } /* rondje op de lijn bij elke stap */
+  .proces-stap.actief { @apply text-tekst; } /* bereikte stap: lichte tekst */
+  .proces-stap.actief::before { @apply border-amber bg-amber shadow-[0_0_0_6px] shadow-amber/15; } /* bereikte stap: amber rondje met gloed */
+  .proces-stap h3 { @apply text-5xl md:text-7xl; } /* titel van een stap */
 
-  /* Enorm woordmerk onderaan */
-  .woordmerk { @apply font-display leading-none whitespace-nowrap text-kaart-hoog uppercase select-none; font-size: 29vw; }
+  .woordmerk { @apply font-display leading-none whitespace-nowrap text-kaart-hoog uppercase select-none; font-size: 29vw; } /* enorm woordmerk onderaan, 29 % van de schermbreedte, nauwelijks zichtbaar en niet selecteerbaar */
 
-  /* Voettekstlinks: lijn groeit van links bij hover */
-  .voet-link { @apply relative w-fit text-tekst/80 transition-colors hover:text-tekst; }
-  .voet-link::after { content: ""; @apply absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-amber transition-transform duration-500 ease-zacht; }
-  .voet-link:hover::after { @apply origin-left scale-x-100; }
-}
+  .voet-link { @apply relative w-fit text-tekst/80 transition-colors hover:text-tekst; } /* voettekstlink */
+  .voet-link::after { content: ""; @apply absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-amber transition-transform duration-500 ease-zacht; } /* amber lijn eronder, eerst ingeklapt */
+  .voet-link:hover::after { @apply origin-left scale-x-100; } /* bij hover groeit de lijn van links */
+} /* einde @layer components */
 
 /* ---------- Letters uit een masker (titels, hero, woordmerk) ---------- */
-/* Het masker krijgt wat ruimte boven (accenten zoals Ë) en onder (ronde letters), zonder de regelhoogte te veranderen */
-.woord { display: inline-block; overflow: clip; white-space: nowrap; vertical-align: top; padding-block: 0.14em 0.08em; margin-block: -0.14em -0.08em; }
-.letter { display: inline-block; }
-.titel .letter, .hero-letters .letter { animation: letter-in 0.85s var(--ease-zacht) both; animation-delay: calc(60ms + var(--t) * 24ms); }
-.hero-letters .letter { text-align: center; animation-duration: 1.1s; animation-delay: calc(250ms + var(--t) * 70ms); }
-.hero-letters.klaar .woord { overflow: visible; }
-.woordmerk .letter { transform: translateY(125%); transition: transform 1.1s var(--ease-zacht) calc(var(--t) * 60ms); }
-.woordmerk.zichtbaar .letter { transform: none; }
+.woord { display: inline-block; overflow: clip; white-space: nowrap; vertical-align: top; padding-block: 0.14em 0.08em; margin-block: -0.14em -0.08em; } /* het masker rond een woord: knipt de letters af die eronder zitten; wat ruimte boven (accenten zoals Ë) en onder (ronde letters), zonder de regelhoogte te veranderen */
+.letter { display: inline-block; } /* elke letter apart, zodat ze kan bewegen */
+.titel .letter, .hero-letters .letter { animation: letter-in 0.85s var(--ease-zacht) both; animation-delay: calc(60ms + var(--t) * 24ms); } /* letters schuiven omhoog uit het masker, elke letter 24 ms later (--t = volgnummer) */
+.hero-letters .letter { text-align: center; animation-duration: 1.1s; animation-delay: calc(250ms + var(--t) * 70ms); } /* het hero-woord: trager en met meer tijd tussen de letters */
+.hero-letters.klaar .woord { overflow: visible; } /* na de opkomst mag het masker weg (voor de parallax) */
+.woordmerk .letter { transform: translateY(125%); transition: transform 1.1s var(--ease-zacht) calc(var(--t) * 60ms); } /* letters van het woordmerk wachten onder het masker */
+.woordmerk.zichtbaar .letter { transform: none; } /* woordmerk in beeld: letters schuiven omhoog */
 
-/* Voortgangsbalk alleen in browsers die scroll-driven animaties kennen */
-@supports (animation-timeline: scroll()) {
-  .scroll-voortgang { animation: voortgang linear both; animation-timeline: scroll(root); }
-}
-@supports not (animation-timeline: scroll()) {
-  .scroll-voortgang { display: none; }
-}
+@supports (animation-timeline: scroll()) { /* voortgangsbalk alleen in browsers die scroll-driven animaties kennen */
+  .scroll-voortgang { animation: voortgang linear both; animation-timeline: scroll(root); } /* de animatie volgt de scrollpositie van de pagina in plaats van de tijd */
+} /* einde @supports */
+@supports not (animation-timeline: scroll()) { /* andere browsers: */
+  .scroll-voortgang { display: none; } /* de balk verbergen */
+} /* einde @supports not */
 
 /* ---------- Scrollanimaties ---------- */
-[data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease-zacht), transform 0.8s var(--ease-zacht); transition-delay: calc(var(--d, 0) * 80ms); }
-[data-reveal].zichtbaar { opacity: 1; transform: none; }
-/* Wat bij het laden al in beeld staat, verschijnt meteen: de overgang tussen pagina's zorgt dan voor de fade */
-[data-reveal].direct { transition: none; }
+[data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease-zacht), transform 0.8s var(--ease-zacht); transition-delay: calc(var(--d, 0) * 80ms); } /* elementen met data-reveal: eerst onzichtbaar en 28 px lager, met vertraging volgens --d */
+[data-reveal].zichtbaar { opacity: 1; transform: none; } /* in beeld: zichtbaar op hun plaats */
+[data-reveal].direct { transition: none; } /* wat bij het laden al in beeld staat, verschijnt meteen: de overgang tussen pagina's zorgt dan voor de fade */
 
 /* ---------- Overgang tussen pagina's (view transitions) ---------- */
-/* Zijbalk en onderbalk blijven staan, alleen de inhoud vloeit over */
-.zijbalk { view-transition-name: zijbalk; }
-.onderbalk { view-transition-name: onderbalk; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; animation-timing-function: ease-out; }
-::view-transition-group(zijbalk), ::view-transition-group(onderbalk) { animation: none; }
+.zijbalk { view-transition-name: zijbalk; } /* de zijbalk is een apart deel van de overgang ... */
+.onderbalk { view-transition-name: onderbalk; } /* ... de onderbalk ook ... */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; animation-timing-function: ease-out; } /* ... alleen de inhoud vloeit over, in 0,28 s */
+::view-transition-group(zijbalk), ::view-transition-group(onderbalk) { animation: none; } /* zijbalk en onderbalk blijven staan */
 
-/* Animaties voor vensters, meldingen, de lopende tekstband, letters en de voortgangsbalk */
-@keyframes venster-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
-@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
-@keyframes toast-uit { to { opacity: 0; transform: translateY(8px) scale(0.96); } }
-@keyframes ticker { to { transform: translateX(-50%); } }
-@keyframes letter-in { from { transform: translateY(125%); } }
-@keyframes voortgang { to { transform: scaleX(1); } }
+@keyframes venster-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } } /* venster: van onzichtbaar, iets lager en kleiner naar normaal */
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } } /* melding: inschuiven van onder */
+@keyframes toast-uit { to { opacity: 0; transform: translateY(8px) scale(0.96); } } /* melding: uitfaden naar onder */
+@keyframes ticker { to { transform: translateX(-50%); } } /* tekstband: half naar links (de inhoud staat er twee keer in, zo loopt hij naadloos door) */
+@keyframes letter-in { from { transform: translateY(125%); } } /* letter: van onder het masker naar zijn plaats */
+@keyframes voortgang { to { transform: scaleX(1); } } /* voortgangsbalk: van breedte 0 naar volle breedte */
 
-/* Minder beweging gevraagd: alle animaties uit en alles meteen zichtbaar */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  [data-reveal] { opacity: 1; transform: none; }
-  .woordmerk .letter, .tegel-lijn { transform: none; scale: 1; }
-  .voorbeeld > * { opacity: 1; translate: none; }
-}
+@media (prefers-reduced-motion: reduce) { /* minder beweging gevraagd: alle animaties uit en alles meteen zichtbaar */
+  html { scroll-behavior: auto; } /* niet vloeiend scrollen */
+  *, *::before, *::after { animation: none !important; transition: none !important; } /* geen enkele animatie of overgang */
+  [data-reveal] { opacity: 1; transform: none; } /* alles meteen zichtbaar */
+  .woordmerk .letter, .tegel-lijn { transform: none; scale: 1; } /* woordmerk en tegellijnen meteen in hun eindtoestand */
+  .voorbeeld > * { opacity: 1; translate: none; } /* inhoud van de voorbeelden meteen zichtbaar */
+} /* einde @media */
