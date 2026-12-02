@@ -1,6 +1,6 @@
 # Spreektekst Steve · presentatie Centjes
 
-Uitgeschreven tekst voor de delen van Steve (± 13 min). Gebaseerd op `docs/presentatie-demo.pdf`.
+Uitgeschreven tekst voor de delen van Steve (± 11,5 min). Gebaseerd op `docs/presentatie-demo.pdf`.
 Niet van buiten leren: lees het een paar keer en zeg het daarna in je eigen woorden.
 **Vet** = wat je moet tonen of klikken.
 
@@ -10,7 +10,7 @@ Niet van buiten leren: lees het een paar keer en zeg het daarna in je eigen woor
 
 > Goeiemorgen. Wij zijn Steve en Mathijs, duo 1. We stellen jullie Centjes voor: een gratis,
 > Nederlandstalige budgetplanner voor jongvolwassenen. Eerst leggen we kort uit waarom we de app
-> maakten en hoe hij gebouwd is. Daarna tonen we de app live, en apart daarvan de database.
+> maakten en hoe hij gebouwd is. Daarna tonen we de app live.
 
 ---
 
@@ -125,31 +125,12 @@ Niet van buiten leren: lees het een paar keer en zeg het daarna in je eigen woor
 **C6 · Testdata herstellen**
 > Tot slot zet ik alles terug met "Testdata herstellen". Die knop roept de databasefunctie
 > `herstel_testdata()` op in Supabase, zodat de volgende demo weer met dezelfde gegevens start.
+>
+> Dan nog kort hoe we getest hebben.
 
 ---
 
-## Slide 12 · Demo database · integriteitstests (± 1,5 min, na Mathijs)
-
-**`04_tests.sql` uitvoeren op je eigen laptop**
-> Mathijs toonde wat de database kan. Ik toon wat hij weigert. Dit is `04_tests.sql` op mijn eigen
-> laptop, op een lokale PostgreSQL.
->
-> Eerst de structuur. S4 somt alle vreemde sleutels op: veertien, waarvan twaalf met CASCADE en
-> twee met RESTRICT. RESTRICT staat op de categorie en op de betaler van een transactie, omdat je
-> financiële geschiedenis niet stil mag verdwijnen.
->
-> Dan de tests I01 tot I26. Elk ervan probeert foute gegevens in te voeren en moet een ERROR geven.
-> Een negatief bedrag botst op een CHECK. Een dubbel budget voor dezelfde categorie en maand botst
-> op een UNIQUE. Een categorie met transacties verwijderen botst op de RESTRICT. Elke weigering
-> komt dus van een regel in het schema, niet van de app.
->
-> P01 tot P08 tonen wat wél mag, zoals een rekening verwijderen, waarna de transacties via CASCADE
-> meeverdwijnen. Die draaien in een BEGIN … ROLLBACK. Op het einde kijken we na dat de testdata
-> ongewijzigd is: de tests laten de database achter zoals ze hem vonden.
-
----
-
-## Slide 13 · Testen en kwaliteit (± 1 min)
+## Slide 12 · Testen en kwaliteit (± 1 min)
 
 **`npm test` tonen: 78 van 78 geslaagd**
 > We hebben getest, niet gehoopt. Er zijn 78 testfuncties in TypeScript voor de businessregels en
@@ -165,7 +146,7 @@ Niet van buiten leren: lees het een paar keer en zeg het daarna in je eigen woor
 
 ---
 
-## Slide 14 · Online en kosten (± 1 min)
+## Slide 13 · Online en kosten (± 1 min)
 
 > De totale kost is nul euro.
 >
@@ -183,7 +164,7 @@ Niet van buiten leren: lees het een paar keer en zeg het daarna in je eigen woor
 
 ---
 
-## Slide 15 · Wat we geleerd hebben · jouw deel: Feedback (± 30 s)
+## Slide 14 · Wat we geleerd hebben · jouw deel: Feedback (± 30 s)
 
 *(na Mathijs' saldobewaking)*
 > Mijn voorbeeld komt uit feedback. Na een eerste demo bleek dat kiezen uit veel categorieën
@@ -198,7 +179,7 @@ Niet van buiten leren: lees het een paar keer en zeg het daarna in je eigen woor
 
 ---
 
-## Slide 16 · Vragen
+## Slide 15 · Vragen
 
 > Dat was Centjes. Vraag gerust naar elke regel code of elke query. We kunnen allebei alles
 > uitleggen en ter plaatse aanpassen: VS Code staat open en `npm run dev` draait.

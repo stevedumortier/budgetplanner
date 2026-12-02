@@ -1,6 +1,6 @@
 # Spreektekst Mathijs · presentatie Centjes
 
-Uitgeschreven tekst voor de delen van Mathijs (± 12 min). Gebaseerd op `docs/presentatie-demo.pdf`.
+Uitgeschreven tekst voor de delen van Mathijs (± 9,5 min). Gebaseerd op `docs/presentatie-demo.pdf`.
 Niet van buiten leren: lees het een paar keer en zeg het daarna in je eigen woorden.
 **Vet** = wat je moet tonen of klikken.
 
@@ -131,47 +131,7 @@ Niet van buiten leren: lees het een paar keer en zeg het daarna in je eigen woor
 
 ---
 
-## Slide 12 · Demo database · query's (± 2,5 min)
-
-**Lege database: `01_schema.sql` en `02_testdata.sql` uitvoeren**
-> De database werkt ook los van de app. Ik voer het schema en de testdata uit op een lege database.
-
-**Q1 en Q2 · JOIN vs. LEFT JOIN, WHERE vs. HAVING**
-> Een gewone JOIN geeft alleen rijen die in beide tabellen een match hebben. Een LEFT JOIN houdt ook
-> de rijen links zonder match. WHERE filtert rijen vóór het groeperen, HAVING filtert de groepen
-> erna. Query 2 toont bijvoorbeeld met HAVING de budgetten waarvan al minstens 80 procent verbruikt
-> is.
-
-**Q3 · status per budget met CASE**
-> Query 3 geeft elk budget een status: ok, opgelet of overschreden, met een CASE. Door de LEFT JOIN
-> verschijnen ook budgetten waar nog niets voor uitgegeven is, met nul euro.
-
-**Q4 · saldo per rekening als VIEW**
-> Query 4 maakt de VIEW `rekening_saldo`. Een view is een bewaarde query die je als een tabel
-> gebruikt. Hij telt overboekingen twee keer mee: min op de rekening waar het geld vertrekt, plus op
-> de rekening waar het aankomt. Ook hier zorgt een LEFT JOIN dat rekeningen zonder transacties
-> gewoon hun beginsaldo tonen.
-
-**Q7 · spaardoelen met WITH**
-> Query 7 gebruikt WITH: een tijdelijke hulptabel die eerst per spaardoel het gespaarde bedrag
-> optelt. Daarmee berekenen we de voortgang en het bedrag dat per maand nog nodig is.
-
-**Q8 · BEGIN … COMMIT en BEGIN … ROLLBACK**
-> Query 8 toont transacties, alles of niets. In 8a spaart Lotte 100 euro voor Barcelona. Dat zijn
-> twee stappen: de overboeking naar haar spaarrekening en de storting op het spaardoel. Ze moeten
-> samen slagen, dus staan ze tussen BEGIN en COMMIT.
->
-> In 8b wil Jonas 5.000 euro van zijn spaarrekening halen, terwijl er maar 1.800 op staat. Binnen de
-> transactie zie ik dat het saldo negatief wordt, dus doe ik een ROLLBACK. Na afloop is het saldo
-> ongewijzigd: de overboeking is nooit gebeurd.
->
-> *(Na 8a staat er een extra transactie: voer daarna `02_testdata.sql` opnieuw uit.)*
->
-> Steve toont nu wat de database weigert.
-
----
-
-## Slide 15 · Wat we geleerd hebben · jouw deel: Saldobewaking (± 30 s)
+## Slide 14 · Wat we geleerd hebben · jouw deel: Saldobewaking (± 30 s)
 
 > Een probleem dat we tegenkwamen, zat in de saldobewaking. Eerst controleerden we alleen nieuwe
 > uitgaven. Maar een inkomst verwijderen, of een rekening verwijderen waar overboekingen naartoe
